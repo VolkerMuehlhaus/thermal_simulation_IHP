@@ -7,9 +7,9 @@
             0,
             20
         ],
-        "GdsFile": "D:/github/thermal_simulation_IHP/testcases/SG13S_HBT_paper_check/thermal_MFT1_centre.gds",
+        "GdsFile": "D:/github/thermal_simulation_IHP/testcases/npn_vs_PDK/npn13G2_Rth_vs_Nx/thermal_Nx10.gds",
         "SubstrateFile": "D:/github-claude/gds2palace_ihp_sg13g2/XML_stackup/latest/IHP/SG13G2_FEM_200um.xml",
-        "cellname": "MFT1",
+        "cellname": "npn13G2_Nx10",
         "preprocess_gds": true,
         "merge_polygon_size": 2.0,
         "fill_factor_correction": true,
@@ -20,15 +20,15 @@
             "total_thickness": 750
         },
         "iterative": true,
-        "sim_path": "D:/github/thermal_simulation_IHP/testcases/SG13S_HBT_paper_check",
-        "model_basename": "MFT1_mesh0.25"
+        "sim_path": "D:/github/thermal_simulation_IHP/testcases/npn_vs_PDK/npn13G2_Rth_vs_Nx",
+        "model_basename": "npn13G2_Nx10_thermal_mesh0.25"
     },
     "thermal": [
         {
             "source_layernum": 202,
             "target_layername": "HEAT_TRANSISTOR",
             "type": "source",
-            "power": 0.001
+            "power": 0.01
         },
         {
             "source_layernum": 201,
