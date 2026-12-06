@@ -114,7 +114,7 @@ The model names are `<device>_<variant>`. Variants: `base` (750 µm silicon, mes
 | `thermal_<device>_centre.gds` | the model layout: heat source of the centre emitter on layer 202 |
 | `<model>.py`, `<model>.tsimcfg` | model script (setupThermal's script writer) and setupThermal file |
 | `<model>_temperatures.csv` | mean and peak temperature of the heat source |
-| `elmer_model/<model>_data/` | Elmer input `case.sif` and result summaries |
+| `elmer_model/<model>_data/` | gmsh mesh `<model>.msh`, Elmer input `case.sif`, results (`thermal_results_t0001.vtu`, opens in ParaView) |
 | `make_figures.py`, `img/` | the figures of this README |
 
 Tools: gds2palace 0.13.2, setupEM 0.19, klayout_em_export, Elmer 26.2, IHP-Open-PDK `dev` 0d4bb622. In MFT1 the

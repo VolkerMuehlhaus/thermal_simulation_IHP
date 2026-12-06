@@ -234,7 +234,7 @@ What the files are:
 | `<model>.py` | model script, written by setupThermal's script writer |
 | `<model>.tsimcfg` | the same model as a setupThermal file (opens in setupThermal) |
 | `<model>_temperatures.csv` | mean and peak temperature of the heat source |
-| `elmer_model/<model>_data/` | Elmer input `case.sif` and results (mesh and result files are not in git) |
+| `elmer_model/<model>_data/` | gmsh mesh `<model>.msh`, Elmer input `case.sif`, results (`thermal_results_t0001.vtu`, opens in ParaView) |
 | `make_figures.py`, `img/` | the figures of this README |
 
 Details of the setup that are not mentioned above:

@@ -1,2 +1,7 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# gmsh meshes, ElmerGrid meshes and Elmer results: keep byte for byte, no line ending conversion, no text diffs
+*.msh binary
+*.vtu binary
+**/elmer_model/*/mesh/* binary
