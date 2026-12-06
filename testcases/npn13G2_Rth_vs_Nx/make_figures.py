@@ -27,6 +27,9 @@ ORANGE = "#f47230"    # categorical slot 2
 CMAP = "Oranges"      # sequential, one hue
 T_BACK = 298.0
 Z_SI_TOP = 734.27     # um, top of Activ (silicon surface) with total_thickness = 750
+NX = [1, 4, 8, 10]
+MESHES = [(0.25, "_mesh0.25"), (0.125, ""), (0.0625, "_mesh0.0625"), (0.03125, "_mesh0.03125")]   # um, name suffix
+FINEST = "_mesh0.03125"   # temperature maps
 plt.rcParams.update({"font.size": 10, "text.color": TEXT, "axes.labelcolor": TEXT, "xtick.color": TEXT2,
                      "ytick.color": TEXT2, "axes.edgecolor": TEXT2})
 
@@ -42,10 +45,32 @@ def read_result(name):
     return float(row["dT_mean_K"]) / p, float(row["dT_max_K"]) / p
 
 
+def extrapolate(values):
+    """Converged value from the last three of a sequence that halves the mesh size each step (geometric series)."""
+    a, b, c = values[-3:]
+    r = (c - b) / (b - a)
+    return c + (c - b) * r / (1 - r)
+
+
+def mesh_series(nx):
+    """Rth (mean, peak) for each mesh size in MESHES, coarse to fine."""
+    return [read_result(f"npn13G2_Nx{nx}_thermal{suffix}") for _, suffix in MESHES]
+
+
+def converged(nx):
+    vals = mesh_series(nx)
+    return extrapolate([v[0] for v in vals]), extrapolate([v[1] for v in vals])
+
+
+def slope(values):
+    """Exponent of a power law Rth ~ Nx^-n fitted to the values at NX."""
+    return -np.polyfit(np.log(NX), np.log(values), 1)[0]
+
+
 # ---------------------------------------------------------------- Rth vs Nx
 def fig_rth():
-    nx = [1, 4, 8, 10]
-    res = [read_result(f"npn13G2_Nx{n}_thermal") for n in nx]
+    nx = NX
+    res = [converged(n) for n in nx]
     mean = [r[0] for r in res]
     peak = [r[1] for r in res]
     fig, ax = plt.subplots(figsize=(6.4, 4.2))
@@ -69,8 +94,47 @@ def fig_rth():
     ax.annotate("mean", (10, mean[-1]), xytext=(8, -4), textcoords="offset points", color=TEXT, va="top")
     ax.annotate("PDK", (1, pdk_rth(1)), xytext=(8, 2), textcoords="offset points", color=TEXT, va="bottom")
     ax.legend(frameon=False, loc="lower left", fontsize=9)
+    ax.set_title("Simulation: converged values, extrapolated from four mesh sizes", color=TEXT, fontsize=10)
     fig.tight_layout()
     fig.savefig(os.path.join(IMG, "rth_vs_nx.png"), dpi=150)
+    plt.close(fig)
+
+
+# ---------------------------------------------------------------- mesh convergence
+def fig_convergence():
+    fig, axes = plt.subplots(1, 4, figsize=(14, 3.9))
+    h = [m[0] for m in MESHES]
+    for ax, nx in zip(axes, NX):
+        vals = mesh_series(nx)
+        mean = [v[0] for v in vals]
+        peak = [v[1] for v in vals]
+        pdk = float(pdk_rth(nx))
+        ax.axhline(pdk, color=TEXT2, lw=2, ls="--")
+        ax.text(0.29, pdk, f" PDK {pdk:,.0f}", color=TEXT, va="bottom", ha="left", fontsize=9)
+        ax.plot(h, peak, color=BLUE, lw=2, marker="o", ms=8, mec="white", mew=2, label="peak")
+        ax.plot(h, mean, color=ORANGE, lw=2, marker="o", ms=8, mec="white", mew=2, label="mean")
+        for v, color in ((peak, BLUE), (mean, ORANGE)):
+            conv = extrapolate(v)
+            ax.plot([0.03125, 0.022], [v[-1], conv], color=color, lw=1.5, ls=":")
+            ax.plot([0.022], [conv], marker="D", ms=6, color=color, mec="white", mew=1.5)
+        ax.set_xscale("log")
+        ax.set_xticks([0.25, 0.125, 0.0625, 0.03125])
+        ax.set_xticklabels(["0.25", "0.125", "0.0625", "0.031"])
+        ax.minorticks_off()
+        ax.set_xlim(0.3, 0.018)
+        lo, hi = min(mean + [pdk]), max(peak + [extrapolate(peak), pdk])
+        ax.set_ylim(lo - 0.06 * (hi - lo), hi + 0.12 * (hi - lo))
+        ax.set_xlabel("mesh size at the heat source (µm)")
+        ax.set_title(f"Nx = {nx}", color=TEXT, fontsize=11)
+        ax.grid(True, color=GRID, lw=1)
+        for s_ in ("top", "right"):
+            ax.spines[s_].set_visible(False)
+    axes[0].set_ylabel("thermal resistance (K/W)")
+    axes[0].legend(frameon=False, loc="lower right", fontsize=9)
+    axes[-1].text(0.022, converged(NX[-1])[1], "converged\n(extrapolated)", fontsize=8, color=TEXT2,
+                  ha="center", va="bottom")
+    fig.tight_layout()
+    fig.savefig(os.path.join(IMG, "rth_convergence.png"), dpi=150)
     plt.close(fig)
 
 
@@ -78,11 +142,11 @@ def fig_rth():
 def fig_single_emitter():
     """Measured Rth of single heated SG13S emitters (Korndoerfer et al., SiRF 2018, Table II: centre emitter of
     MFT and MTA) next to the npn13G2 Nx = 1 simulation and the PDK model."""
-    mean1, peak1 = read_result("npn13G2_Nx1_thermal")
+    mean1, peak1 = converged(1)
     rows = [  # label, low, high, color, kind
         ("SG13S, 0.12 × 0.48 µm\nmeasured", 11500, 11900, BLUE, "range"),
         ("SG13S, 0.12 × 0.84 µm\nmeasured", 9040, 9170, BLUE, "range"),
-        ("npn13G2, 0.07 × 0.9 µm\nsimulated (mean to peak)", mean1, peak1, ORANGE, "range"),
+        ("npn13G2, 0.07 × 0.9 µm\nsimulated, mean to peak", mean1, peak1, ORANGE, "range"),
         ("npn13G2, 0.07 × 0.9 µm\nPDK model", float(pdk_rth(1)), float(pdk_rth(1)), TEXT2, "point"),
     ]
     fig, ax = plt.subplots(figsize=(7.2, 3.2))
@@ -186,7 +250,8 @@ def fig_layout():
 
 # ---------------------------------------------------------------- temperature maps
 def load(nx):
-    mesh = pv.read(os.path.join(HERE, "elmer_model", f"npn13G2_Nx{nx}_thermal_data", "thermal_results_t0001.vtu"))
+    mesh = pv.read(os.path.join(HERE, "elmer_model", f"npn13G2_Nx{nx}_thermal{FINEST}_data",
+                                "thermal_results_t0001.vtu"))
     mesh.points = mesh.points * 1e6          # m -> um
     return mesh
 
@@ -204,7 +269,7 @@ def fig_top():
     fig, axes = plt.subplots(1, 3, figsize=(12, 3.6), gridspec_kw={"width_ratios": [1, 1.4, 2.6]})
     for ax, nx in zip(axes, (1, 4, 10)):
         sl = load(nx).slice(normal="z", origin=(0, 0, Z_SI_TOP - 0.02))
-        im = tri_plot(ax, sl, 0, 1, 15)
+        im = tri_plot(ax, sl, 0, 1, 16)
         x0, x1 = bboxes[nx]
         ax.set_xlim(x0 - 2, x1 + 2)
         ax.set_ylim(-5, 5)
@@ -221,7 +286,7 @@ def fig_top():
 def fig_section():
     sl = load(4).slice(normal="y", origin=(0, 0.0, 0))
     fig, ax = plt.subplots(figsize=(9, 3.6))
-    im = tri_plot(ax, sl, 0, 2, 13, y_offset=Z_SI_TOP)
+    im = tri_plot(ax, sl, 0, 2, 14, y_offset=Z_SI_TOP)
     ax.set_xlim(-6, 11.5)
     ax.set_ylim(-6, 3)
     ax.set_aspect("equal")
@@ -239,8 +304,18 @@ def fig_section():
 if __name__ == "__main__":
     fig_layout()
     fig_rth()
+    fig_convergence()
     fig_single_emitter()
     fig_sketch()
     fig_top()
     fig_section()
+    print("Nx | " + " | ".join(f"mesh {m[0]:g}" for m in MESHES) + " | converged | PDK   (mean / peak, K/W)")
+    for nx in NX:
+        vals = mesh_series(nx)
+        conv = converged(nx)
+        print(f"{nx:2d} | " + " | ".join(f"{v[0]:.0f} / {v[1]:.0f}" for v in vals)
+              + f" | {conv[0]:.0f} / {conv[1]:.0f} | {float(pdk_rth(nx)):.0f}")
+    conv = [converged(n) for n in NX]
+    print(f"slope n in Rth ~ Nx^-n (converged): mean {slope([c[0] for c in conv]):.3f}, "
+          f"peak {slope([c[1] for c in conv]):.3f}")
     print("written:", sorted(os.listdir(IMG)))

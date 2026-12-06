@@ -1,4 +1,4 @@
-# npn13G2: thermal resistance for 1, 4 and 10 emitters
+# npn13G2: thermal resistance for 1, 4, 8 and 10 emitters
 
 ## The question
 
@@ -48,13 +48,15 @@ Why 1 mm wide? The heat spreads out sideways in the substrate. If the side walls
 block this spreading and the transistor gets too warm. At 500 µm distance this effect is below 1 % (estimate, not
 simulated). The backside boundary covers the full 1 mm × 1 mm.
 
-The mesh size at the heat sources is 0.125 µm. The heat rectangles are only 0.17 µm wide, so the mesh there must be
-fine. A coarser mesh spreads the heat over a larger volume, and the transistor comes out too cool.
+The mesh at the heat sources must be fine, because the heat rectangles are only 0.17 µm wide. A coarse mesh spreads
+the heat over a larger volume, and the transistor comes out too cool. We ran each transistor with four mesh sizes at
+the heat source, from 0.25 µm down to 0.031 µm, and extrapolated to an infinitely fine mesh (see below).
 
 ## The temperature
 
 The top view shows the temperature rise in the silicon surface. Each emitter is a hot spot; between the emitters the
-silicon is warmer than outside the transistor. All three plots use the same color scale.
+silicon is warmer than outside the transistor. All three plots use the same color scale. The maps come from the
+finest mesh (0.031 µm).
 
 ![Temperature rise in the silicon surface for Nx = 1, 4, 10](img/temperature_top.png)
 
@@ -71,28 +73,50 @@ everywhere in the heat source, so there are two choices for ΔT:
 - the mean over the heat source volume
 - the peak, at its hottest point
 
-The figure shows both, together with the PDK model. Nx = 8 is added as an extra point.
+Nx = 8 is added as an extra point in all results.
+
+### How fine must the mesh be?
+
+We ran each transistor with four mesh sizes at the heat source: 0.25, 0.125, 0.0625 and 0.031 µm. Each halving
+raises Rth, but by less each time. For the mean, each step is about half the step before; for the peak, about a
+third. Such a sequence runs towards a limit, and from the last three values we can compute that limit (a geometric
+series). We call it the converged value. It is the diamond at the right end of each curve:
+
+![Thermal resistance vs. mesh size, for each transistor](img/rth_convergence.png)
+
+The mesh of 0.125 µm, which the first version of this test case used, gives 8 % to 11 % less than the converged
+value with the mean, 6 % to 9 % less with the peak. The extrapolation adds 2 % to 3 % to the finest mesh for the
+mean, and less than 1 % for the peak. That is also about how uncertain the converged values are.
+
+### Simulation vs. PDK
+
+The converged values next to the PDK model:
 
 ![Thermal resistance vs. number of emitters](img/rth_vs_nx.png)
 
 | Nx | Power | Rth (mean) | Rth (peak) | Rth (PDK) | Mean vs. PDK | Peak vs. PDK |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | 1 mW | 8711 K/W | 9895 K/W | 11352 K/W | −23 % | −13 % |
-| 4 | 4 mW | 2777 K/W | 3169 K/W | 3260 K/W | −15 % | −3 % |
-| 8 | 8 mW | 1561 K/W | 1787 K/W | 1747 K/W | −11 % | +2 % |
-| 10 | 10 mW | 1294 K/W | 1473 K/W | 1429 K/W | −9 % | +3 % |
+| 1 | 1 mW | 9778 K/W | 10840 K/W | 11352 K/W | −14 % | −5 % |
+| 4 | 4 mW | 3056 K/W | 3394 K/W | 3260 K/W | −6 % | +4 % |
+| 8 | 8 mW | 1696 K/W | 1890 K/W | 1747 K/W | −3 % | +8 % |
+| 10 | 10 mW | 1403 K/W | 1568 K/W | 1429 K/W | −2 % | +10 % |
 
-How accurate are these numbers? We repeated Nx = 8 with half the mesh size (0.0625 µm). Rth rose by 4 % (mean
-1631 K/W, peak 1859 K/W). So the values in the table are at least 4 % too low.
+The values for each mesh size are in the table at the end.
 
 ## What we learn
 
-1. For 4 to 10 emitters, the simulation and the PDK model agree within a few percent if we use the peak
-   temperature.
-2. For a single emitter, the simulation gives a clearly lower Rth than the PDK model: 13 % lower with the peak, 23 %
-   lower with the mean.
-3. The reason is the slope. In the simulation, Rth falls as Nx^−0.83; the PDK model assumes Nx^−0.9. Both curves
-   meet at large Nx and move apart towards small Nx.
+1. The mesh matters. With 0.125 µm at the heat source, the transistor comes out 6 % to 11 % too cool. For HBT heat
+   sources, use 0.03 µm or extrapolate from several mesh sizes. This is cheap: the largest model (Nx = 10, 0.031 µm,
+   290,000 tetrahedra) solves in 16 s.
+2. For large transistors (Nx = 8 and 10), the mean agrees with the PDK model within 3 %. The peak is 8 % to 10 %
+   above it.
+3. For a single emitter, the simulation is below the PDK model: 14 % with the mean, 5 % with the peak.
+4. The reason is the slope. In the simulation, Rth falls as Nx^−0.84 (mean and peak alike); the PDK model assumes
+   Nx^−0.9. The mean curve meets the PDK curve near Nx = 10, and they move apart towards small Nx.
+5. Which temperature should we compare? In the SG13S paper check (`../SG13S_HBT_paper_check`), the mean matched the
+   measured Rth of single SG13S emitters (1 % and 6 % below), while the peak was 4 % to 11 % above. If this holds
+   here too, the mean is the right choice. Then the PDK model fits large transistors well, and is too high for a
+   single emitter: by 16 %, or by about 10 % if our flow is as much below reality as in the SG13S check.
 
 ## Where the silicon value comes from
 
@@ -117,11 +141,13 @@ How does this compare with our transistor? The single heated emitter is closest 
 ![One heated emitter: measurements in SG13S, simulation and PDK model of the npn13G2](img/single_emitter_vs_papers.png)
 
 Our emitter is a bit longer than the 0.84 µm SG13S emitter (0.9 µm) but narrower (0.07 µm drawn). A somewhat higher
-Rth than the measured 9040 to 9170 K/W is therefore expected. The simulation gives 8711 to 9895 K/W, plus about 4 %
-for a finer mesh. The PDK model gives 11352 K/W, about 25 % above the measured SG13S emitter of similar length.
+Rth than the measured 9040 to 9170 K/W is therefore expected. The simulation gives 9778 K/W (mean) to 10840 K/W
+(peak), 7 % to 20 % above that measurement. The PDK model gives 11352 K/W, about 25 % above.
 
 This is only a hint, because the process and the emitter width differ. But it suggests that for a single emitter
-the simulation is closer to measured values than the PDK model.
+the simulation is closer to measured values than the PDK model. A separate test case, `../SG13S_HBT_paper_check`,
+models the measured SG13S devices directly. There our flow reproduces the measurements within 6 % with the mean
+temperature.
 
 Three limits of this calibration:
 
@@ -130,7 +156,8 @@ Three limits of this calibration:
 2. The fit used a different heat source than our model: the real emitter size from SEM and TEM pictures, with a
    height from TCAD, in Keysight ADS. Our heat source is the PDK's heat rectangle of 0.17 × 1.0 µm, 40 nm thick.
    The fitted 83 W/m·K also absorbs whatever their model did differently from reality, so it does not carry over
-   exactly to our model.
+   exactly to our model. The SG13S paper check shows that the difference is small: with our heat source and a
+   converged mesh, we are within 6 % of the measurements.
 3. The papers do not state the wafer thickness, the chip size or how the backside was cooled.
 
 References:
@@ -142,14 +169,12 @@ References:
 
 ## Open questions
 
-- Which temperature does the PDK's Rth stand for, the mean or the peak? The PDK model was fitted to electrical
-  measurements, so it describes some average junction temperature. This decides whether the simulation is a few
-  percent above or about 10 % below the PDK for large transistors.
-- Where do the results converge with a finer mesh? So far we know only that 0.0625 µm gives 4 % more than
-  0.125 µm.
-- The gds2palace stackup README reports 1748 K/W for Nx = 8 with a fine mesh. Our values at 0.0625 µm are 1631 K/W
-  (mean) and 1859 K/W (peak). Its model size and the choice of mean or peak are not documented, so we cannot yet
-  compare them directly.
+- Which temperature does the PDK's Rth stand for, the mean or the peak? The SG13S check points to the mean, but it
+  covers single heated emitters only. This decides whether large transistors agree with the PDK within 3 % (mean)
+  or come out 8 % to 10 % above it (peak).
+- The gds2palace stackup README reports 1748 K/W for Nx = 8 with a fine mesh. Our converged values are 1696 K/W
+  (mean) and 1890 K/W (peak); 1748 K/W lies between them, 3 % above the mean. Its mesh, model size and the choice of
+  mean or peak are not documented, so we cannot compare more closely.
 - Measurements of SG13G2 npn13G2 transistors, with one emitter and with all emitters heated, would show which of
   the simulation and the PDK model is right, and whether the silicon value also holds for many emitters.
 
@@ -162,8 +187,11 @@ gds2palace_mcp 0.11.1, Elmer 26.2, KLayout. Python scripts run in `D:\venv\palac
 # 1. Make the transistor layouts from the PDK pcell (KLayout batch mode)
 IHP_PDK_ROOT='D:\github\IHP-Open-PDK' D:/KLayout/klayout_app.exe -zz -nc -rx -r make_npn_cells.py
 
-# 2. Thermal export and model scripts (default Nx = 1 4 10; options --nx 8, --cellsize 0.0625)
-D:/venv/palace/Scripts/python.exe build_models.py
+# 2. Thermal export and model scripts, for each mesh size (without --cellsize: 0.125 µm)
+D:/venv/palace/Scripts/python.exe build_models.py --nx 1 4 8 10
+D:/venv/palace/Scripts/python.exe build_models.py --nx 1 4 8 10 --cellsize 0.25
+D:/venv/palace/Scripts/python.exe build_models.py --nx 1 4 8 10 --cellsize 0.0625
+D:/venv/palace/Scripts/python.exe build_models.py --nx 1 4 8 10 --cellsize 0.03125
 
 # 3. Mesh one model (or use generate_model of the gds2palace MCP server)
 #    without a gmsh window: uncomment settings['no_gui'] = True in the script
@@ -180,7 +208,20 @@ D:/venv/palace/Scripts/python.exe -m gds_viewer npn13G2_Nx4.gds --screenshot img
 D:/venv/palace/Scripts/python.exe make_figures.py
 ```
 
-Meshing and solving take a few seconds per model.
+Meshing and solving take a few seconds per model, up to 30 s for the finest mesh. The model names are
+`npn13G2_Nx<N>_thermal` for 0.125 µm and `npn13G2_Nx<N>_thermal_mesh<size>` for the other mesh sizes. Each
+`build_models.py` run writes the thermal export `thermal_Nx<N>.gds` again; only its time stamp changes.
+
+All results (Rth in K/W, mean / peak; converged = extrapolated):
+
+| Nx | 0.25 µm | 0.125 µm | 0.0625 µm | 0.031 µm | Converged | PDK |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 7740 / 8819 | 8711 / 9895 | 9252 / 10544 | 9519 / 10747 | 9778 / 10840 | 11352 |
+| 4 | 2515 / 2874 | 2777 / 3169 | 2910 / 3321 | 2980 / 3371 | 3056 / 3394 | 3260 |
+| 8 | 1431 / 1645 | 1561 / 1787 | 1631 / 1859 | 1664 / 1881 | 1696 / 1890 | 1747 |
+| 10 | 1191 / 1364 | 1294 / 1473 | 1350 / 1536 | 1378 / 1557 | 1403 / 1568 | 1429 |
+
+`make_figures.py` prints this table again.
 
 What the files are:
 
@@ -190,10 +231,10 @@ What the files are:
 | `build_models.py` | thermal export of each layout, the settings of this test case, the model script |
 | `thermal_Nx<N>.gds` | the exported layout: heat sources on layer 202, region outline on layer 201 |
 | `thermal_Nx<N>_thermalmap.json` | which heat source belongs to which device |
-| `npn13G2_Nx<N>_thermal.py` | model script, written by setupThermal's script writer |
-| `npn13G2_Nx<N>_thermal.tsimcfg` | the same model as a setupThermal file (opens in setupThermal) |
-| `npn13G2_Nx<N>_thermal_temperatures.csv` | mean and peak temperature of the heat source |
-| `elmer_model/npn13G2_Nx<N>_thermal_data/` | mesh, Elmer input `case.sif`, results |
+| `<model>.py` | model script, written by setupThermal's script writer |
+| `<model>.tsimcfg` | the same model as a setupThermal file (opens in setupThermal) |
+| `<model>_temperatures.csv` | mean and peak temperature of the heat source |
+| `elmer_model/<model>_data/` | Elmer input `case.sif` and results (mesh and result files are not in git) |
 | `make_figures.py`, `img/` | the figures of this README |
 
 Details of the setup that are not mentioned above:

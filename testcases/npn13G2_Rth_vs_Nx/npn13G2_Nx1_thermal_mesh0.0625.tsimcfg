@@ -1,0 +1,40 @@
+{
+    "application": "setupThermal",
+    "data_format": "1.0",
+    "saved_values": {
+        "unit": 1e-06,
+        "purpose": [
+            0,
+            20
+        ],
+        "GdsFile": "D:/github/thermal_simulation_IHP/testcases/npn13G2_Rth_vs_Nx/thermal_Nx1.gds",
+        "SubstrateFile": "D:/github-claude/gds2palace_ihp_sg13g2/XML_stackup/latest/IHP/SG13G2_FEM_200um.xml",
+        "cellname": "npn13G2_Nx1",
+        "preprocess_gds": true,
+        "merge_polygon_size": 2.0,
+        "fill_factor_correction": true,
+        "margin": 0.0,
+        "refined_cellsize": 0.0625,
+        "meshsize_max": 100.0,
+        "variable_overrides": {
+            "total_thickness": 750
+        },
+        "iterative": true,
+        "sim_path": "D:/github/thermal_simulation_IHP/testcases/npn13G2_Rth_vs_Nx",
+        "model_basename": "npn13G2_Nx1_thermal_mesh0.0625"
+    },
+    "thermal": [
+        {
+            "source_layernum": 202,
+            "target_layername": "HEAT_TRANSISTOR",
+            "type": "source",
+            "power": 0.001
+        },
+        {
+            "source_layernum": 201,
+            "target_layername": "BACKSIDEGND",
+            "type": "constanttemp",
+            "temp": 298.0
+        }
+    ]
+}
