@@ -1,6 +1,6 @@
 """Figures for the README of this test case (written to img/).
 
-Run with the palace venv after the models are solved:  D:/venv/palace/Scripts/python.exe make_figures.py
+Run with the palace venv after the models are solved:  python make_figures.py
 First make the layout screenshot:  python -m gds_viewer npn13G2_Nx4.gds --screenshot img/layout_Nx4_raw.png
     --width 1400 --fill-alpha 0.3
 """

@@ -1,5 +1,5 @@
 # KLayout batch script: one npn13G2 pcell (IHP SG13G2 PDK, library SG13_dev) per GDS file, Nx = 1, 4, 10.
-# Run:  IHP_PDK_ROOT=D:/github klayout_app -zz -nc -rx -r make_npn_cells.py
+# Run:  IHP_PDK_ROOT='D:\github\IHP-Open-PDK' D:/KLayout/klayout_app.exe -zz -nc -rx -r make_npn_cells.py
 # Uses klayout_em_export's PDK loader (tests/pdk_env.py), which registers the sg13g2 technology and SG13_dev.
 import os
 import sys

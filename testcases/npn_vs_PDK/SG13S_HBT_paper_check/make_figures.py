@@ -2,7 +2,7 @@
 
 First the layout screenshot:
     python -m gds_viewer MFT2.gds --screenshot img/layout_MFT2_raw.png --width 1400 --fill-alpha 0.3
-then, after the models are solved:  D:/venv/palace/Scripts/python.exe make_figures.py
+then, after the models are solved:  python make_figures.py
 """
 import csv
 import os

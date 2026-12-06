@@ -181,31 +181,32 @@ References:
 ## How to repeat this
 
 The tools: gds2palace 0.13.2, setupEM 0.19 (setupThermal), klayout_em_export (headless thermal export),
-gds2palace_mcp 0.11.1, Elmer 26.2, KLayout. Python scripts run in `D:\venv\palace`.
+gds2palace_mcp 0.11.1, Elmer 26.2, KLayout. `python` below is the Python of the venv with these packages (here
+`D:\venv\palace`). Run all commands in this folder.
 
 ```bash
 # 1. Make the transistor layouts from the PDK pcell (KLayout batch mode)
 IHP_PDK_ROOT='D:\github\IHP-Open-PDK' D:/KLayout/klayout_app.exe -zz -nc -rx -r make_npn_cells.py
 
 # 2. Thermal export and model scripts, for each mesh size (without --cellsize: 0.125 µm)
-D:/venv/palace/Scripts/python.exe build_models.py --nx 1 4 8 10
-D:/venv/palace/Scripts/python.exe build_models.py --nx 1 4 8 10 --cellsize 0.25
-D:/venv/palace/Scripts/python.exe build_models.py --nx 1 4 8 10 --cellsize 0.0625
-D:/venv/palace/Scripts/python.exe build_models.py --nx 1 4 8 10 --cellsize 0.03125
+python build_models.py --nx 1 4 8 10
+python build_models.py --nx 1 4 8 10 --cellsize 0.25
+python build_models.py --nx 1 4 8 10 --cellsize 0.0625
+python build_models.py --nx 1 4 8 10 --cellsize 0.03125
 
 # 3. Mesh one model (or use generate_model of the gds2palace MCP server)
 #    without a gmsh window: uncomment settings['no_gui'] = True in the script
-D:/venv/palace/Scripts/python.exe npn13G2_Nx4_thermal.py
+python npn13G2_Nx4_thermal.py
 
 # 4. Solve
 cd elmer_model/npn13G2_Nx4_thermal_data && ElmerSolver && cd ../..
 
 # 5. Temperature of the heat source, also written to npn13G2_Nx4_thermal_temperatures.csv
-D:/venv/palace/Scripts/python.exe -m setupEM.thermal_results npn13G2_Nx4_thermal.tsimcfg
+python -m setupEM.thermal_results npn13G2_Nx4_thermal.tsimcfg
 
 # 6. Figures for this README
-D:/venv/palace/Scripts/python.exe -m gds_viewer npn13G2_Nx4.gds --screenshot img/layout_Nx4_raw.png --width 1400 --fill-alpha 0.3
-D:/venv/palace/Scripts/python.exe make_figures.py
+python -m gds_viewer npn13G2_Nx4.gds --screenshot img/layout_Nx4_raw.png --width 1400 --fill-alpha 0.3
+python make_figures.py
 ```
 
 Meshing and solving take a few seconds per model, up to 30 s for the finest mesh. The model names are
@@ -227,6 +228,7 @@ What the files are:
 
 | File | Content |
 | --- | --- |
+| `SG13G2_FEM_200um.xml` | the stackup, a copy from gds2palace (see below) |
 | `make_npn_cells.py` | makes `npn13G2_Nx<N>.gds` from the PDK pcell |
 | `build_models.py` | thermal export of each layout, the settings of this test case, the model script |
 | `thermal_Nx<N>.gds` | the exported layout: heat sources on layer 202, region outline on layer 201 |
@@ -241,7 +243,12 @@ Details of the setup that are not mentioned above:
 
 - The thermal export comes from the klayout_em_export plug-in (command `export_thermal`). It puts the heat source on
   the stackup layer `HEAT_TRANSISTOR` and the emitter contacts on `EMITTER_CONTACT`.
-- Stackup: `SG13G2_FEM_200um.xml` from gds2palace, with `total_thickness` set to 750 µm.
+- Stackup: `SG13G2_FEM_200um.xml`, with `total_thickness` set to 750 µm. It is a copy of the file in gds2palace
+  (`XML_stackup/latest/IHP`, last changed in commit b29ab36 of 2026-12-01), kept here so that the test case always
+  uses the stackup its results were made with.
+- The model files hold no absolute paths. The GDS file and the stackup are named relative to this folder. `sim_path`
+  in the `.tsimcfg` is empty: setupThermal then uses the folder of the GDS file, `thermal_results` the current
+  folder.
 - The model size comes from the export region (1 mm box); the margin is 0. The fixed temperature applies only under
   the outline polygon on layer 201. With the export's default region (the transistor's own outline), only a small
   patch under the transistor would be held at 298 K.

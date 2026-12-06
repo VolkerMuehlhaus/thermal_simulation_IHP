@@ -8,7 +8,11 @@ Per device (MFT1: emitter 0.12 x 0.48 um, MFT2: 0.12 x 0.84 um, made by make_cel
   3. per variant, the test case settings as setupThermal would save them (<model>.tsimcfg) and the model script
      <model>.py written by setupThermal's own script writer
 
-Run with the palace venv:  D:/venv/palace/Scripts/python.exe build_models.py
+Run with the palace venv:  python build_models.py
+
+The files written here hold no absolute paths: the GDS file and the stackup are named relative to this folder (the
+stackup is a copy kept here, see README), and sim_path is empty (setupThermal then uses the folder of the GDS file;
+thermal_results, run in this folder, the current folder).
 """
 import json
 import os
@@ -23,7 +27,8 @@ from setupEM.script_writer import thermal_script_text
 HERE = os.path.dirname(os.path.abspath(__file__))
 EM_CLI = "D:/github-claude/klayout_em_export/tools/em_cli.py"
 PDK = "D:/github/IHP-Open-PDK/ihp-sg13g2"
-STACKUP = "D:/github-claude/gds2palace_ihp_sg13g2/XML_stackup/latest/IHP/SG13G2_FEM_200um.xml"
+STACKUP_NAME = "SG13G2_FEM_200um.xml"                  # copy of the gds2palace stackup, kept in this folder
+STACKUP = os.path.join(HERE, STACKUP_NAME)            # full path, for the export only
 os.environ.setdefault("KLAYOUT", "D:/KLayout/klayout_app.exe")
 
 DEVICES = ("MFT1", "MFT2")
@@ -113,13 +118,12 @@ def build(dev):
         values = dict(config["saved_values"])
         values.update(BASE)
         values.update(changes)
-        values["GdsFile"] = os.path.basename(gds)
-        values["SubstrateFile"] = STACKUP
+        values["GdsFile"] = os.path.basename(gds)      # relative to this folder
+        values["SubstrateFile"] = STACKUP_NAME
         script = thermal_script_text(values, thermal_objects, for_export=True)
         with open(os.path.join(HERE, basename + ".py"), "w", encoding="utf-8") as f:
             f.write(script)
-        values["GdsFile"] = gds.replace("\\", "/")     # thermal_results finds the thermal map next to it
-        values["sim_path"] = HERE.replace("\\", "/")
+        values["sim_path"] = ""
         values["model_basename"] = basename
         with open(os.path.join(HERE, basename + ".tsimcfg"), "w", encoding="utf-8") as f:
             json.dump(dict(config, saved_values=values), f, indent=4)

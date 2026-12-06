@@ -91,17 +91,17 @@ instead of 8,711 K/W, 14 % below the PDK model (11,352 K/W).
 IHP_PDK_ROOT='D:\github\IHP-Open-PDK' D:/KLayout/klayout_app.exe -zz -nc -rx -r make_cells.py
 
 # 2. Thermal export, centre emitter only, model scripts for all variants
-D:/venv/palace/Scripts/python.exe build_models.py
+python build_models.py
 
 # 3. Mesh each model (or generate_model of the gds2palace MCP server; for a run by hand uncomment
 #    settings['no_gui'] = True in the script), then solve and read the temperatures
-D:/venv/palace/Scripts/python.exe MFT1_base.py
+python MFT1_base.py
 cd elmer_model/MFT1_base_data && ElmerSolver && cd ../..
-D:/venv/palace/Scripts/python.exe -m setupEM.thermal_results MFT1_base.tsimcfg
+python -m setupEM.thermal_results MFT1_base.tsimcfg
 
 # 4. Figures and converged values
-D:/venv/palace/Scripts/python.exe -m gds_viewer MFT2.gds --screenshot img/layout_MFT2_raw.png --width 1400 --fill-alpha 0.3
-D:/venv/palace/Scripts/python.exe make_figures.py
+python -m gds_viewer MFT2.gds --screenshot img/layout_MFT2_raw.png --width 1400 --fill-alpha 0.3
+python make_figures.py
 ```
 
 The model names are `<device>_<variant>`. Variants: `base` (750 µm silicon, mesh 0.125 µm), `mesh0.25`,
@@ -109,6 +109,7 @@ The model names are `<device>_<variant>`. Variants: `base` (750 µm silicon, mes
 
 | File | Content |
 | --- | --- |
+| `SG13G2_FEM_200um.xml` | the stackup, a copy from gds2palace (see below) |
 | `make_cells.py` | `MFT1.gds`, `MFT2.gds` from the npn13G2 pcell |
 | `build_models.py` | thermal export, centre emitter only, the model scripts and `.tsimcfg` files |
 | `thermal_<device>_centre.gds` | the model layout: heat source of the centre emitter on layer 202 |
@@ -116,6 +117,13 @@ The model names are `<device>_<variant>`. Variants: `base` (750 µm silicon, mes
 | `<model>_temperatures.csv` | mean and peak temperature of the heat source |
 | `elmer_model/<model>_data/` | gmsh mesh `<model>.msh`, Elmer input `case.sif`, results (`thermal_results_t0001.vtu`, opens in ParaView) |
 | `make_figures.py`, `img/` | the figures of this README |
+
+`python` is the Python of the venv with gds2palace and setupEM (here `D:\venv\palace`). Run all commands in this
+folder.
+
+The stackup `SG13G2_FEM_200um.xml` is a copy of the file in gds2palace (`XML_stackup/latest/IHP`, last changed in
+commit b29ab36 of 2026-12-01), kept here so that the test case always uses the stackup its results were made with. The
+model files hold no absolute paths: the GDS file and the stackup are named relative to this folder.
 
 Tools: gds2palace 0.13.2, setupEM 0.19, klayout_em_export, Elmer 26.2, IHP-Open-PDK `dev` 0d4bb622. In MFT1 the
 via merging warns that the merged Via1 has only 62.5 % of the drawn via area; Via1 is far from the heat source and

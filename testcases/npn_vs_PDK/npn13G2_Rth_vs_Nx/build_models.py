@@ -8,9 +8,13 @@ Per Nx:
      whole region outline, 750 um substrate, mesh
   3. the model script npn13G2_Nx<N>_thermal.py, written by setupThermal's own script writer (File > Export form)
 
-Run with the palace venv:  D:/venv/palace/Scripts/python.exe build_models.py
+Run with the palace venv:  python build_models.py
 Needs: KLayout (D:/KLayout/klayout_app.exe), IHP-Open-PDK in D:/github/IHP-Open-PDK, klayout_em_export and setupEM in
 D:/github-claude. make_npn_cells.py (KLayout) makes the npn13G2_Nx<N>.gds files.
+
+The files written here hold no absolute paths: the GDS file and the stackup are named relative to this folder (the
+stackup is a copy kept here, see README), and sim_path is empty (setupThermal then uses the folder of the GDS file;
+thermal_results, run in this folder, the current folder).
 """
 import json
 import os
@@ -24,7 +28,8 @@ from setupEM.script_writer import thermal_script_text
 HERE = os.path.dirname(os.path.abspath(__file__))
 EM_CLI = "D:/github-claude/klayout_em_export/tools/em_cli.py"
 PDK = "D:/github/IHP-Open-PDK/ihp-sg13g2"
-STACKUP = "D:/github-claude/gds2palace_ihp_sg13g2/XML_stackup/latest/IHP/SG13G2_FEM_200um.xml"
+STACKUP_NAME = "SG13G2_FEM_200um.xml"                  # copy of the gds2palace stackup, kept in this folder
+STACKUP = os.path.join(HERE, STACKUP_NAME)            # full path, for the export only
 os.environ.setdefault("KLAYOUT", "D:/KLayout/klayout_app.exe")
 
 NX_LIST = (1, 4, 10)
@@ -82,9 +87,9 @@ def build(nx, cellsize=None):
     values.update(SETTINGS)
     if cellsize:
         values["refined_cellsize"] = cellsize
-    values["GdsFile"] = os.path.basename(export["gds"])          # relative: the script runs in this folder
-    values["SubstrateFile"] = STACKUP
-    values["sim_path"] = HERE.replace("\\", "/")
+    values["GdsFile"] = os.path.basename(export["gds"])          # relative to this folder
+    values["SubstrateFile"] = STACKUP_NAME
+    values["sim_path"] = ""
     values["model_basename"] = basename
 
     thermal_objects = simulation_setup.all_thermal_objects()
@@ -100,8 +105,6 @@ def build(nx, cellsize=None):
     script = thermal_script_text(script_values, thermal_objects, for_export=True)
     with open(os.path.join(HERE, basename + ".py"), "w", encoding="utf-8") as f:
         f.write(script)
-    # setupThermal keeps GdsFile as given; thermal_results reads the thermal map next to it, so store the full path
-    values["GdsFile"] = export["gds"].replace("\\", "/")
     with open(os.path.join(HERE, basename + ".tsimcfg"), "w", encoding="utf-8") as f:
         json.dump(config, f, indent=4)
     os.remove(export["tsimcfg"])          # superseded by <basename>.tsimcfg

@@ -7,8 +7,8 @@
             0,
             20
         ],
-        "GdsFile": "D:/github/thermal_simulation_IHP/testcases/npn_vs_PDK/SG13S_HBT_paper_check/thermal_MFT1_centre.gds",
-        "SubstrateFile": "D:/github-claude/gds2palace_ihp_sg13g2/XML_stackup/latest/IHP/SG13G2_FEM_200um.xml",
+        "GdsFile": "thermal_MFT1_centre.gds",
+        "SubstrateFile": "SG13G2_FEM_200um.xml",
         "cellname": "MFT1",
         "preprocess_gds": true,
         "merge_polygon_size": 2.0,
@@ -20,7 +20,7 @@
             "total_thickness": 750
         },
         "iterative": true,
-        "sim_path": "D:/github/thermal_simulation_IHP/testcases/npn_vs_PDK/SG13S_HBT_paper_check",
+        "sim_path": "",
         "model_basename": "MFT1_base"
     },
     "thermal": [
