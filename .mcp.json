@@ -2,7 +2,7 @@
   "mcpServers": {
     "gds2palace": {
       "type": "stdio",
-      "command": "D:/venv/palace/Scripts/python.exe",
+      "command": "${GDS2PALACE_PYTHON:-python}",
       "args": ["-m", "gds2palace_mcp.server"],
       "env": {}
     }

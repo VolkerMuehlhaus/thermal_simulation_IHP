@@ -5,6 +5,10 @@ GDSII + XML stackup -> gds2palace (gmsh mesh, Elmer input files) -> ElmerSolver.
 
 ## Toolchain (sibling repos in `D:\github-claude`, read-only reference unless asked)
 
+The locations below are those of the original Windows machine. Scripts never use them directly: they find the tools
+through `tools_env.py` (environment variables, KLayout's salt folder, the PATH). Setup on any machine, Windows or
+Linux: `SETUP.md`, check with `python check_setup.py`.
+
 | Tool | Where | Notes |
 |---|---|---|
 | gds2palace | `D:\github-claude\gds2palace_ihp_sg13g2` | Builds the Elmer thermal model. Instructions: `AGENTS.md` (section 7, Elmer FEM) |
@@ -42,7 +46,12 @@ is evaluated in steady-state runs. `Density` is passed to Elmer but unused.
 Conventions for test cases:
 
 - Use relative paths whenever possible. Model scripts and `.tsimcfg` files name the GDS file and the stackup relative
-  to the test case folder; `sim_path` in a `.tsimcfg` stays empty. Absolute paths only for tools outside this repo
-  (KLayout, IHP-Open-PDK, klayout_em_export, the venv).
+  to the test case folder; `sim_path` in a `.tsimcfg` stays empty. Scripts reach `tools_env.py` in the repo root by a
+  relative path.
+- No absolute paths to tools outside this repo in scripts or READMEs. Scripts get them from `tools_env.py`
+  (`PDK_ROOT`, klayout_em_export from KLayout's salt folder or `KLAYOUT_EM_EXPORT`; em_cli.py finds KLayout itself).
+  README commands use `python` (the active venv) and `klayout_app` (`klayout` on Linux). Anything that must work on
+  Linux too: forward slashes, `os.path`, no Windows-only commands. A new tool or variable goes into `tools_env.py`,
+  `check_setup.py` and `SETUP.md`.
 - Each test case keeps a copy of the stackup it uses in its own folder (e.g. `SG13G2_FEM_200um.xml`), and its README
   says where the copy came from (gds2palace path and commit). Don't point a model at the stackup in gds2palace.

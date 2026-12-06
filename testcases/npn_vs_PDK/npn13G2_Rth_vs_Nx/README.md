@@ -180,13 +180,16 @@ References:
 
 ## How to repeat this
 
-The tools: gds2palace 0.13.2, setupEM 0.19 (setupThermal), klayout_em_export (headless thermal export),
-gds2palace_mcp 0.11.1, Elmer 26.2, KLayout. `python` below is the Python of the venv with these packages (here
-`D:\venv\palace`). Run all commands in this folder.
+First set up the tools as described in `SETUP.md` in the repo root, and check with `python check_setup.py` there.
+Then run these commands in this folder, with the venv active (`python` is its Python). On Linux, KLayout is
+`klayout` instead of `klayout_app`.
+
+The tools used here: gds2palace 0.13.2, setupEM 0.19 (setupThermal), klayout_em_export (headless thermal export),
+gds2palace_mcp 0.11.1, Elmer 26.2, KLayout 0.30.12.
 
 ```bash
 # 1. Make the transistor layouts from the PDK pcell (KLayout batch mode)
-IHP_PDK_ROOT='D:\github\IHP-Open-PDK' D:/KLayout/klayout_app.exe -zz -nc -rx -r make_npn_cells.py
+klayout_app -zz -nc -rx -r make_npn_cells.py
 
 # 2. Thermal export and model scripts, for each mesh size (without --cellsize: 0.125 µm)
 python build_models.py --nx 1 4 8 10

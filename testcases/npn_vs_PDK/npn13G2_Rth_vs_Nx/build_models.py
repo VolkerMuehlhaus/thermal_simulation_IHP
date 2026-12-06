@@ -9,8 +9,8 @@ Per Nx:
   3. the model script npn13G2_Nx<N>_thermal.py, written by setupThermal's own script writer (File > Export form)
 
 Run with the palace venv:  python build_models.py
-Needs: KLayout (D:/KLayout/klayout_app.exe), IHP-Open-PDK in D:/github/IHP-Open-PDK, klayout_em_export and setupEM in
-D:/github-claude. make_npn_cells.py (KLayout) makes the npn13G2_Nx<N>.gds files.
+Needs KLayout with the klayout_em_export package and PDK_ROOT (see SETUP.md in the repo root).
+make_npn_cells.py (KLayout) makes the npn13G2_Nx<N>.gds files.
 
 The files written here hold no absolute paths: the GDS file and the stackup are named relative to this folder (the
 stackup is a copy kept here, see README), and sim_path is empty (setupThermal then uses the folder of the GDS file;
@@ -26,11 +26,13 @@ from gds2palace import simulation_setup
 from setupEM.script_writer import thermal_script_text
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-EM_CLI = "D:/github-claude/klayout_em_export/tools/em_cli.py"
-PDK = "D:/github/IHP-Open-PDK/ihp-sg13g2"
+sys.path.insert(0, os.path.join(HERE, "..", "..", ".."))     # repo root: tools_env.py
+import tools_env  # noqa: E402
+
+EM_CLI = tools_env.em_cli()          # klayout_em_export (KLAYOUT_EM_EXPORT); it finds KLayout itself
+PDK = tools_env.pdk_sg13g2()         # PDK_ROOT/ihp-sg13g2
 STACKUP_NAME = "SG13G2_FEM_200um.xml"                  # copy of the gds2palace stackup, kept in this folder
 STACKUP = os.path.join(HERE, STACKUP_NAME)            # full path, for the export only
-os.environ.setdefault("KLAYOUT", "D:/KLayout/klayout_app.exe")
 
 NX_LIST = (1, 4, 10)
 POWER_PER_EMITTER = 1e-3      # W

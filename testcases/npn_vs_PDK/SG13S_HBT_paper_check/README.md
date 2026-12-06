@@ -86,9 +86,13 @@ instead of 8,711 K/W, 14 % below the PDK model (11,352 K/W).
 
 ## How to repeat this
 
+First set up the tools as described in `SETUP.md` in the repo root, and check with `python check_setup.py` there.
+Then run these commands in this folder, with the venv active (`python` is its Python). On Linux, KLayout is
+`klayout` instead of `klayout_app`.
+
 ```bash
 # 1. npn13G2 cells with the paper's emitter size (KLayout batch mode)
-IHP_PDK_ROOT='D:\github\IHP-Open-PDK' D:/KLayout/klayout_app.exe -zz -nc -rx -r make_cells.py
+klayout_app -zz -nc -rx -r make_cells.py
 
 # 2. Thermal export, centre emitter only, model scripts for all variants
 python build_models.py
@@ -117,9 +121,6 @@ The model names are `<device>_<variant>`. Variants: `base` (750 µm silicon, mes
 | `<model>_temperatures.csv` | mean and peak temperature of the heat source |
 | `elmer_model/<model>_data/` | gmsh mesh `<model>.msh`, Elmer input `case.sif`, results (`thermal_results_t0001.vtu`, opens in ParaView) |
 | `make_figures.py`, `img/` | the figures of this README |
-
-`python` is the Python of the venv with gds2palace and setupEM (here `D:\venv\palace`). Run all commands in this
-folder.
 
 The stackup `SG13G2_FEM_200um.xml` is a copy of the file in gds2palace (`XML_stackup/latest/IHP`, last changed in
 commit b29ab36 of 2026-12-01), kept here so that the test case always uses the stackup its results were made with. The
