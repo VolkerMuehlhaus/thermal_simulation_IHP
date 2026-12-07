@@ -199,6 +199,7 @@ python build_models.py --nx 1 4 8 10 --cellsize 0.0625
 python build_models.py --nx 1 4 8 10 --cellsize 0.03125
 
 # 3. Mesh, solve and write <model>_temperatures.csv, for all models (or a single one: models/Nx4/npn13G2_Nx4_thermal)
+#    (run_models.py is in the repo root, see the README there)
 python ../../../run_models.py models/*/*
 
 # 4. Figures for this README

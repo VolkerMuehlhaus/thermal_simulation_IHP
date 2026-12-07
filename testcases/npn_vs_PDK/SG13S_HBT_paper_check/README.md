@@ -98,6 +98,7 @@ klayout_app -zz -nc -rx -r make_cells.py
 python build_models.py
 
 # 3. Mesh, solve and read the temperatures, for all models (or a single one: models/MFT1/MFT1_base)
+#    (run_models.py is in the repo root, see the README there)
 python ../../../run_models.py models/*/*
 
 # 4. Figures and converged values
