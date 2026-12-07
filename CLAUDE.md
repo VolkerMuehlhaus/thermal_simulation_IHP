@@ -23,35 +23,54 @@ Pipeline of one test case, run in its folder with the venv active (each README's
 commands; KLayout is `klayout_app` on Windows, `klayout` on Linux):
 
 ```bash
-klayout_app -zz -nc -rx -r make_npn_cells.py     # 1. layouts from the PDK pcell (KLayout batch mode)
-python build_models.py --nx 4 --cellsize 0.0625    # 2. thermal export + model script + .tsimcfg per variant
-python npn13G2_Nx4_thermal.py                      # 3. mesh (gds2palace + gmsh) -> elmer_model/<model>_data/
-cd elmer_model/npn13G2_Nx4_thermal_data && ElmerSolver && cd ../..   # 4. solve (run inside the _data folder)
-python -m setupEM.thermal_results npn13G2_Nx4_thermal.tsimcfg        # 5. mean/peak T -> <model>_temperatures.csv
-python make_figures.py                             # 6. img/ for the README, prints the results table
+klayout_app -zz -nc -rx -r make_npn_cells.py        # 1. layout/<pcell>.gds from the PDK pcell (KLayout batch mode)
+python build_models.py --nx 4 --cellsize 0.0625       # 2. thermal export -> layout/, model folders -> models/
+python ../../../run_models.py models/Nx4/*            # 3. per model folder: mesh, ElmerSolver, <model>_temperatures.csv
+python make_figures.py                                # 4. img/ for the README, prints the results table
 ```
 
-For an unattended run, uncomment `settings['no_gui'] = True` in the model script (no gmsh window), or mesh with
-`generate_model` of the gds2palace MCP server (registered in `.mcp.json`; it starts with `GDS2PALACE_PYTHON`, else
-`python` on the PATH).
+`run_models.py` (repo root) meshes without the gmsh window, runs ElmerSolver in `elmer_model/<model>_data` and then
+`python -m setupEM.thermal_results <model>.tsimcfg`, each in the model folder; `--mesh-only`, `--solve-only`,
+`--results-only` run single steps. It expands `models/*/*` itself (PowerShell doesn't). By hand, every step runs in the
+model folder, because gds2palace, ElmerSolver and `thermal_results` take paths from the current directory. Meshing also
+works with `generate_model` of the gds2palace MCP server (registered in `.mcp.json`; it starts with
+`GDS2PALACE_PYTHON`, else `python` on the PATH), which runs a script in its own folder.
 
 ## How a test case is built
 
+Folder layout (documented and implemented in `testcase_tools.py`, repo root):
+
+```text
+testcases/<group>/<testcase>/
+    README.md  build_models.py  make_figures.py  make_*cells.py
+    <stackup>.xml                 master copy of the stackup
+    layout/                       pcell GDS files, thermal exports and their _thermalmap.json
+    img/                          figures of the README
+    models/<device>/<model>/      one self-contained folder per model:
+        <model>.py  <model>.tsimcfg  <model>_temperatures.csv
+        copies of its layout GDS, its _thermalmap.json and the stackup
+        elmer_model/<model>_data/     mesh, case.sif, results
+```
+
 - `make_*cells.py` runs inside KLayout. It loads the PDK through klayout_em_export's loader
-  (`tools_env.use_klayout_em_export_pdk_loader()`, then `pdk_env.load_pdk`) and writes one GDS per pcell variant.
+  (`tools_env.use_klayout_em_export_pdk_loader()`, then `pdk_env.load_pdk`) and writes one GDS per pcell variant
+  into `layout/`.
 - `build_models.py` (venv Python) drives the whole model setup:
   - It calls klayout_em_export's headless `em_cli.py` with a JSON request on stdin (`"command": "export_thermal"`,
-    with a `box` region). The export writes `thermal_*.gds` (heat sources on layer 202, region outline on 201),
-    a `.tsimcfg` and `_thermalmap.json` (which heat source belongs to which device).
+    with a `box` region). The export writes `layout/thermal_*.gds` (heat sources on layer 202, region outline on
+    201), a `.tsimcfg` and `_thermalmap.json` (which heat source belongs to which device).
   - It sets the test case's choices in the `.tsimcfg`: power, the 298 K backside on `BACKSIDEGND` over the whole
     outline, `variable_overrides`, the mesh settings.
-  - It writes the model script with setupThermal's own writer (`setupEM.script_writer.thermal_script_text`), so
-    `<model>.py` and `<model>.tsimcfg` describe the same model. The `.tsimcfg` opens in the setupThermal GUI.
-- `<model>.py` and `<model>.tsimcfg` are generated. To change a model, change `build_models.py` and regenerate; don't
-  edit the generated files by hand.
+  - `testcase_tools.write_model` writes each model folder: copies of the layout, thermal map and stackup, the model
+    script from setupThermal's own writer (`setupEM.script_writer.thermal_script_text`) and `<model>.tsimcfg`, so
+    both describe the same model. The `.tsimcfg` opens in the setupThermal GUI.
+- Everything in a model folder is generated. To change a model, change `build_models.py` and regenerate; don't edit
+  the generated files by hand. A rerun changes only the time stamps inside the GDS files (bytes 16-32 and 72-88).
 - Model names: `<base>` for the default mesh (`refined_cellsize` 0.125 µm), `<base>_mesh<size>` for the other mesh
-  sizes, other suffixes for other variants (e.g. `_sub200` for 200 µm silicon). Meshes and Elmer results under
-  `elmer_model/` are committed with the test case.
+  sizes, other suffixes for other variants (e.g. `_sub200` for 200 µm silicon). Names stay unique across the test
+  case, since the model folder, `.msh` and result files carry them. Meshes and Elmer results are committed with the
+  test case.
+- `make_figures.py` reads results through `testcase_tools.temperatures_csv` and `testcase_tools.result_vtu`.
 - Rth = ΔT / P. ΔT is the mean or the peak temperature rise of the heat source; the READMEs report both.
 
 ## Results so far that affect new work
@@ -69,16 +88,21 @@ is evaluated in steady-state runs. `Density` is passed to Elmer but unused.
 
 ## Conventions for test cases
 
-- Use relative paths whenever possible. Model scripts and `.tsimcfg` files name the GDS file and the stackup relative
-  to the test case folder; `sim_path` in a `.tsimcfg` stays empty. Scripts reach `tools_env.py` in the repo root by a
-  relative path.
+- New test cases use the folder layout above, with `testcase_tools.write_model` for the model folders and
+  `run_models.py` in the README's "How to repeat this".
+- A model folder is self-contained: its `.py` and `.tsimcfg` name the GDS file and the stackup without a folder, and
+  the copies sit next to them; `sim_path` in a `.tsimcfg` stays empty (setupThermal then uses the GDS file's folder).
+  No `../` paths in model files: setupThermal resolves a relative path from the current directory, and when that
+  fails it switches to the stackup bundled with gds2palace, with only a note in its log. Scripts reach
+  `tools_env.py` and `testcase_tools.py` in the repo root by a relative path.
 - No absolute paths to tools outside this repo in scripts or READMEs. Scripts get them from `tools_env.py`
   (`PDK_ROOT`, klayout_em_export from KLayout's salt folder or `KLAYOUT_EM_EXPORT`; em_cli.py finds KLayout itself).
   README commands use `python` (the active venv) and `klayout_app` (`klayout` on Linux). Anything that must work on
   Linux too: forward slashes, `os.path`, no Windows-only commands. A new tool or variable goes into `tools_env.py`,
   `check_setup.py` and `SETUP.md`.
 - Each test case keeps a copy of the stackup it uses in its own folder (e.g. `SG13G2_FEM_200um.xml`), and its README
-  says where the copy came from (gds2palace path and commit). Don't point a model at the stackup in gds2palace.
+  says where the copy came from (gds2palace path and commit). `build_models.py` copies it into the model folders.
+  Don't point a model at the stackup in gds2palace.
 - READMEs follow the existing ones: the question, the model, results with figures, what we learn, open questions,
   "How to repeat this" with tool versions, a file table.
 - `fundamentals/`: give sources for every value, and say whether it was measured on IHP material.

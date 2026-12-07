@@ -10,6 +10,9 @@ import pya
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", ".."))     # repo root: tools_env.py
 import tools_env  # noqa: E402
+import testcase_tools  # noqa: E402
+
+LAYOUT = testcase_tools.layout_dir(HERE)
 
 tools_env.use_klayout_em_export_pdk_loader()
 from pdk_env import load_pdk  # noqa: E402
@@ -24,7 +27,7 @@ for name, le in DEVICES.items():
     top = ly.create_cell(name)
     ci = ly.add_pcell_variant(lib, pcell_id, {"Nx": 5, "le": le, "we": "0.12u"})
     top.insert(pya.CellInstArray(ci, pya.Trans()))
-    path = os.path.join(HERE, f"{name}.gds")
+    path = os.path.join(LAYOUT, f"{name}.gds")
     ly.write(path)
     print(f"{name}: {path}  bbox {top.dbbox()}")
     for layer, label in ((33, "EmWind"), (51, "HeatTrans")):

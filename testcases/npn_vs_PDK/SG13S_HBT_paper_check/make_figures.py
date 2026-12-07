@@ -1,11 +1,12 @@
 """Figures for the README of this test case (written to img/).
 
 First the layout screenshot:
-    python -m gds_viewer MFT2.gds --screenshot img/layout_MFT2_raw.png --width 1400 --fill-alpha 0.3
+    python -m gds_viewer layout/MFT2.gds --screenshot img/layout_MFT2_raw.png --width 1400 --fill-alpha 0.3
 then, after the models are solved:  python make_figures.py
 """
 import csv
 import os
+import sys
 
 import matplotlib
 matplotlib.use("Agg")
@@ -14,6 +15,9 @@ import matplotlib.tri as mtri  # noqa: E402
 import pyvista as pv  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "..", ".."))     # repo root: testcase_tools.py
+import testcase_tools  # noqa: E402
+
 IMG = os.path.join(HERE, "img")
 os.makedirs(IMG, exist_ok=True)
 
@@ -33,7 +37,8 @@ plt.rcParams.update({"font.size": 10, "text.color": TEXT, "axes.labelcolor": TEX
 
 
 def rth(name):
-    with open(os.path.join(HERE, name + "_temperatures.csv")) as f:
+    """Rth (mean, peak) of the model <device>_<variant>, in models/<device>/."""
+    with open(testcase_tools.temperatures_csv(HERE, name.split("_")[0], name)) as f:
         row = next(csv.DictReader(line for line in f if not line.startswith("#")))
     p = float(row["power_W"])
     return float(row["dT_mean_K"]) / p, float(row["dT_max_K"]) / p
@@ -104,7 +109,7 @@ def fig_convergence():
 
 
 def fig_temperature():
-    mesh = pv.read(os.path.join(HERE, "elmer_model", "MFT2_mesh0.03125_data", "thermal_results_t0001.vtu"))
+    mesh = pv.read(testcase_tools.result_vtu(HERE, "MFT2", "MFT2_mesh0.03125"))
     mesh.points = mesh.points * 1e6
     sl = mesh.slice(normal="z", origin=(0, 0, Z_SI_TOP - 0.02)).triangulate()
     faces = sl.faces.reshape(-1, 4)[:, 1:]

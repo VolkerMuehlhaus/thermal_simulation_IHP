@@ -1,11 +1,12 @@
 """Figures for the README of this test case (written to img/).
 
 Run with the palace venv after the models are solved:  python make_figures.py
-First make the layout screenshot:  python -m gds_viewer npn13G2_Nx4.gds --screenshot img/layout_Nx4_raw.png
+First make the layout screenshot:  python -m gds_viewer layout/npn13G2_Nx4.gds --screenshot img/layout_Nx4_raw.png
     --width 1400 --fill-alpha 0.3
 """
 import csv
 import os
+import sys
 
 import matplotlib
 matplotlib.use("Agg")
@@ -16,6 +17,9 @@ import pyvista as pv  # noqa: E402
 from matplotlib.patches import FancyArrowPatch, Rectangle  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "..", ".."))     # repo root: testcase_tools.py
+import testcase_tools  # noqa: E402
+
 IMG = os.path.join(HERE, "img")
 os.makedirs(IMG, exist_ok=True)
 
@@ -39,7 +43,8 @@ def pdk_rth(nx):
 
 
 def read_result(name):
-    with open(os.path.join(HERE, name + "_temperatures.csv")) as f:
+    """Rth (mean, peak) of the model npn13G2_Nx<N>_thermal<suffix>, in models/Nx<N>/."""
+    with open(testcase_tools.temperatures_csv(HERE, name.split("_")[1], name)) as f:
         row = next(csv.DictReader(line for line in f if not line.startswith("#")))
     p = float(row["power_W"])
     return float(row["dT_mean_K"]) / p, float(row["dT_max_K"]) / p
@@ -228,7 +233,7 @@ def fig_sketch():
 
 # ---------------------------------------------------------------- layout
 def fig_layout():
-    """gds_viewer's screenshot of npn13G2_Nx4.gds (img/layout_Nx4_raw.png) with um axes and labels. The screenshot
+    """gds_viewer's screenshot of layout/npn13G2_Nx4.gds (img/layout_Nx4_raw.png) with um axes and labels. The screenshot
     spans exactly the cell's bounding box."""
     raw = plt.imread(os.path.join(IMG, "layout_Nx4_raw.png"))
     x0, y0, x1, y1 = -3.35, -3.33, 8.9, 3.78
@@ -250,8 +255,7 @@ def fig_layout():
 
 # ---------------------------------------------------------------- temperature maps
 def load(nx):
-    mesh = pv.read(os.path.join(HERE, "elmer_model", f"npn13G2_Nx{nx}_thermal{FINEST}_data",
-                                "thermal_results_t0001.vtu"))
+    mesh = pv.read(testcase_tools.result_vtu(HERE, f"Nx{nx}", f"npn13G2_Nx{nx}_thermal{FINEST}"))
     mesh.points = mesh.points * 1e6          # m -> um
     return mesh
 

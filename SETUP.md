@@ -128,10 +128,12 @@ Each test case has a README with a section "How to repeat this". Run its command
 venv active. The commands are written for bash: on Linux as they are, on Windows in Git Bash. Two differences:
 
 - KLayout is `klayout` on Linux and `klayout_app` on Windows (or its full path, if it is not on the PATH).
-- On Windows in PowerShell, `cd elmer_model/<model>_data && ElmerSolver && cd ../..` becomes three commands.
+- On Windows in PowerShell, a `cd ... && ... && cd ../..` line becomes three commands. `models/*/*` works as it is:
+  `run_models.py` expands it itself.
 
-The model files in the test cases name all their files relative to the test case folder, so they run wherever the
-repo is.
+Each model of a test case has its own folder, `models/<device>/<model>/`, with copies of its layout and stackup. The
+model files name them without a folder, so a model runs wherever the repo is, and a model folder also runs when copied
+elsewhere. `run_models.py` in the repo root meshes, solves and reads out model folders from any directory.
 
 ## Claude Code
 

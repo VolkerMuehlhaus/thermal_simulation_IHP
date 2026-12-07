@@ -197,24 +197,28 @@ python build_models.py --nx 1 4 8 10 --cellsize 0.25
 python build_models.py --nx 1 4 8 10 --cellsize 0.0625
 python build_models.py --nx 1 4 8 10 --cellsize 0.03125
 
-# 3. Mesh one model (or use generate_model of the gds2palace MCP server)
-#    without a gmsh window: uncomment settings['no_gui'] = True in the script
-python npn13G2_Nx4_thermal.py
+# 3. Mesh, solve and write <model>_temperatures.csv, for all models (or a single one: models/Nx4/npn13G2_Nx4_thermal)
+python ../../../run_models.py models/*/*
 
-# 4. Solve
-cd elmer_model/npn13G2_Nx4_thermal_data && ElmerSolver && cd ../..
-
-# 5. Temperature of the heat source, also written to npn13G2_Nx4_thermal_temperatures.csv
-python -m setupEM.thermal_results npn13G2_Nx4_thermal.tsimcfg
-
-# 6. Figures for this README
-python -m gds_viewer npn13G2_Nx4.gds --screenshot img/layout_Nx4_raw.png --width 1400 --fill-alpha 0.3
+# 4. Figures for this README
+python -m gds_viewer layout/npn13G2_Nx4.gds --screenshot img/layout_Nx4_raw.png --width 1400 --fill-alpha 0.3
 python make_figures.py
 ```
 
 Meshing and solving take a few seconds per model, up to 30 s for the finest mesh. The model names are
-`npn13G2_Nx<N>_thermal` for 0.125 µm and `npn13G2_Nx<N>_thermal_mesh<size>` for the other mesh sizes. Each
-`build_models.py` run writes the thermal export `thermal_Nx<N>.gds` again; only its time stamp changes.
+`npn13G2_Nx<N>_thermal` for 0.125 µm and `npn13G2_Nx<N>_thermal_mesh<size>` for the other mesh sizes. Each model has
+its own folder `models/Nx<N>/<model>/`. Each `build_models.py` run writes the thermal export `layout/thermal_Nx<N>.gds`
+and its copies in the model folders again; only their time stamps change.
+
+Step 3 by hand, for one model, in its folder (this is what `run_models.py` does; `generate_model` of the gds2palace
+MCP server can do the meshing instead):
+
+```bash
+cd models/Nx4/npn13G2_Nx4_thermal
+python npn13G2_Nx4_thermal.py        # without a gmsh window: uncomment settings['no_gui'] = True in the script
+cd elmer_model/npn13G2_Nx4_thermal_data && ElmerSolver && cd ../..
+python -m setupEM.thermal_results npn13G2_Nx4_thermal.tsimcfg
+```
 
 All results (Rth in K/W, mean / peak; converged = extrapolated):
 
@@ -232,10 +236,11 @@ What the files are:
 | File | Content |
 | --- | --- |
 | `SG13G2_FEM_200um.xml` | the stackup, a copy from gds2palace (see below) |
-| `make_npn_cells.py` | makes `npn13G2_Nx<N>.gds` from the PDK pcell |
-| `build_models.py` | thermal export of each layout, the settings of this test case, the model script |
-| `thermal_Nx<N>.gds` | the exported layout: heat sources on layer 202, region outline on layer 201 |
-| `thermal_Nx<N>_thermalmap.json` | which heat source belongs to which device |
+| `make_npn_cells.py` | makes `layout/npn13G2_Nx<N>.gds` from the PDK pcell |
+| `build_models.py` | thermal export of each layout, the settings of this test case, the model folders |
+| `layout/thermal_Nx<N>.gds` | the exported layout: heat sources on layer 202, region outline on layer 201 |
+| `layout/thermal_Nx<N>_thermalmap.json` | which heat source belongs to which device |
+| `models/Nx<N>/<model>/` | one model, self-contained: the files below and copies of `thermal_Nx<N>.gds`, its thermal map and the stackup |
 | `<model>.py` | model script, written by setupThermal's script writer |
 | `<model>.tsimcfg` | the same model as a setupThermal file (opens in setupThermal) |
 | `<model>_temperatures.csv` | mean and peak temperature of the heat source |
@@ -248,10 +253,10 @@ Details of the setup that are not mentioned above:
   the stackup layer `HEAT_TRANSISTOR` and the emitter contacts on `EMITTER_CONTACT`.
 - Stackup: `SG13G2_FEM_200um.xml`, with `total_thickness` set to 750 µm. It is a copy of the file in gds2palace
   (`XML_stackup/latest/IHP`, last changed in commit b29ab36 of 2026-12-01), kept here so that the test case always
-  uses the stackup its results were made with.
-- The model files hold no absolute paths. The GDS file and the stackup are named relative to this folder. `sim_path`
-  in the `.tsimcfg` is empty: setupThermal then uses the folder of the GDS file, `thermal_results` the current
-  folder.
+  uses the stackup its results were made with. `build_models.py` copies it into each model folder.
+- The model files hold no paths. Each model folder has its own copy of the layout and the stackup, and names them
+  without a folder, so a model folder works wherever it is, also copied elsewhere. `sim_path` in the `.tsimcfg` is
+  empty: setupThermal then uses the folder of the GDS file (the model folder), `thermal_results` the current folder.
 - The model size comes from the export region (1 mm box); the margin is 0. The fixed temperature applies only under
   the outline polygon on layer 201. With the export's default region (the transistor's own outline), only a small
   patch under the transistor would be held at 298 K.
