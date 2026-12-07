@@ -10,9 +10,8 @@ power amplifier in `../../transistor_meshsize/npn13G2_coarse_model`, DETAILS.md)
   stopped with 13 zero-volume elements in SiO2 (z 737–741 µm);
 - with `meshsize_max` 25 µm instead of 100, as the error message suggests: gmsh's optimizer got stuck on one volume
   (17,885 swaps, worst element quality still 0);
-- with the vias pre-merged (`simplify_layout`, `merge_vias`): the sliver count below didn't change (295 against 298).
 
-The zero-volume elements sit around an octagonal structure (about 88 µm across, Metal3, TopMetal1 and TopMetal2 with
+The zero-volume elements sit at an octagonal structure (about 88 µm across, Metal3, TopMetal1 and TopMetal2 with
 45° edges). This test case cuts 300 × 300 µm around it out of the chip's thermal export.
 
 ## The model
@@ -32,29 +31,52 @@ The zero-volume elements sit around an octagonal structure (about 88 µm across,
 | `octagon300_raw_h2` | **fails**: 13 zero-volume elements in SiO2, along the octagon's lower left 45° edge, (x, y) = (−113…−71, 274…304) µm, z = 738–744 µm; same result on a second run; 50 s |
 | `octagon300_filled_h2` | meshes: 3,733 nodes, 30 s |
 
-The failure depends on small details. An earlier filled cut-out of the same window, still with the resistor source
-on layer 202 and the dummy source on 202, failed with 16 elements at other places around the octagon (for example
-(−102.6, 339.2, 738.0) µm). The whole filled chip failed too. So the filled model passing here doesn't mean that
-filling fixes it.
+Whether a given layout fails depends on details that change no geometry:
 
-## What the geometry shows
+| Variant of `octagon300_raw` (mesh only) | Result |
+| --- | --- |
+| as committed | 13 zero-volume elements, twice |
+| the same polygons in reverse order | meshes |
+| Metal2 and Metal3 joined (5 polygons instead of 80, no fracture cut lines, same area) | 8 zero-volume elements, along another 45° edge (y − x = 317.3 µm) |
+| every layer closed and opened at 20 nm ("healed"); the area of every layer stays exactly the same, only Metal2 and Metal3 are cut into pieces differently | meshes |
+| healed, and the vias merged and clipped to the metal overlap shrunk by 0.2 µm | meshes, also in 5 of 5 random polygon orders |
+| a random polygon order (stopped after the first of 5) | meshes |
 
-Checked with a sliver metric (thin parts and narrow gaps per layer, and near-miss edges between layers that share a
-z plane: parts of their XOR narrower than 0.1 µm), on the whole chip:
+An earlier filled cut-out of the same window (with a different dummy source and the export's resistor) failed with 16
+elements, and the whole filled chip failed too. So one model that meshes proves nothing; a change to the layout has to
+be checked over several polygon orders. The raw layout meshed in its one random order too, so the 5 of 5 of
+the via variant doesn't show that the vias matter.
 
-1. **Hairline cracks and spikes under 10 nm** along 45° edges, already in the original export: TopMetal2 44 spikes /
-   48 cracks, TopMetal1 16 / 8, Metal3 6 / 8 (all vertices on the 5 nm grid). Each crack is a pair of nearly
-   coincident edges that gmsh must resolve.
-2. **Merged via blocks with staircase outlines** near the diagonal metal edges: `merge_polygon_size` grows each via by
-   half the spacing, joins them and shrinks the result back, but doesn't clip it to the metal above and below. Next
-   to a 45° metal edge, the block's steps end a few nm to 0.1 µm from that edge: about 300 near-miss pieces under
-   0.1 µm. `merge_vias` of `simplify_layout` clips to the metal overlap, but makes the same steps (295 pieces).
-3. The error message suggests a finer mesh. Here a finer `meshsize_max` made it worse: gmsh's optimizer no longer
-   finished.
+## The cause: metal edges stacked on one line
+
+17 of the 18 failure points of the two failing variants above lie exactly on a 45° edge of the octagon (or the
+horizontal edge next to it) that Metal3, TopMetal1 and TopMetal2 share: the three layers have their edges on the same
+line to 1 nm (x + y = 193.385 µm on the lower left, y − x = 317.325 µm on the lower right). The 18th point is 4–7 µm
+from those edges. The nearest via is at least 0.67 µm from every point.
+
+The mesh points on these edges all lie in one vertical plane. With the coarse mesh (100 µm away from the source),
+nothing else is there to break that plane, and gmsh's 3D Delaunay leaves flat tetrahedra between the stacked edges in
+the oxide (z = 738–744 µm). Which of those it removes depends on the order of the entities, hence the table above.
+
+Suspected first, and wrong:
+
+- **Hairline cracks and spikes under 10 nm** along 45° edges (reported by a sliver check on the whole chip): in this
+  window, closing and opening every layer at 20 nm doesn't change any area. The "cracks and spikes" were the check's
+  own artefacts at the 45° corners of the miter offset.
+- **Merged via blocks with staircase outlines** next to the diagonal metal edges: they exist (about 300 pieces under
+  0.1 µm on the whole chip, with run-time or pre-merged vias), but the failure points aren't at vias.
+
+What doesn't help:
+
+- A finer `meshsize_max` (25 µm instead of 100) on the whole chip: gmsh's optimizer got stuck on one volume (17,885
+  swaps, worst element quality still 0).
+- On this cut-out, `gmsh.model.mesh.optimize("Netgen")` after the 3D mesh: access violation inside gmsh.
+- HXT (`Mesh.Algorithm3D` 10) from the start: gmsh stops without a message during its Delaunay step.
 
 ## Tool issues
 
-Filed with a link to this folder (the tool repos are public, the layout is not attached):
+Filed with a link to this folder (the tool repos are public, the layout is not attached). Each has a comment that
+corrects the first diagnosis (cracks and via staircases) to the stacked edges:
 
 - gds2palace: [VolkerMuehlhaus/gds2palace_ihp_sg13g2#131](https://github.com/VolkerMuehlhaus/gds2palace_ihp_sg13g2/issues/131)
 - gds_prepare_for_EM: [VolkerMuehlhaus/gds_prepare_for_EM#18](https://github.com/VolkerMuehlhaus/gds_prepare_for_EM/issues/18)
@@ -62,9 +84,13 @@ Filed with a link to this folder (the tool repos are public, the layout is not a
 
 ## Open questions
 
-- Does healing the layout (closing cracks and removing spikes under 10 nm, and pulling the merged via blocks back by
-  about 0.2 µm from the metal edges) make the whole chip mesh?
-- Is it the cracks or the via staircases? Healing one of them at a time in this cut-out would tell.
+- Does moving one of the stacked layers' edges (e.g. TopMetal1 shrunk by 50 nm) make the model mesh, over several
+  polygon orders? This was started and not finished.
+- Would a local mesh refinement along edges that several layers share (a gmsh distance field) be a general fix for
+  gds2palace?
+
+The variants in the tables were made by hand (scripts not kept in the repo); `build_models.py` makes only the raw and
+the filled cut-out.
 
 ## How to repeat this
 
