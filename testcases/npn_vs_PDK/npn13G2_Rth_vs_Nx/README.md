@@ -185,7 +185,8 @@ Then run these commands in this folder, with the venv active (`python` is its Py
 `klayout` instead of `klayout_app`.
 
 The tools used here: gds2palace 0.13.2, setupEM 0.19 (setupThermal), klayout_em_export (headless thermal export),
-gds2palace_mcp 0.11.1, Elmer 26.2, KLayout 0.30.12.
+gds2palace_mcp 0.11.1, Elmer 26.2, KLayout 0.30.12. The model files as they are now need setupEM 0.22.0 or newer
+(see below); `build_models.py` and `check_setup.py` check that.
 
 ```bash
 # 1. Make the transistor layouts from the PDK pcell (KLayout batch mode)
@@ -240,7 +241,7 @@ What the files are:
 | `build_models.py` | thermal export of each layout, the settings of this test case, the model folders |
 | `layout/thermal_Nx<N>.gds` | the exported layout: heat sources on layer 202, region outline on layer 201 |
 | `layout/thermal_Nx<N>_thermalmap.json` | which heat source belongs to which device |
-| `models/Nx<N>/<model>/` | one model, self-contained: the files below and copies of `thermal_Nx<N>.gds`, its thermal map and the stackup |
+| `models/Nx<N>/<model>/` | one model: the files below and copies of `thermal_Nx<N>.gds` and its thermal map |
 | `<model>.py` | model script, written by setupThermal's script writer |
 | `<model>.tsimcfg` | the same model as a setupThermal file (opens in setupThermal) |
 | `<model>_temperatures.csv` | mean and peak temperature of the heat source |
@@ -253,10 +254,12 @@ Details of the setup that are not mentioned above:
   the stackup layer `HEAT_TRANSISTOR` and the emitter contacts on `EMITTER_CONTACT`.
 - Stackup: `SG13G2_FEM_200um.xml`, with `total_thickness` set to 750 µm. It is a copy of the file in gds2palace
   (`XML_stackup/latest/IHP`, last changed in commit b29ab36 of 2026-12-01), kept here so that the test case always
-  uses the stackup its results were made with. `build_models.py` copies it into each model folder.
-- The model files hold no paths. Each model folder has its own copy of the layout and the stackup, and names them
-  without a folder, so a model folder works wherever it is, also copied elsewhere. `sim_path` in the `.tsimcfg` is
-  empty: setupThermal then uses the folder of the GDS file (the model folder), `thermal_results` the current folder.
+  uses the stackup its results were made with. All models use this one file.
+- The model files hold no absolute paths. Each model folder has its own copy of the layout and names it without a
+  folder; the stackup is `../../../SG13G2_FEM_200um.xml`. setupThermal and `thermal_results` take these paths from the
+  folder of the `.tsimcfg` from setupEM 0.22.0 on; older versions took them from the current directory and, when
+  started elsewhere, used the stackup bundled with gds2palace instead. `sim_path` in the `.tsimcfg` is empty:
+  setupThermal then uses the folder of the GDS file, i.e. the model folder.
 - The model size comes from the export region (1 mm box); the margin is 0. The fixed temperature applies only under
   the outline polygon on layer 201. With the export's default region (the transistor's own outline), only a small
   patch under the transistor would be held at 298 K.

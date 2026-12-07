@@ -2,19 +2,21 @@
 
     <testcase>/
         README.md, build_models.py, make_figures.py, make_*cells.py
-        <stackup>.xml                   the test case's stackup (master copy)
+        <stackup>.xml                   the test case's stackup, shared by all its models
         layout/                         pcell GDS files and the thermal exports
         img/                            figures of the README
-        models/<device>/<model>/        one folder per model, self-contained:
+        models/<device>/<model>/        one folder per model:
             <model>.py, <model>.tsimcfg     model script and setupThermal file
             <gds>, <gds>_thermalmap.json    copy of the model's layout and its thermal map
-            <stackup>.xml                   copy of the stackup
             <model>_temperatures.csv        temperature per heat source (setupEM.thermal_results)
             elmer_model/<model>_data/       mesh, Elmer input and results
 
-A model folder names its files without a path, so it works wherever it is: gds2palace, ElmerSolver and
-setupEM.thermal_results take paths from the current directory (run_models.py changes into the model folder), the
-gds2palace MCP runs a script in its own folder, and setupThermal finds files next to the .tsimcfg it opens.
+A model names its layout without a folder and the stackup relative to the model folder (../../../<stackup>.xml), so
+it works wherever the test case is. The model script takes both from the current directory (run_models.py changes
+into the model folder; the gds2palace MCP runs a script in its own folder). setupThermal and
+python -m setupEM.thermal_results take them from the folder of the .tsimcfg, from setupEM 0.22.0 on
+(SETUPEM_MINIMUM); older versions took them from the current directory and fell back to the stackup bundled with
+gds2palace.
 
 Only os, json and shutil are needed at import time; the gds2palace and setupEM imports are inside the functions.
 """
@@ -24,6 +26,27 @@ import shutil
 
 LAYOUT = "layout"
 MODELS = "models"
+SETUPEM_MINIMUM = (0, 22, 0)    # relative paths in a .tsimcfg from its folder (setupEM issue #75)
+
+
+def _version_tuple(text):
+    parts = []
+    for part in str(text).split(".")[:3]:
+        digits = "".join(c for c in part if c.isdigit())
+        parts.append(int(digits) if digits else 0)
+    return tuple(parts + [0] * (3 - len(parts)))
+
+
+def check_setupem():
+    """The installed setupEM version; RuntimeError if it is older than SETUPEM_MINIMUM."""
+    import setupEM
+    version = getattr(setupEM, "__version__", "0")
+    if _version_tuple(version) < SETUPEM_MINIMUM:
+        minimum = ".".join(map(str, SETUPEM_MINIMUM))
+        raise RuntimeError(f"setupEM {version} is too old for the test cases: they need {minimum} or newer, which "
+                           f"reads the relative stackup path of a .tsimcfg from its folder. "
+                           f"pip install --upgrade setupEM")
+    return version
 
 
 def layout_dir(testcase_dir):
@@ -62,10 +85,12 @@ def thermal_objects(rows):
 
 
 def write_model(testcase_dir, device, model, config, values, gds, stackup):
-    """Write the folder of one model: copies of gds (with its _thermalmap.json, if there is one) and stackup, the model
-    script <model>.py (setupThermal's own script writer) and <model>.tsimcfg. config is the .tsimcfg of the thermal
-    export (its "thermal" rows are used as they are), values the model's saved_values; GdsFile, SubstrateFile, sim_path
-    and model_basename are set here. Returns the folder."""
+    """Write the folder of one model: a copy of gds (with its _thermalmap.json, if there is one), the model script
+    <model>.py (setupThermal's own script writer) and <model>.tsimcfg. The stackup stays where it is (in the test case
+    folder) and is named relative to the model folder. config is the .tsimcfg of the thermal export (its "thermal"
+    rows are used as they are), values the model's saved_values; GdsFile, SubstrateFile, sim_path and model_basename
+    are set here. Needs setupEM SETUPEM_MINIMUM or newer. Returns the folder."""
+    check_setupem()
     from setupEM.script_writer import thermal_script_text
     folder = model_dir(testcase_dir, device, model)
     os.makedirs(folder, exist_ok=True)
@@ -73,11 +98,10 @@ def write_model(testcase_dir, device, model, config, values, gds, stackup):
     thermal_map = os.path.splitext(gds)[0] + "_thermalmap.json"
     if os.path.isfile(thermal_map):
         shutil.copyfile(thermal_map, os.path.join(folder, os.path.basename(thermal_map)))
-    shutil.copyfile(stackup, os.path.join(folder, os.path.basename(stackup)))
 
     values = dict(values)
     values["GdsFile"] = os.path.basename(gds)
-    values["SubstrateFile"] = os.path.basename(stackup)
+    values["SubstrateFile"] = os.path.relpath(stackup, folder).replace("\\", "/")
     script_values = {k: v for k, v in values.items() if k not in ("sim_path", "model_basename")}
     values["sim_path"] = ""             # setupThermal: the folder of the GDS file, i.e. this folder
     values["model_basename"] = model

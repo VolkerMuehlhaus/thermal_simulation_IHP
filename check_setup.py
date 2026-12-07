@@ -11,6 +11,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import tools_env  # noqa: E402
+import testcase_tools  # noqa: E402
 
 problems = []
 
@@ -29,6 +30,12 @@ for module, pip_name in (("gds2palace", "gds2palace"), ("setupEM", "setupEM"), (
                          ("pyvista", "pyvista"), ("gds2palace_mcp", "gds2palace-mcp")):
     try:
         m = importlib.import_module(module)
+        if module == "setupEM":
+            try:
+                report(True, module, testcase_tools.check_setupem())
+            except RuntimeError as e:
+                report(False, module, f"{m.__version__}, too old", str(e))
+            continue
         report(True, module, getattr(m, "__version__", ""))
     except Exception as e:      # noqa: BLE001 - any import problem counts
         report(False, module, f"cannot import ({e.__class__.__name__})", f"pip install {pip_name}",

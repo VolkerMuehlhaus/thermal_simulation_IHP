@@ -43,12 +43,12 @@ Folder layout (documented and implemented in `testcase_tools.py`, repo root):
 ```text
 testcases/<group>/<testcase>/
     README.md  build_models.py  make_figures.py  make_*cells.py
-    <stackup>.xml                 master copy of the stackup
+    <stackup>.xml                 the stackup, shared by all models of the test case
     layout/                       pcell GDS files, thermal exports and their _thermalmap.json
     img/                          figures of the README
-    models/<device>/<model>/      one self-contained folder per model:
+    models/<device>/<model>/      one folder per model:
         <model>.py  <model>.tsimcfg  <model>_temperatures.csv
-        copies of its layout GDS, its _thermalmap.json and the stackup
+        copies of its layout GDS and its _thermalmap.json
         elmer_model/<model>_data/     mesh, case.sif, results
 ```
 
@@ -61,7 +61,7 @@ testcases/<group>/<testcase>/
     201), a `.tsimcfg` and `_thermalmap.json` (which heat source belongs to which device).
   - It sets the test case's choices in the `.tsimcfg`: power, the 298 K backside on `BACKSIDEGND` over the whole
     outline, `variable_overrides`, the mesh settings.
-  - `testcase_tools.write_model` writes each model folder: copies of the layout, thermal map and stackup, the model
+  - `testcase_tools.write_model` writes each model folder: copies of the layout and thermal map, the model
     script from setupThermal's own writer (`setupEM.script_writer.thermal_script_text`) and `<model>.tsimcfg`, so
     both describe the same model. The `.tsimcfg` opens in the setupThermal GUI.
 - Everything in a model folder is generated. To change a model, change `build_models.py` and regenerate; don't edit
@@ -90,19 +90,20 @@ is evaluated in steady-state runs. `Density` is passed to Elmer but unused.
 
 - New test cases use the folder layout above, with `testcase_tools.write_model` for the model folders and
   `run_models.py` in the README's "How to repeat this".
-- A model folder is self-contained: its `.py` and `.tsimcfg` name the GDS file and the stackup without a folder, and
-  the copies sit next to them; `sim_path` in a `.tsimcfg` stays empty (setupThermal then uses the GDS file's folder).
-  No `../` paths in model files: setupThermal resolves a relative path from the current directory, and when that
-  fails it switches to the stackup bundled with gds2palace, with only a note in its log. Scripts reach
-  `tools_env.py` and `testcase_tools.py` in the repo root by a relative path.
+- A model's `.py` and `.tsimcfg` name its GDS copy without a folder and the test case's stackup relative to the model
+  folder (`../../../<stackup>.xml`); `sim_path` in a `.tsimcfg` stays empty (setupThermal then uses the GDS file's
+  folder). This needs setupEM 0.22.0 or newer (`testcase_tools.SETUPEM_MINIMUM`, checked by `write_model` and
+  `check_setup.py`): older setupEM resolved such paths from the current directory and, when started elsewhere, used
+  the stackup bundled with gds2palace instead. Scripts reach `tools_env.py` and `testcase_tools.py` in the repo root
+  by a relative path.
 - No absolute paths to tools outside this repo in scripts or READMEs. Scripts get them from `tools_env.py`
   (`PDK_ROOT`, klayout_em_export from KLayout's salt folder or `KLAYOUT_EM_EXPORT`; em_cli.py finds KLayout itself).
   README commands use `python` (the active venv) and `klayout_app` (`klayout` on Linux). Anything that must work on
   Linux too: forward slashes, `os.path`, no Windows-only commands. A new tool or variable goes into `tools_env.py`,
   `check_setup.py` and `SETUP.md`.
 - Each test case keeps a copy of the stackup it uses in its own folder (e.g. `SG13G2_FEM_200um.xml`), and its README
-  says where the copy came from (gds2palace path and commit). `build_models.py` copies it into the model folders.
-  Don't point a model at the stackup in gds2palace.
+  says where the copy came from (gds2palace path and commit). All models of the test case use it. Don't point a model
+  at the stackup in gds2palace.
 - READMEs follow the existing ones: the question, the model, results with figures, what we learn, open questions,
   "How to repeat this" with tool versions, a file table.
 - `fundamentals/`: give sources for every value, and say whether it was measured on IHP material.

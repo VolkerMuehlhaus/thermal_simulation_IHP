@@ -6,16 +6,18 @@ Per Nx:
      windows on EMITTER_CONTACT, region outline on layer 201  ->  layout/thermal_Nx<N>.gds, _thermalmap.json
   2. the test case settings (as setupThermal would save them): power, backside at 298 K over the whole region
      outline, 750 um substrate, mesh
-  3. the model folder models/Nx<N>/<model>/ (testcase_tools.write_model): copies of the layout, its thermal map and
-     the stackup, the model script (setupThermal's own script writer) and <model>.tsimcfg
+  3. the model folder models/Nx<N>/<model>/ (testcase_tools.write_model): copies of the layout and its thermal map,
+     the model script (setupThermal's own script writer) and <model>.tsimcfg
 
 Run with the palace venv:  python build_models.py
 Needs KLayout with the klayout_em_export package and PDK_ROOT (see SETUP.md in the repo root).
 make_npn_cells.py (KLayout) makes the layout/npn13G2_Nx<N>.gds files.
 
-The model files hold no paths: each model folder has its own copy of the layout and the stackup (the stackup of this
-test case, SG13G2_FEM_200um.xml in this folder, is a copy of the gds2palace stackup, see README), and sim_path is
-empty (setupThermal then uses the folder of the GDS file, i.e. the model folder).
+The model files hold no absolute paths: each model folder has its own copy of the layout, and all models use the
+stackup of this test case, SG13G2_FEM_200um.xml in this folder (a copy of the gds2palace stackup, see README), as
+../../../SG13G2_FEM_200um.xml. sim_path is empty (setupThermal then uses the folder of the GDS file, i.e. the model
+folder). Needs setupEM 0.22.0 or newer, which takes these paths from the folder of the .tsimcfg (checked by
+testcase_tools.write_model).
 """
 import json
 import os

@@ -126,7 +126,7 @@ python -m setupEM.thermal_results MFT1_base.tsimcfg
 | `build_models.py` | thermal export, centre emitter only, the model folders |
 | `layout/thermal_<device>.gds` | the exported layout, all five heat sources |
 | `layout/thermal_<device>_centre.gds` | the model layout: heat source of the centre emitter on layer 202 |
-| `models/<device>/<model>/` | one model, self-contained: the files below and copies of `thermal_<device>_centre.gds`, its thermal map and the stackup |
+| `models/<device>/<model>/` | one model: the files below and copies of `thermal_<device>_centre.gds` and its thermal map |
 | `<model>.py`, `<model>.tsimcfg` | model script (setupThermal's script writer) and setupThermal file |
 | `<model>_temperatures.csv` | mean and peak temperature of the heat source |
 | `elmer_model/<model>_data/` | gmsh mesh `<model>.msh`, Elmer input `case.sif`, results (`thermal_results_t0001.vtu`, opens in ParaView) |
@@ -134,8 +134,10 @@ python -m setupEM.thermal_results MFT1_base.tsimcfg
 
 The stackup `SG13G2_FEM_200um.xml` is a copy of the file in gds2palace (`XML_stackup/latest/IHP`, last changed in
 commit b29ab36 of 2026-12-01), kept here so that the test case always uses the stackup its results were made with.
-`build_models.py` copies it into each model folder. The model files hold no paths: each model folder has its own copy
-of the layout and the stackup, so it works wherever it is.
+All models use this one file. The model files hold no absolute paths: each model folder has its own copy of the layout,
+and the stackup is `../../../SG13G2_FEM_200um.xml`. setupThermal and `thermal_results` take these paths from the
+folder of the `.tsimcfg` from setupEM 0.22.0 on, so the model files need 0.22.0 or newer; `build_models.py` and
+`check_setup.py` check that.
 
 Tools: gds2palace 0.13.2, setupEM 0.19, klayout_em_export, Elmer 26.2, IHP-Open-PDK `dev` 0d4bb622. In MFT1 the
 via merging warns that the merged Via1 has only 62.5 % of the drawn via area; Via1 is far from the heat source and

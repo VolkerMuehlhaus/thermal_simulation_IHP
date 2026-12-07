@@ -16,7 +16,7 @@ and how to tell the scripts where they are. It works the same on Windows and Lin
 
 | Tool | Where to get it | Version used here |
 | --- | --- | --- |
-| Python packages | PyPI: `gds2palace`, `setupEM`, `gds-viewer`, `pyvista`, `meshio` (and `gds2palace-mcp` for Claude Code) | Python 3.13, gds2palace 0.13.2, setupEM 0.21.1 or later |
+| Python packages | PyPI: `gds2palace`, `setupEM`, `gds-viewer`, `pyvista`, `meshio` (and `gds2palace-mcp` for Claude Code) | Python 3.13, gds2palace 0.13.2, setupEM 0.22.0 or later |
 | KLayout | <https://www.klayout.de> | 0.30.12 |
 | IHP-Open-PDK | <https://github.com/IHP-GmbH/IHP-Open-PDK>, branch `dev` | commit 0d4bb622 |
 | klayout_em_export | KLayout's package manager, or <https://github.com/VolkerMuehlhaus/klayout_em_export> | commit ae8b3f5 |
@@ -131,9 +131,11 @@ venv active. The commands are written for bash: on Linux as they are, on Windows
 - On Windows in PowerShell, a `cd ... && ... && cd ../..` line becomes three commands. `models/*/*` works as it is:
   `run_models.py` expands it itself.
 
-Each model of a test case has its own folder, `models/<device>/<model>/`, with copies of its layout and stackup. The
-model files name them without a folder, so a model runs wherever the repo is, and a model folder also runs when copied
-elsewhere. `run_models.py` in the repo root meshes, solves and reads out model folders from any directory.
+Each model of a test case has its own folder, `models/<device>/<model>/`, with a copy of its layout. All models of a
+test case share its stackup, named relative to the model folder (`../../../<stackup>.xml`), so the models run wherever
+the repo is. setupThermal and `python -m setupEM.thermal_results` take these paths from the folder of the `.tsimcfg`
+from setupEM 0.22.0 on; with an older setupEM, `check_setup.py` reports setupEM as MISSING and `build_models.py`
+stops. `run_models.py` in the repo root meshes, solves and reads out model folders from any directory.
 
 ## Claude Code
 

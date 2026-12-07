@@ -8,7 +8,7 @@
             20
         ],
         "GdsFile": "thermal_Nx1.gds",
-        "SubstrateFile": "SG13G2_FEM_200um.xml",
+        "SubstrateFile": "../../../SG13G2_FEM_200um.xml",
         "cellname": "npn13G2_Nx1",
         "preprocess_gds": true,
         "merge_polygon_size": 2.0,
