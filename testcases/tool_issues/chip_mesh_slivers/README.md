@@ -56,9 +56,9 @@ z plane: parts of their XOR narrower than 0.1 µm), on the whole chip:
 
 Filed with a link to this folder (the tool repos are public, the layout is not attached):
 
-- gds2palace: _(link)_
-- gds_prepare_for_EM: _(link)_
-- gds2palace_mcp: _(link)_
+- gds2palace: [VolkerMuehlhaus/gds2palace_ihp_sg13g2#131](https://github.com/VolkerMuehlhaus/gds2palace_ihp_sg13g2/issues/131)
+- gds_prepare_for_EM: [VolkerMuehlhaus/gds_prepare_for_EM#18](https://github.com/VolkerMuehlhaus/gds_prepare_for_EM/issues/18)
+- gds2palace_mcp: [VolkerMuehlhaus/gds2palace_mcp#22](https://github.com/VolkerMuehlhaus/gds2palace_mcp/issues/22)
 
 ## Open questions
 
