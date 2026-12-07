@@ -1,0 +1,40 @@
+{
+    "application": "setupThermal",
+    "data_format": "1.0",
+    "saved_values": {
+        "unit": 1e-06,
+        "purpose": [
+            0,
+            20
+        ],
+        "cellname": "npn13G2_Nx4",
+        "preprocess_gds": true,
+        "merge_polygon_size": 2.0,
+        "fill_factor_correction": true,
+        "margin": 0.0,
+        "meshsize_max": 100.0,
+        "variable_overrides": {
+            "total_thickness": 750
+        },
+        "iterative": true,
+        "refined_cellsize": 0.125,
+        "GdsFile": "thermal_npn13G2_Nx4.gds",
+        "SubstrateFile": "../../../SG13G2_FEM_200um.xml",
+        "sim_path": "",
+        "model_basename": "npn13G2_Nx4_fine_h0.125_T298_P1"
+    },
+    "thermal": [
+        {
+            "source_layernum": 202,
+            "target_layername": "HEAT_TRANSISTOR",
+            "type": "source",
+            "power": 0.004
+        },
+        {
+            "source_layernum": 201,
+            "target_layername": "BACKSIDEGND",
+            "type": "constanttemp",
+            "temp": 298.0
+        }
+    ]
+}

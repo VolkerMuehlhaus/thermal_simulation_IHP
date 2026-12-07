@@ -70,7 +70,8 @@ testcases/<group>/<testcase>/
 - Model names: `<base>` for the default mesh (`refined_cellsize` 0.125 µm), `<base>_mesh<size>` for the other mesh
   sizes, other suffixes for other variants (e.g. `_sub200` for 200 µm silicon). Names stay unique across the test
   case, since the model folder, `.msh` and result files carry them. Meshes and Elmer results are committed with the
-  test case.
+  test case; `npn13G2_Rth_vs_T_and_P` and `npn13G2L_V_vs_PDK` commit only the temperature CSVs (their `.gitignore`
+  keeps `.msh`, `mesh/` and `.vtu` out).
 - `make_figures.py` reads results through `testcase_tools.temperatures_csv` and `testcase_tools.result_vtu`.
 - Rth = ΔT / P. ΔT is the mean or the peak temperature rise of the heat source; the READMEs report both.
 
@@ -80,7 +81,20 @@ testcases/<group>/<testcase>/
   and extrapolate from the last three as a geometric series (`make_figures.py` does this).
 - The stackup's silicon conductivity is IHP's fitted value (83 W/(m K) at 300 K, temperature-dependent table), not
   the textbook 130–156. Background and references: `testcases/npn_vs_PDK/npn13G2_Rth_vs_Nx/README.md`.
-- Keep the power small (about 1 mW per emitter), so the temperature dependence of silicon doesn't change Rth.
+- Power and temperature (`testcases/transistor_meshsize/npn13G2_Rth_vs_T_and_P`): 1 mW per emitter is not small,
+  it already adds 2–3 % to Rth (k(T) of silicon). For a value that belongs to the device alone use 0.01 mW per
+  emitter; the test cases up to `npn13G2_coarse_model` use 1 mW and are not rerun. On a warm backside Rth is × 1.25
+  (85 °C) to × 1.4 (125 °C), and a fixed `R_corr` is 14–30 % too low (unsafe side). Rule: solve the coarse model at
+  the real power and backside temperature with k(T), then add the Kirchhoff transform of `P · R_corr` from the
+  footprint's temperature with a silicon share of 0.89: `testcase_tools.device_rise`, with the reference values
+  (`reference=True` in `rth_npn13G2`, `footprint_rth`, `r_corr`). Heated npn13G2 within 1 % (mean), 3 % (peak) up
+  to 125 °C and 3 mW per emitter. Each device's own share is 0.82 (npn13G2 with a PA's wiring on it) to 0.90 (npn13G2, npn13G2L, npn13G2V); 0.89
+  for all of them stays within 3 %, on the hot side. Not checked for resistors and MOSFETs. Keep model names short:
+  on Windows gmsh can't open a mesh file whose path passes 260 characters.
+- PDK Rth of the other npn types (`testcases/npn_vs_PDK/npn13G2L_V_vs_PDK`): npn13G2L at 2.5 µm within 5 %;
+  npn13G2V from 37 % below (1 µm emitter) to 57 % above the PDK (Nx = 8, 5 µm). The PDK formulas scale with the
+  emitter length much faster than simulation and measurement; 148 W/(m K) below the EPI doesn't explain it. Take
+  `Rth_device` of the npn13G2V from a fine model, not from the PDK formula.
 - Coarse models (h = 2–5 µm, chip level; `testcases/transistor_meshsize/npn13G2_coarse_model`, summary in its
   README, details in DETAILS.md): replace each transistor's heat bars by its PDK `TRANS` rectangle (26/0) on
   `Activ`, and add `P · R_corr` to the footprint's mean temperature. `R_corr = testcase_tools.r_corr(rth_device, W,

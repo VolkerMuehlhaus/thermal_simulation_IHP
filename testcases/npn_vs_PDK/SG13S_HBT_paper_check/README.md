@@ -6,8 +6,11 @@ The thermal conductivity of silicon in our stackup (83 W/m·K at 300 K) was fitt
 resistances of SG13S HBTs [1, 2]. The fit was done in a different simulator, with a different heat source. Does our
 flow (klayout_em_export, setupThermal, gds2palace, Elmer) with this stackup reproduce the measured values?
 
-If yes, we can trust our flow for HBTs. If not, the difference shows how much of the fitted silicon value only made
-up for the other simulator's setup.
+If yes, our flow reproduces the fit that the silicon value comes from. If not, the difference shows how much of the
+fitted silicon value only made up for the other simulator's setup.
+
+This is not an independent validation: the silicon value was fitted to these same measurements. It covers two
+devices, each with a single heated emitter.
 
 ## The measured devices
 
@@ -63,6 +66,11 @@ extrapolate the value for an infinitely fine mesh ("converged").
 | MFT2 (0.12 × 0.84 µm) | 9,040 K/W | 8,477 K/W (−6 %) | 9,391 K/W (+4 %) |
 
 "Mean" is the temperature averaged over the heat source, "peak" its hottest point.
+
+Note (added later): these values are for 1 mW in the emitter, which heats it by about 10 K and adds about 2 % through
+the silicon's temperature dependence. At 0.01 mW the mean is 11,138 K/W (−3 %) for MFT1 and 8,346 K/W (−8 %) for
+MFT2, the peak 12,470 K/W (+8 %) and 9,243 K/W (+2 %): `../npn13G2L_V_vs_PDK`. The papers don't state the power of
+the measurement.
 
 1. With the mean temperature, the simulation is 1 % and 6 % below the measurement. The paper's own simulation
    agreed within 5 %. So our flow with this stackup reproduces the measurements about as well as the original fit.

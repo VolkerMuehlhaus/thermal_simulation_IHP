@@ -201,9 +201,20 @@ def extrapolate_geometric(values):
 # Rth_device: the transistor's own Rth (fine model or measurement; for npn13G2 the fit rth_npn13G2). Rth_footprint:
 # the footprint rectangle alone in the coarse model, from the half-space solution times a mesh factor, fitted to the
 # FEM footprints of that test case (gds2palace mesh, SG13G2_FEM_200um.xml stackup, h = 0.5-5 um).
+#
+# Two sets of values. The first is fitted to models with 1 mW per emitter on a 298 K backside, which holds 2-3 % from
+# the silicon's k(T) (9.8 to 14 K rise); the coarse-model test case and its checks use it. The reference set
+# (reference=True in the functions below) is fitted to the same models at 0.01 mW per emitter
+# (testcases/transistor_meshsize/npn13G2_Rth_vs_T_and_P): it is what kirchhoff_rise and device_rise start from, for
+# any power and backside temperature.
 K_SILICON = 83.0                 # W/(m K), silicon at 300 K in the stackups (Si_vs_T_IHP)
 FOOTPRINT_MESH = (0.964, 0.277)  # Rth_footprint = R_halfspace * (a - b * h / sqrt(W * L)); make_figures.py fits it
 RTH_NPN13G2 = {"mean": (9778.0, -0.842), "peak": (10802.0, -0.838)}   # K/W * Nx^p, fine models, Nx = 1-10
+FOOTPRINT_MESH_REF = (0.956, 0.272)                                        # reference: 298 K, small power
+RTH_NPN13G2_REF = {"mean": (9594.0, -0.846), "peak": (10593.0, -0.842)}    # reference: 298 K, small power
+T_REF = 298.0                    # K, backside of the reference models
+SILICON_SHARE = 0.89             # npn13G2: R_corr follows k(T)^0.89 (298-398 K, up to 3 mW per emitter), see
+#                                  kirchhoff_rise; fitted in npn13G2_Rth_vs_T_and_P
 
 
 def _rect_pair_integral(a, b):
@@ -234,24 +245,96 @@ def halfspace_rth(rects, k=K_SILICON):
     return total / area ** 2 / (2 * math.pi * k * 1e-6)
 
 
-def footprint_rth(w, l, h, k=K_SILICON):
+def footprint_rth(w, l, h, k=K_SILICON, reference=False):
     """Rth in K/W of a W x L um footprint on Activ, alone in a coarse gds2palace model with refined_cellsize h um (mean
-    temperature of the footprint): the half-space value times the mesh factor FOOTPRINT_MESH."""
-    a, b = FOOTPRINT_MESH
+    temperature of the footprint): the half-space value times the mesh factor FOOTPRINT_MESH (reference:
+    FOOTPRINT_MESH_REF, the value at 298 K and small power)."""
+    a, b = FOOTPRINT_MESH_REF if reference else FOOTPRINT_MESH
     return halfspace_rth([(0.0, 0.0, w, l)], k) * (a - b * h / (w * l) ** 0.5)
 
 
-def r_corr(rth_device, w, l, h):
+def r_corr(rth_device, w, l, h, reference=False):
     """R_corr in K/W, added to a footprint's mean temperature rise per watt in a coarse model: rth_device (the
-    transistor's own Rth from its mean or peak temperature, fine model) minus footprint_rth(w, l, h)."""
-    return rth_device - footprint_rth(w, l, h)
+    transistor's own Rth from its mean or peak temperature, fine model) minus footprint_rth(w, l, h). reference: the
+    value at 298 K and small power, for device_rise; rth_device must then be a reference value too."""
+    return rth_device - footprint_rth(w, l, h, reference=reference)
 
 
-def rth_npn13G2(nx, kind="mean"):
+def rth_npn13G2(nx, kind="mean", reference=False):
     """Rth in K/W of an npn13G2 with nx emitters from the fine models (mean or peak temperature of the heat bars,
-    converged), a power-law fit to Nx = 1-10 (RTH_NPN13G2)."""
-    c, p = RTH_NPN13G2[kind]
+    converged), a power-law fit to Nx = 1-10: RTH_NPN13G2 (1 mW per emitter), or with reference RTH_NPN13G2_REF
+    (298 K, small power)."""
+    c, p = (RTH_NPN13G2_REF if reference else RTH_NPN13G2)[kind]
     return c * nx ** p
+
+
+def device_rise(rise_footprint, t_footprint, power, r_corr_ref, table, share=SILICON_SHARE):
+    """Temperature rise in K of a transistor over the backside, from a coarse model that was solved at the real power
+    and backside temperature with the silicon's k(T): rise_footprint, the mean rise of its footprint in K, plus
+    kirchhoff_rise of power (W) * r_corr_ref (K/W, the reference R_corr: r_corr(..., reference=True)) from the
+    footprint's temperature t_footprint (K). table: the silicon's conductivity (stackup_table)."""
+    return rise_footprint + kirchhoff_rise(power * r_corr_ref, t_footprint, table, T_REF, share)
+
+
+def thermalmap_config(thermal_gds, t_backside):
+    """The .tsimcfg content that the thermal export gives for thermal_gds, built from its _thermalmap.json: each heat
+    source on its target layer at 0 W, the backside at t_backside (K) under the region outline. For models made from
+    a committed thermal export, without running the export again. Returns (config, sources of the thermal map)."""
+    with open(os.path.splitext(thermal_gds)[0] + "_thermalmap.json", encoding="utf-8") as f:
+        thermal_map = json.load(f)
+    sources = thermal_map["sources"]
+    config = {"application": "setupThermal", "data_format": "1.0",
+              "saved_values": {"unit": 1e-6, "purpose": [0, 20], "cellname": thermal_map["cellname"],
+                               "preprocess_gds": True},
+              "thermal": [{"source_layernum": s["layer"], "target_layername": s["target_layer"], "type": "source",
+                           "power": 0.0} for s in sources]
+              + [{"source_layernum": thermal_map["outline_layer"], "target_layername": "BACKSIDEGND",
+                  "type": "constanttemp", "temp": t_backside}]}
+    return config, sources
+
+
+def stackup_table(stackup, name):
+    """(temperatures in K, values) of the table name in the <Tables> of a stackup XML, e.g. Si_vs_T_IHP."""
+    import xml.etree.ElementTree as ET
+    for table in ET.parse(stackup).getroot().iter("Table"):
+        if table.get("Name") == name:
+            points = sorted((float(p.get("Temperature")), float(p.get("Value"))) for p in table.iter("Point"))
+            return [p[0] for p in points], [p[1] for p in points]
+    raise RuntimeError(f"{stackup}: no table {name}")
+
+
+def table_value(table, t):
+    """The table (temperatures, values) at t, linear between its points and constant outside them."""
+    import numpy as np
+    return float(np.interp(t, table[0], table[1]))
+
+
+def kirchhoff_rise(rise_ref, t_base, table, t_ref=T_REF, share=1.0):
+    """Temperature rise in K above t_base of a heat source in a material whose conductivity follows table
+    (temperatures, values; stackup_table), from the rise rise_ref that the same power gives at small power with
+    the surroundings at t_ref (Kirchhoff transform): the rise d with
+        integral of k(T) from t_base to t_base + d  =  k(t_ref) * rise_ref.
+    Exact if all the heat flows through that material from a surface at t_base. With rise_ref = P * Rth: the rise
+    of a device over a backside at t_base. With rise_ref = P * R_corr: the device over its footprint at t_base in
+    a coarse model (testcases/transistor_meshsize/npn13G2_Rth_vs_T_and_P).
+    share < 1 uses k(T)^share instead of k(T): for a device whose heat also flows through materials of constant
+    conductivity (contacts, metal, oxide), so that its Rth follows the silicon less than in full. For the npn13G2:
+    SILICON_SHARE, fitted in that test case."""
+    import numpy as np
+    target = table_value(table, t_ref) ** share * rise_ref
+
+    def integral(d):
+        t = np.linspace(t_base, t_base + d, 400)
+        k = np.interp(t, table[0], table[1]) ** share
+        return float(np.sum((k[1:] + k[:-1]) * np.diff(t)) / 2)
+
+    lo, hi = 0.0, max(rise_ref, 1e-12)
+    while integral(hi) < target:
+        hi *= 2
+    for _ in range(60):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if integral(mid) < target else (lo, mid)
+    return (lo + hi) / 2
 
 
 def thermal_objects(rows):

@@ -1,0 +1,52 @@
+{
+    "application": "setupThermal",
+    "data_format": "1.0",
+    "saved_values": {
+        "unit": 1e-06,
+        "purpose": [
+            0,
+            20
+        ],
+        "cellname": "mpa60_cutout",
+        "preprocess_gds": true,
+        "merge_polygon_size": 2.0,
+        "fill_factor_correction": true,
+        "margin": 0.0,
+        "meshsize_max": 100.0,
+        "variable_overrides": {
+            "total_thickness": 750
+        },
+        "iterative": true,
+        "refined_cellsize": 2.0,
+        "refined_cellsize_override": [
+            [
+                "source_204",
+                2.0
+            ]
+        ],
+        "GdsFile": "mpa60_cutout_trans.gds",
+        "SubstrateFile": "../../../SG13G2_FEM_200um.xml",
+        "sim_path": "",
+        "model_basename": "mpa60_cutout_trans_h2_T298_P0.01"
+    },
+    "thermal": [
+        {
+            "source_layernum": 204,
+            "target_layername": "HEAT_RESISTOR",
+            "type": "source",
+            "power": 0.0
+        },
+        {
+            "source_layernum": 205,
+            "target_layername": "Activ",
+            "type": "source",
+            "power": 0.0001
+        },
+        {
+            "source_layernum": 201,
+            "target_layername": "BACKSIDEGND",
+            "type": "constanttemp",
+            "temp": 298.0
+        }
+    ]
+}

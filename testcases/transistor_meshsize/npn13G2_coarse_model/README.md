@@ -84,7 +84,10 @@ extrapolated to 0). These are the layouts:
 
 Not covered, not tested:
 
-- High power: silicon's conductivity falls with temperature, and `R_corr` would need a correction for it.
+- High power and a warm chip: silicon's conductivity falls with temperature. On a backside at 85 °C to 125 °C a
+  fixed `R_corr` is 14 % to 30 % too low. [`../npn13G2_Rth_vs_T_and_P`](../npn13G2_Rth_vs_T_and_P/README.md) has
+  the correction (a Kirchhoff transform of `P · R_corr`, `testcase_tools.device_rise`) and the values of `R_corr`
+  at small power. The values here are for 1 mW per emitter on a 298 K backside, which makes them 2 % to 4 % higher.
 - MOSFETs and resistors.
 - A whole chip against a fine reference model. So far only the two dense spots and the 200 µm cut-out above.
 - Transients.

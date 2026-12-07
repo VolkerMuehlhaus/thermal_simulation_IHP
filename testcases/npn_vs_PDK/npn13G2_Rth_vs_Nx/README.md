@@ -44,6 +44,12 @@ Each emitter dissipates 1 mW. The transistor with 10 emitters therefore dissipat
 purpose: the thermal conductivity of silicon falls as it gets warmer, so a large temperature rise would change the
 result.
 
+Note (added later): 1 mW per emitter is not small enough for that. The heat source is 10 to 14 K warmer than the
+backside, and this adds 1.9 % (Nx = 1) to 2.9 % (Nx = 10) to every Rth below. The values at 0.01 mW per emitter are
+9591, 2982, 1650 and 1364 K/W (mean) for Nx = 1, 4, 8 and 10: 16 %, 9 %, 6 % and 5 % below the PDK model. See
+`../../transistor_meshsize/npn13G2_Rth_vs_T_and_P`. The numbers in this README are for 1 mW per emitter and are not
+changed.
+
 Why 1 mm wide? The heat spreads out sideways in the substrate. If the side walls are close to the transistor, they
 block this spreading and the transistor gets too warm. At 500 µm distance this effect is below 1 % (estimate, not
 simulated). The backside boundary covers the full 1 mm × 1 mm.
@@ -86,7 +92,11 @@ series). We call it the converged value. It is the diamond at the right end of e
 
 The mesh of 0.125 µm, which the first version of this test case used, gives 8 % to 11 % less than the converged
 value with the mean, 6 % to 9 % less with the peak. The extrapolation adds 2 % to 3 % to the finest mesh for the
-mean, and less than 1 % for the peak. That is also about how uncertain the converged values are.
+mean, and less than 1 % for the peak. That is also about how uncertain the converged values of the mean are.
+
+The peak is less certain than that. Its steps shrink by a factor of 0.5 to 0.6 from the first to the second halving
+and by 0.3 on the last one, so they are not yet a geometric series. Extrapolated from the first three mesh sizes
+instead of the last three, the peak comes out 2 % to 6 % higher (the mean: within 1.6 %).
 
 ### Simulation vs. PDK
 

@@ -459,8 +459,9 @@ polygons in reverse order meshes. The reproducer and the tool issues are in `../
   metal on top. The npn13G2's factor gave the npn13G2L and npn13G2V within 4 %.
 - The mesh factor (0.964 − 0.277 · h / √(W·L)) belongs to gds2palace's mesh (its growth rate around a heat source)
   and to this stackup. Another mesh setting or another stackup needs a new fit, from a few footprint models.
-- At large power, the silicon's k(T) makes Rth depend on the temperature. `R_corr` would then need a temperature
-  correction (Kirchhoff transform).
+- At large power, the silicon's k(T) makes Rth depend on the temperature. `R_corr` then needs a temperature
+  correction (Kirchhoff transform). Done in `../npn13G2_Rth_vs_T_and_P`, which also shows that the 1 mW per emitter
+  used here already adds 2 % to 3 % to Rth and 2 % to 4 % to `R_corr`.
 - The 1 mm model is much smaller than a chiplet, but `R_corr` is a local quantity: it should not depend on what is
   far away. A check with a larger model or a thinner substrate would confirm this.
 
