@@ -195,7 +195,7 @@ def extrapolate_geometric(values):
     return c + (c - b) * r / (1 - r)
 
 
-# R_corr by calculation (testcases/transistor_meshsize/npn13G2_coarse_model, README "R_corr by calculation"):
+# R_corr by calculation (testcases/transistor_meshsize/npn13G2_coarse_model, DETAILS.md "R_corr by calculation"):
 #   R_corr = Rth_device - Rth_footprint(h)
 # Rth_device: the transistor's own Rth (fine model or measurement; for npn13G2 the fit rth_npn13G2). Rth_footprint:
 # the footprint rectangle alone in the coarse model, from the half-space solution times a mesh factor, fitted to the

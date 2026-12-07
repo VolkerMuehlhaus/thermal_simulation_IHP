@@ -11,8 +11,9 @@ R_corr against the single transistor at 0.0625 um (so the fine mesh's own error 
 F * dT_footprint, the factor that the method does not use.
 R_corr by calculation (formula.csv, img/rcorr_formula.png): R_corr = Rth_device - Rth_footprint(h), with
 Rth_footprint from the half-space solution of the footprint rectangle times a mesh factor (testcase_tools.r_corr).
-The mesh factor and the npn13G2 power law are fitted here to the npn13G2 models; the npn13G2L (emitter length
-2.5 um) models check the formula on a device it was not fitted to, with Rth_device from its own fine models.
+The mesh factor and the npn13G2 power law are fitted here to the npn13G2 models; the npn13G2L (emitter 0.07 x
+2.5 um) and npn13G2V (0.12 x 5 um) models check the formula on devices it was not fitted to, with Rth_device from
+their own fine models.
 """
 import csv
 import math
@@ -28,7 +29,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", ".."))     # repo root: testcase_tools.py
 import testcase_tools  # noqa: E402
 from build_models import (NX_LIST, NX_FINE, NX_BARS, H_FINE, H_FOOTPRINT, H_BARS, FOOTPRINTS, CLUSTERS,  # noqa: E402
-                          CASES, H_CLUSTER_FINE, LAYOUT, NPN13G2L, NPN13G2L_NX, devices)
+                          CASES, H_CLUSTER_FINE, LAYOUT, CHECK_DEVICES, devices)
 
 REFERENCE = os.path.join(HERE, "..", "..", "npn_vs_PDK", "npn13G2_Rth_vs_Nx")
 REF_MESHES = ("_mesh0.25", "", "_mesh0.0625", "_mesh0.03125")      # 0.25, 0.125, 0.0625, 0.03125 um
@@ -486,9 +487,14 @@ def fit_device(cal):
     return out
 
 
-def npn13G2L_fine(nx):
-    """(mean, peak) Rth in K/W of the npn13G2L's fine models, converged; None if not solved."""
-    cell = f"{NPN13G2L}_Nx{nx}"
+DEVICE_LABELS = {"npn13G2": "npn13G2, 0.07 × 0.9 µm (fit)", "npn13G2L_le2.5": "npn13G2L, 0.07 × 2.5 µm (check)",
+                 "npn13G2V_le5": "npn13G2V, 0.12 × 5 µm (check)"}
+DEVICE_MARKERS = {"npn13G2": "o", "npn13G2L_le2.5": "D", "npn13G2V_le5": "^"}
+DEVICES = ["npn13G2"] + [prefix for prefix, _ in CHECK_DEVICES.values()]
+
+
+def check_fine(cell):
+    """(mean, peak) Rth in K/W of a check device's fine models, converged; None if not solved."""
     paths = [csv_path(HERE, cell, f"{cell}_fine_h{h:g}") for h in H_FINE]
     if None in paths:
         return None
@@ -498,18 +504,20 @@ def npn13G2L_fine(nx):
 
 def formula_rows():
     """One row per device, Nx, footprint and h: the footprint's Rth and R_corr from the FEM models and from the
-    formula (testcase_tools.r_corr). Rth_device: the power-law fit for npn13G2, the fine models for npn13G2L. err_dT:
-    error of the device temperature rise of the isolated transistor, (R_corr formula - R_corr FEM) / Rth_device."""
+    formula (testcase_tools.r_corr). Rth_device: the power-law fit for npn13G2, their own fine models for the check
+    devices. err_dT: error of the device temperature rise of the isolated transistor, (R_corr formula - R_corr FEM)
+    / Rth_fine."""
     rows = []
     cells = [("npn13G2", nx, f"npn13G2_Nx{nx}", f"Nx{nx}") for nx in NX_LIST]
-    cells += [("npn13G2L_le2.5", nx, f"{NPN13G2L}_Nx{nx}", f"{NPN13G2L}_Nx{nx}") for nx in NPN13G2L_NX]
+    cells += [(prefix, nx, f"{prefix}_Nx{nx}", f"{prefix}_Nx{nx}") for prefix, nxs in CHECK_DEVICES.values()
+              for nx in nxs]
     for device, nx, cell, folder in cells:
         if device == "npn13G2":
             ref = fine(nx)
             rth_fine = ref and ref["converged"]
             rth_device = (testcase_tools.rth_npn13G2(nx, "mean"), testcase_tools.rth_npn13G2(nx, "peak"))
         else:
-            rth_fine = rth_device = npn13G2L_fine(nx)
+            rth_fine = rth_device = check_fine(cell)
         if rth_fine is None:
             continue
         hs_bars = testcase_tools.halfspace_rth(bar_rects(cell))
@@ -546,9 +554,9 @@ def write_formula(rows):
         f.write("# R_corr by calculation: R_corr = Rth_device - Rth_footprint(h), Rth_footprint = R_halfspace(W, L) * "
                 f"({testcase_tools.FOOTPRINT_MESH[0]} - {testcase_tools.FOOTPRINT_MESH[1]} * h / sqrt(W L)) "
                 "(testcase_tools.r_corr). Rth in K/W, sizes in um.\n")
-        f.write("# Rth_device: npn13G2 the power law testcase_tools.rth_npn13G2, npn13G2L (emitter length 2.5 um, not "
-                "used in the fit) its own fine models. err_dT: error of the isolated transistor's temperature rise, "
-                "(R_corr formula - R_corr FEM) / rth_fine, in %.\n")
+        f.write("# Rth_device: npn13G2 the power law testcase_tools.rth_npn13G2; the check devices, not used in the "
+                "fit (npn13G2L emitter 0.07 x 2.5 um, npn13G2V 0.12 x 5 um), their own fine models. err_dT: error of "
+                "the isolated transistor's temperature rise, (R_corr formula - R_corr FEM) / rth_fine, in %.\n")
         w = csv.DictWriter(f, fieldnames=keys)
         w.writeheader()
         for r in rows:
@@ -558,54 +566,55 @@ def write_formula(rows):
 
 def fig_formula(rows):
     """Left: the FEM footprint's Rth over the half-space value vs h / sqrt(W L), with the fitted line. Right: error
-    of the device temperature with R_corr from the formula, TRANS and 5 um footprints, vs h."""
-    fig, axes = plt.subplots(1, 2, figsize=(12.5, 4.6))
-    markers = {"trans": "s", "fp5": "o"}
-    ax = axes[0]
-    for device, filled in (("npn13G2", True), ("npn13G2L_le2.5", False)):
+    of the device temperature with R_corr from the formula, TRANS and 5 um footprints, vs h. Colour: footprint;
+    marker: device (filled: the device of the fit, open: the checks)."""
+    from matplotlib.patches import Patch
+    fig, axes = plt.subplots(1, 2, figsize=(12.5, 5.0))
+    devices = [d for d in DEVICES if any(r["device"] == d for r in rows)]
+    spread = {d: 1 + 0.035 * (i - (len(devices) - 1) / 2) for i, d in enumerate(devices)}
+    for device in devices:
+        filled = device == "npn13G2"
         for variant in FOOTPRINTS:
             sel = [r for r in rows if r["device"] == device and r["variant"] == variant]
-            if not sel:
-                continue
-            what = "npn13G2 (fit)" if filled else "npn13G2L, le = 2.5 µm (check)"
-            ax.plot([r["h_um"] / math.sqrt(r["w_um"] * r["l_um"]) for r in sel],
-                    [r["rth_footprint_fem"] / r["rth_halfspace_footprint"] for r in sel], markers[variant], ms=7,
-                    color=COLORS[variant], mfc=COLORS[variant] if filled else "white", mew=1.6,
-                    label=f"{LABELS[variant]}, {what}")
+            kw = dict(ls="", marker=DEVICE_MARKERS[device], ms=6.5, color=COLORS[variant],
+                      mfc=COLORS[variant] if filled else "white", mew=1.4)
+            axes[0].plot([r["h_um"] / math.sqrt(r["w_um"] * r["l_um"]) for r in sel],
+                         [r["rth_footprint_fem"] / r["rth_halfspace_footprint"] for r in sel], **kw)
+            jitter = 0.988 if variant == "trans" else 1.012
+            axes[1].plot([r["h_um"] * spread[device] * jitter for r in sel], [r["err_dT_mean_pct"] for r in sel], **kw)
+
+    ax = axes[0]
     a, b = testcase_tools.FOOTPRINT_MESH
     x = np.linspace(0, 1.05, 2)
-    ax.plot(x, a - b * x, color=TEXT, lw=1.2, ls="--", label=f"fit: {a:.3f} − {b:.3f} · h / √(W·L)")
+    ax.plot(x, a - b * x, color=TEXT, lw=1.2, ls="--")
     ax.set_xlim(0, 1.05)
     ax.set_xlabel("h / √(W·L)")
     ax.set_ylabel("Rth of the footprint: FEM / half-space")
     ax.set_title("The footprint alone in the coarse model", fontsize=10)
-    ax.legend(frameon=False, fontsize=8, loc="lower left")
     style(ax, "both")
 
     ax = axes[1]
-    ax.axhspan(-1, 1, color="#f0f0f0", lw=0)
-    ax.axhline(0, color=TEXT2, lw=0.8)
-    for device, filled, dx in (("npn13G2", True, 0.97), ("npn13G2L_le2.5", False, 1.03)):
-        for variant in FOOTPRINTS:
-            sel = [r for r in rows if r["device"] == device and r["variant"] == variant]
-            jitter = 0.985 if variant == "trans" else 1.015
-            ax.plot([r["h_um"] * dx * jitter for r in sel], [r["err_dT_mean_pct"] for r in sel], markers[variant],
-                    ms=6, color=COLORS[variant], mfc=COLORS[variant] if filled else "white", mew=1.4)
+    ax.axhspan(-1, 1, color="#f0f0f0", lw=0, zorder=0)
+    ax.axhline(0, color=TEXT2, lw=0.8, zorder=0)
     ax.set_xscale("log")
     ax.set_xticks(H_FOOTPRINT)
     ax.set_xticklabels([f"{h:g}" for h in H_FOOTPRINT])
     ax.minorticks_off()
     ax.set_xlabel("mesh size at the heat source h (µm)")
     ax.set_ylabel("error of the device's mean ΔT (%)")
-    ax.set_title("R_corr from the formula instead of the table (one point per Nx)", fontsize=10)
-    handles = [plt.Line2D([], [], ls="", marker="o", ms=6, color=TEXT2, mew=1.4),
-               plt.Line2D([], [], ls="", marker="o", ms=6, color=TEXT2, mfc="white", mew=1.4),
-               plt.Rectangle((0, 0), 1, 1, fc="#f0f0f0")]
-    ax.legend(handles, ["npn13G2 (fit)", "npn13G2L, le = 2.5 µm (check)", "±1 %"], frameon=False, fontsize=8,
-              loc="upper center", bbox_to_anchor=(0.5, -0.14), ncol=3)
-    ax.set_ylim(-2, 1.2)
+    ax.set_title("R_corr from the formula instead of the FEM (one point per Nx)", fontsize=10)
+    low = min(r["err_dT_mean_pct"] for r in rows)
+    high = max(r["err_dT_mean_pct"] for r in rows)
+    ax.set_ylim(min(-1.2, low - 0.2), max(1.2, high + 0.2))
     style(ax)
-    fig.tight_layout()
+
+    handles = [Patch(fc=COLORS[v], label=LABELS[v]) for v in FOOTPRINTS]
+    handles += [plt.Line2D([], [], ls="", marker=DEVICE_MARKERS[d], ms=6.5, color=TEXT2,
+                           mfc=TEXT2 if d == "npn13G2" else "white", mew=1.4, label=DEVICE_LABELS[d]) for d in devices]
+    handles += [plt.Line2D([], [], color=TEXT, lw=1.2, ls="--", label=f"fit: {a:.3f} − {b:.3f} · h / √(W·L)"),
+                Patch(fc="#f0f0f0", label="±1 %")]
+    fig.legend(handles=handles, loc="lower center", ncol=4, frameon=False, fontsize=8.5)
+    fig.tight_layout(rect=(0, 0.12, 1, 1))
     fig.savefig(os.path.join(IMG, "rcorr_formula.png"), dpi=150)
     plt.close(fig)
 
@@ -616,26 +625,28 @@ def formula_summary(cal, rows):
           f"{testcase_tools.FOOTPRINT_MESH})")
     for kind, (c, p) in fit_device(cal).items():
         print(f"  npn13G2 fine {kind}: {c:.0f} * Nx^{p:.3f}   (testcase_tools: {testcase_tools.RTH_NPN13G2[kind]})")
-    for device in ("npn13G2", "npn13G2L_le2.5"):
+    for device in DEVICES:
         for variant in FOOTPRINTS:
-            for h in H_FOOTPRINT:
-                sel = [r for r in rows if (r["device"], r["variant"], r["h_um"]) == (device, variant, h)]
+            for hs in ((0.5, 1.0, 2.0), (5.0,)):
+                sel = [r for r in rows if r["device"] == device and r["variant"] == variant and r["h_um"] in hs]
                 if sel:
-                    print(f"  {device:14s} {variant:5s} h{h:g}: footprint Rth within "
+                    print(f"  {device:14s} {variant:5s} h {'<= 2' if len(hs) > 1 else '= 5'}: footprint Rth within "
                           f"{max(abs(r['err_footprint_pct']) for r in sel):.1f} %, device dT within "
                           f"{max(abs(r['err_dT_mean_pct']) for r in sel):.2f} % (mean) / "
-                          f"{max(abs(r['err_dT_peak_pct']) for r in sel):.2f} % (peak)")
-    print("  per transistor (TRANS): Nx, W x L, fine mean / peak, half-space bars (fine / half-space), "
-          "R_corr mean FEM vs formula per h")
-    for device in ("npn13G2", "npn13G2L_le2.5"):
+                          f"{max(abs(r['err_dT_peak_pct']) for r in sel):.2f} % (peak)  [{len(sel)} models]")
+    ratio = {r["nx"]: r["rth_fine_mean"] / r["rth_halfspace_bars"] for r in rows if r["device"] == "npn13G2"}
+    print("  per transistor (TRANS): Nx, W x L, fine mean / peak, half-space bars (fine / half-space; Rth_device "
+          "from npn13G2's ratio), R_corr mean FEM vs formula per h")
+    for device in DEVICES:
         for nx in sorted({r["nx"] for r in rows if r["device"] == device}):
             sel = sorted((r for r in rows if (r["device"], r["nx"], r["variant"]) == (device, nx, "trans")),
                          key=lambda r: r["h_um"])
             if sel:
                 r0 = sel[0]
-                print(f"  {device:14s} Nx {nx:2d}: {r0['w_um']:.1f} x {r0['l_um']:.1f}, fine {r0['rth_fine_mean']:.0f}"
+                est = r0["rth_halfspace_bars"] * ratio[nx] if nx in ratio else float("nan")
+                print(f"  {device:14s} Nx {nx:2d}: {r0['w_um']:.2f} x {r0['l_um']:.2f}, fine {r0['rth_fine_mean']:.0f}"
                       f" / {r0['rth_fine_peak']:.0f}, half-space bars {r0['rth_halfspace_bars']:.0f} "
-                      f"({r0['rth_fine_mean'] / r0['rth_halfspace_bars']:.3f})   "
+                      f"({r0['rth_fine_mean'] / r0['rth_halfspace_bars']:.3f}; {100 * (est / r0['rth_fine_mean'] - 1):+.1f} %)  "
                       + "  ".join(f"h{r['h_um']:g}: {r['r_corr_mean_fem']:.0f} vs {r['r_corr_mean_formula']:.0f}"
                                   for r in sel))
 

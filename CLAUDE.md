@@ -81,20 +81,18 @@ testcases/<group>/<testcase>/
 - The stackup's silicon conductivity is IHP's fitted value (83 W/(m K) at 300 K, temperature-dependent table), not
   the textbook 130–156. Background and references: `testcases/npn_vs_PDK/npn13G2_Rth_vs_Nx/README.md`.
 - Keep the power small (about 1 mW per emitter), so the temperature dependence of silicon doesn't change Rth.
-- Coarse models (h = 2–5 µm, chip level): replace each transistor's heat bars by a footprint on `Activ`, and add
-  `P · R_corr` to the footprint's mean temperature; `R_corr = Rth_fine − Rth_coarse` of the single transistor at the
-  same footprint and h (`testcases/transistor_meshsize/npn13G2_coarse_model`, table in its `corrections.csv`). For
-  npn13G2 use the PDK's `TRANS` rectangle (26/0) as the footprint (Nx = 1–10; other Nx: interpolate log-log, within
-  0.5 %); it fits dense layouts, where a 10 µm square doesn't. Fallback for devices without `TRANS`: the bars' box
-  grown to ≥ 5 µm. `R_corr` can also be calculated for any footprint size and h: `testcase_tools.r_corr(rth_device,
-  W, L, h)` = Rth_device − half-space Rth of the W × L rectangle · (0.964 − 0.277·h/√(W·L)), fitted to the npn13G2
-  footprints and checked on an npn13G2L with le = 2.5 µm. Rth_device stays one value per device type (fine model or
-  measurement; npn13G2: `testcase_tools.rth_npn13G2`): a half-space value of the heat bars is 11–18 % too high,
-  since the emitter contact and Metal1 carry heat away. Heated transistors within 0.6 %; an unheated transistor
-  next to a heated one within 1–10 % (mean), its peak not at all. Use h ≤ 2 µm with `TRANS`. Don't use a factor
+- Coarse models (h = 2–5 µm, chip level; `testcases/transistor_meshsize/npn13G2_coarse_model`, summary in its
+  README, details in DETAILS.md): replace each transistor's heat bars by its PDK `TRANS` rectangle (26/0) on
+  `Activ`, and add `P · R_corr` to the footprint's mean temperature. `R_corr = testcase_tools.r_corr(rth_device, W,
+  L, h)` = Rth_device − half-space Rth of the W × L footprint · (0.964 − 0.277·h/√(W·L)); the mesh factor is fitted
+  to npn13G2 footprints (gds2palace mesh, this stackup) and holds within 0.9 % of the device temperature for
+  npn13G2L and npn13G2V too. Rth_device is one fine model per device type (npn13G2: `testcase_tools.rth_npn13G2`);
+  a half-space value of the bars is 8–22 % too high (emitter contact and Metal1 carry heat away). The footprint
+  needs a margin like `TRANS`: the bars' box grown to ≥ 5 µm (fallback without `TRANS`) is off by up to 4.5 % on
+  long emitter rows. Heated transistors within 0.6 %; an unheated transistor next to a heated one within 1–10 %
+  (mean), its peak not at all. Use h ≤ 2 µm (at 5 µm some models fail to mesh). Don't use a factor
   `Rth_fine / Rth_coarse` (multiplies the neighbours' heat), and don't put a footprint on `HEAT_TRANSISTOR` (40 nm on
-  STI oxide outside the drawn `Activ`). At h = 5 µm some models fail to mesh (zero-volume elements next to the
-  transistor's contacts).
+  STI oxide outside the drawn `Activ`).
 
 ## Stackup thermal data
 

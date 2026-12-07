@@ -1,10 +1,10 @@
-"""Estimate of how the footprint's shape changes the heat between two neighbouring npn13G2 (README table).
+"""Estimate of how the footprint's shape changes the heat between two neighbouring npn13G2 (DETAILS.md table).
 
 A silicon half-space with heat sources on its surface (adiabatic top): the temperature rise of the receiver per watt
 in the source is < 1/|r - r'| > / (2 pi k), averaged over the source area (uniform power density) and over the
 receiver area (the temperature the coarse model reads). The real heat bars are compared with footprint shapes: the
 bars' box grown to at least 5 or 10 um, the TRANS (26/0) rectangle and the device outline (margins around the bars
-measured on the PDK pcell). The geometries are those of an LO core and a 180 GHz PA (see README).
+measured on the PDK pcell). The geometries are those of an LO core and a 180 GHz PA (see DETAILS.md).
 
 Run:  python halfspace_estimate.py     (numpy only, about a minute)
 """
