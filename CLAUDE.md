@@ -110,9 +110,11 @@ testcases/<group>/<testcase>/
   STI oxide outside the drawn `Activ`).
 - Whole tape-out layouts: fill the repeated ground-plane openings before meshing (gds2palace MCP `measure_holes`, then
   `simplify_layout` with `fill_ground_holes`; changed the result by 0.1 %); unfilled, the OCC step ran > 28 min and was stopped. The
-  60 GHz PA still didn't mesh: metal edges of several layers on one line (45°) leave zero-volume elements in a coarse
-  mesh, and a finer `meshsize_max` made it worse. Whether it fails depends even on the polygon order, so check a fix
-  over several orders. Reproducer and issues: `testcases/tool_issues/chip_mesh_slivers`.
+  60 GHz PA still didn't mesh with gds2palace 0.13.2: metal edges of several layers on one line (45°) leave
+  zero-volume elements in a coarse mesh, and a finer `meshsize_max` made it worse. Use gds2palace 0.13.3 or newer
+  (`stacked_edge_refinement`, retry with another random seed): the filled chip meshes and solves in 7 minutes
+  (135k nodes; measured with commit ec40eca, the merge of that fix, which 0.13.3 contains). Whether it fails depends even on the polygon order, so check a fix over several orders. Reproducer
+  and issues: `testcases/tool_issues/chip_mesh_slivers`.
 
 ## Stackup thermal data
 

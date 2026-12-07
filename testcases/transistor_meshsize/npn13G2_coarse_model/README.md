@@ -82,9 +82,10 @@ extrapolated to 0). These are the layouts:
 - **The mesh factor belongs to this setup:** gds2palace's mesh and the SG13G2 stackup used here. Another mesher
   setting or stackup needs a new fit, from a few footprint models.
 - **h = 5 µm** works where it meshes, but some models fail to mesh at that size. Use h ≤ 2 µm.
-- **A whole tape-out layout doesn't mesh yet**, for reasons that have nothing to do with the transistors. Fill the
-  repeated ground-plane openings first (`fill_ground_holes`, changes the result by 0.1 %). Metal edges of several
-  layers on one line still left zero-volume elements in the 60 GHz PA (DETAILS.md, `../../tool_issues/chip_mesh_slivers`).
+- **A whole tape-out layout needs preparation**, for reasons that have nothing to do with the transistors. Fill the
+  repeated ground-plane openings first (`fill_ground_holes`, changes the result by 0.1 %), and use gds2palace 0.13.3
+  or newer, which has the fix for stacked metal edges (measured with its commit ec40eca). With both, the 60 GHz PA's chip meshes and solves in
+  7 minutes (DETAILS.md, `../../tool_issues/chip_mesh_slivers`).
 
 Not covered, not tested:
 

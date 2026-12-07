@@ -383,10 +383,10 @@ value.
 
 Each cut-out model took 45 to 70 s to mesh and solve; without the wiring 4 to 30 s.
 
-#### The whole chip doesn't mesh yet
+#### The whole chip: meshes since the gds2palace fix
 
 The same check on the whole chip (0.7 × 0.75 mm, `TRANS` footprint at h = 2 µm, the other heat sources at 0 W,
-settings as for the cut-out) has no result:
+settings as for the cut-out) had no result with gds2palace 0.13.2:
 
 - **As exported**, gmsh was still in the OCC boolean operations after 28 minutes, when it was stopped. The export has
   215,003 polygons, 99.9 % of them vias (Via3 and Via4 77,025 each, stacked; Via2 22,835; TopVia1 20,347; Via1
@@ -407,8 +407,23 @@ coarse mesh doesn't break, and gmsh's Delaunay leaves flat elements between them
 the order of the polygons in the file: a 300 µm cut-out around the structure fails, and the same file with the
 polygons in reverse order meshes. The reproducer and the tool issues are in `../../tool_issues/chip_mesh_slivers`
 (gds2palace issue 131). Netgen's optimizer and gmsh's HXT algorithm crashed on it; shifting one layer's edge by
-50 nm is not tried yet. gds2palace has since been changed for this (finer mesh at stacked conductor edges in thermal
-models, a retry with other random seeds); the whole chip is not rerun with it yet.
+50 nm is not tried yet.
+
+gds2palace has since been changed for this (commit ec40eca): in thermal models it refines the mesh at stacked
+conductor edges to 5 µm (`settings['stacked_edge_refinement']`), and it retries the 3D mesh with another random
+seed. With it, the chip with filled openings meshes and solves, same model and settings (`mpa60_filled_trans_h2`,
+0.1 mW): 3584 stacked edges found, the first 3D mesh failed and the retry with seed 2 passed; 135,211 nodes,
+436 s for mesh and solve.
+
+| Layout | Footprint at h = 2 µm (K/W) | + `R_corr` (formula) |
+| --- | ---: | ---: |
+| the transistor alone (1 mm, calibration) | 430 | 1367 |
+| the 200 µm cut-out with the chip's wiring | 573 | 1511 |
+| the whole chip (0.7 × 0.75 mm), openings filled | 392 | 1329 |
+
+The cut-out's adiabatic sides at 100 µm make the transistor 180 K/W warmer than it is in the chip. There is no fine
+model of the whole chip to compare with; from the cut-out, expect the 1329 K/W to be 5 % to 6 % too high because of
+the wiring on the transistor.
 
 ## What we learn
 
@@ -442,7 +457,8 @@ models, a retry with other random seeds); the whole chip is not rerun with it ye
     0.6 %. Everything farther away (the cut-out's size, the other structures) is handled as intended.
 12. A whole tape-out layout doesn't mesh as exported, independently of the transistors. Fill the repeated openings
     of the ground planes first (`fill_ground_holes`; changes the result by 0.1 %). Metal edges of several layers on
-    one line (45° structures) can still leave zero-volume elements in a coarse mesh; a finer mesh made it worse.
+    one line (45° structures) left zero-volume elements in a coarse mesh with gds2palace 0.13.2; with its fix for
+    stacked edges (commit ec40eca) the 60 GHz PA's chip meshes and solves in 7 minutes.
 
 ## Open questions
 
@@ -451,8 +467,9 @@ models, a retry with other random seeds); the whole chip is not rerun with it ye
 - Meshing at h = 5 µm: a footprint that also removes the transistor's small front-end shapes under it (contacts,
   Metal1) would give gmsh nothing small to mesh around. The emitter contacts carry some heat upward, so this needs
   its own `R_corr` and a check.
-- A model of a whole chip, coarse with `TRANS` footprints. So far the check on a real design used a 200 µm cut-out,
-  coarse and fine; the whole chip of the 60 GHz PA doesn't mesh yet (stacked edges, see above).
+- A whole chip against a fine reference. The coarse model of the 60 GHz PA's whole chip now meshes and solves; a
+  fine model of the same chip (heat bars, openings filled) is not made yet. So far the check on a real design used
+  a 200 µm cut-out, coarse and fine.
 - Wiring on the transistor: `R_corr` from a fine model of the transistor with its typical wiring (e.g. a fine
   cut-out per transistor type) would remove the 5 % to 6.5 % of the 60 GHz PA. Whether the error stays on the safe
   side for every kind of wiring is not checked.
