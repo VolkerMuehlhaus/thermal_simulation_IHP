@@ -1,0 +1,40 @@
+{
+    "application": "setupThermal",
+    "data_format": "1.0",
+    "saved_values": {
+        "unit": 1e-06,
+        "purpose": [
+            0,
+            20
+        ],
+        "cellname": "npn13G2_Nx10",
+        "preprocess_gds": true,
+        "merge_polygon_size": 2.0,
+        "fill_factor_correction": true,
+        "margin": 0.0,
+        "meshsize_max": 100.0,
+        "iterative": true,
+        "variable_overrides": {
+            "total_thickness": 66.13
+        },
+        "refined_cellsize": 1.0,
+        "GdsFile": "thermal_npn13G2_Nx10_trans.gds",
+        "SubstrateFile": "../../../SG13G2_FEM_attach1.xml",
+        "sim_path": "",
+        "model_basename": "npn13G2_Nx10_si50_a1_trans_h1"
+    },
+    "thermal": [
+        {
+            "source_layernum": 202,
+            "target_layername": "Activ",
+            "type": "source",
+            "power": 0.0001
+        },
+        {
+            "source_layernum": 201,
+            "target_layername": "ATTACHGND",
+            "type": "constanttemp",
+            "temp": 298.0
+        }
+    ]
+}

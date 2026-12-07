@@ -93,6 +93,8 @@ Not covered, not tested:
   emitter `R_corr` is already 2 % to 4 % higher than the values here, and on a backside at 85 °C to 125 °C a fixed
   `R_corr` is 14 % to 30 % too low. [`../npn13G2_Rth_vs_T_and_P`](../npn13G2_Rth_vs_T_and_P/README.md) has the
   correction (a Kirchhoff transform of `P · R_corr`, `testcase_tools.device_rise`) and its check.
+- Thinned dies, die attach and cooling from the top: [`../npn13G2_mounting`](../npn13G2_mounting/README.md).
+  `R_corr` holds, except with metal or a pillar wired onto the emitters.
 - MOSFETs and resistors.
 - A whole chip against a fine reference model. So far only the two dense spots and the 200 µm cut-out above.
 - Transients.

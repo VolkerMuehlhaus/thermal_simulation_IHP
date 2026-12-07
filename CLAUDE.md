@@ -70,7 +70,7 @@ testcases/<group>/<testcase>/
 - Model names: `<base>` for the default mesh (`refined_cellsize` 0.125 µm), `<base>_mesh<size>` for the other mesh
   sizes, other suffixes for other variants (e.g. `_sub200` for 200 µm silicon). Names stay unique across the test
   case, since the model folder, `.msh` and result files carry them. Meshes and Elmer results are committed with the
-  test case; `npn13G2_coarse_model`, `npn13G2_Rth_vs_T_and_P` and `npn13G2L_V_vs_PDK` commit only the temperature CSVs (their `.gitignore`
+  test case; `npn13G2_coarse_model`, `npn13G2_Rth_vs_T_and_P`, `npn13G2_mounting` and `npn13G2L_V_vs_PDK` commit only the temperature CSVs (their `.gitignore`
   keeps `.msh`, `mesh/` and `.vtu` out).
 - `make_figures.py` reads results through `testcase_tools.temperatures_csv` and `testcase_tools.result_vtu`.
 - Rth = ΔT / P. ΔT is the mean or the peak temperature rise of the heat source; the READMEs report both.
@@ -108,6 +108,15 @@ testcases/<group>/<testcase>/
   the method 5–6.5 % too hot (safe side); without that wiring within 0.6 %. Use h ≤ 2 µm (at 5 µm some models fail to mesh). Don't use a factor
   `Rth_fine / Rth_coarse` (multiplies the neighbours' heat), and don't put a footprint on `HEAT_TRANSISTOR` (40 nm on
   STI oxide outside the drawn `Activ`).
+- Mounting (`testcases/transistor_meshsize/npn13G2_mounting`): `R_corr` is unchanged (within 0.2 %) for silicon
+  thinned to 20 µm and on a 25 µm die attach of 1–50 W/(m K), and within 0.8 % under a pillar that is not wired to
+  the transistor. A via stack up to a TopMetal2 pad on the emitters makes the method 3–4 % too hot, a pillar on it
+  3–7 % (assumed geometry; safe side). `R_corr` from the transistor with its wiring: within 2 % with the backside
+  cooled, still 5 % too hot if the pillar is the only heat sink. Model tricks: a fixed temperature goes on any
+  stackup layer (`constanttemp`), no backside boundary = adiabatic; the model extent follows the shapes in use, so
+  without the backside boundary put small dummy shapes in the region's corners; mesh a pad with a 0 W heat source
+  and `refined_cellsize_override`; compare fine models of two mountings at the same mesh size instead of
+  extrapolating each (far-mesh scatter).
 - Whole tape-out layouts: fill the repeated ground-plane openings before meshing (gds2palace MCP `measure_holes`, then
   `simplify_layout` with `fill_ground_holes`; changed the result by 0.1 %); unfilled, the OCC step ran > 28 min and was stopped. The
   60 GHz PA still didn't mesh with gds2palace 0.13.2: metal edges of several layers on one line (45°) leave

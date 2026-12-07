@@ -1,0 +1,52 @@
+{
+    "application": "setupThermal",
+    "data_format": "1.0",
+    "saved_values": {
+        "unit": 1e-06,
+        "purpose": [
+            0,
+            20
+        ],
+        "cellname": "npn13G2_Nx10",
+        "preprocess_gds": true,
+        "merge_polygon_size": 2.0,
+        "fill_factor_correction": true,
+        "margin": 0.0,
+        "meshsize_max": 100.0,
+        "iterative": true,
+        "variable_overrides": {
+            "total_thickness": 750.0
+        },
+        "refined_cellsize": 0.03125,
+        "refined_cellsize_override": [
+            [
+                "source_291",
+                2.0
+            ]
+        ],
+        "GdsFile": "thermal_npn13G2_Nx10_over.gds",
+        "SubstrateFile": "../../../SG13G2_FEM_pillar.xml",
+        "sim_path": "",
+        "model_basename": "npn13G2_Nx10_pover_fine_h0.03125"
+    },
+    "thermal": [
+        {
+            "source_layernum": 202,
+            "target_layername": "HEAT_TRANSISTOR",
+            "type": "source",
+            "power": 0.0001
+        },
+        {
+            "source_layernum": 291,
+            "target_layername": "TopMetal2",
+            "type": "source",
+            "power": 0.0
+        },
+        {
+            "source_layernum": 290,
+            "target_layername": "PILLARTOP",
+            "type": "constanttemp",
+            "temp": 298.0
+        }
+    ]
+}
