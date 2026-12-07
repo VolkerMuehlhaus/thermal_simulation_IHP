@@ -27,7 +27,16 @@ including the heat its neighbours add?
    ```
 
    `R_corr` depends on the transistor size, the footprint rule and h. The table is below and in `corrections.csv`,
-   from the mean or the peak temperature of the fine model.
+   from the mean or the peak temperature of the fine model. Or calculate it, for any footprint size and h:
+
+   ```text
+   R_corr = Rth_device − R_halfspace(W, L) · (0.964 − 0.277 · h / √(W·L))
+   ```
+
+   `Rth_device` is the transistor's own Rth (for npn13G2: 9778 K/W · Nx^−0.842 from the mean temperature), and
+   `R_halfspace` is the exact half-space value of the W × L footprint (see "R_corr by calculation";
+   `testcase_tools.r_corr`). With `TRANS` it reproduces the table within 0.6 % of the device temperature, and an
+   npn13G2L with a 2.5 µm emitter, which was not used to fit it, within 0.3 % (h ≤ 2 µm) and 0.6 % (h = 5 µm).
 
 An unheated transistor gets no correction (P = 0): its footprint's mean temperature is its temperature.
 
@@ -156,6 +165,93 @@ Nx = 3 on it grows with the transistor.
 have zero volume and sit in the oxide next to the transistor's own small shapes, at the top of the contacts, where a
 5 µm mesh must fit around features of 0.1 to 0.6 µm. The same can happen in a chip model at h = 5 µm. All 5 µm
 footprint models meshed.
+
+### R_corr by calculation
+
+The table holds one value per transistor size, footprint and h. It splits into two parts of different origin:
+
+```text
+R_corr = Rth_device − Rth_footprint(h)
+```
+
+- `Rth_device` is the transistor's own Rth, from the fine model. It depends on the transistor's layout (bars,
+  emitter contact, Metal1, the `Activ` it sits on), not on the coarse model.
+- `Rth_footprint(h)` is the footprint alone in the coarse model. It depends only on the rectangle (W × L) and h, not
+  on the transistor.
+
+**The footprint part is a formula.** A rectangle with uniform heat flux on the surface of a silicon half-space
+(adiabatic top) has an exact mean temperature: the spreading resistance of a rectangle (Yovanovich), here with
+k = 83 W/(m K), the stackup's silicon at 300 K:
+
+```text
+R_halfspace = ψ(ε) / (k · √(W·L)),   ε = L / W
+ψ(ε) = (√ε / π) · [ asinh(1/ε) + asinh(ε)/ε + (ε/3) · (1 − (1 + 1/ε²)^1.5) + 1/(3ε²) ]
+       (ψ = 0.4732 for a square)
+```
+
+The FEM footprint comes out below that. Its ratio to the half-space value falls on one straight line in
+h / √(W·L) for both footprint rules, all Nx and all h (the 54 npn13G2 footprint models, filled marks):
+
+![The footprint's Rth over the half-space value, and the device temperature with R_corr from the formula](img/rcorr_formula.png)
+
+```text
+Rth_footprint(h) = R_halfspace · (0.964 − 0.277 · h / √(W·L))
+```
+
+- At h → 0 the footprint is 3.6 % below the half-space value. It is a 0.4 µm block of silicon on the EPI, under
+  the contacts and Metal1, not a flat source on bare silicon.
+- The slope is the coarse mesh's own error: the cooler, the larger h is against the footprint.
+- The line meets the FEM footprints within 1.6 % at h ≤ 2 µm, and within 2.2 % (`TRANS`) and 5.3 % (5 µm
+  footprint) at h = 5 µm. The footprint is a small part of the device's Rth, so this is at most 0.5 % of the
+  device temperature, and 1.4 % for the 5 µm footprint at h = 5 µm.
+
+**The device part is not.** The same half-space solution applied to the heat bars (all bars of the transistor, one
+heat flux) gives 11 % (Nx = 10) to 18 % (Nx = 1) more than the fine model. The emitter contact and Metal1 sit
+directly on the 0.17 µm bars and carry heat up and sideways, and that is a matter of each device's layout. So
+`Rth_device` stays one number per device type: from a fine model, a measurement or the PDK model. For npn13G2 a
+power law fits the converged fine models of Nx = 1 to 10 within 0.4 % (mean) and 0.9 % (peak):
+
+```text
+Rth_device = 9778 K/W · Nx^−0.842   (mean)        10802 K/W · Nx^−0.838   (peak)
+```
+
+The PDK's own Rth, 3260 K/W · (4 / Nx)^0.9, is 2 % to 16 % higher (see `../../npn_vs_PDK/npn13G2_Rth_vs_Nx`).
+
+**Together**, for npn13G2:
+
+```text
+R_corr = 9778 K/W · Nx^−0.842 − R_halfspace(W, L) · (0.964 − 0.277 · h / √(W·L))
+```
+
+In code: `testcase_tools.r_corr(testcase_tools.rth_npn13G2(nx), W, L, h)`, with W and L of the footprint in µm. Used
+instead of the table, it changes the device temperature by at most 0.6 % (mean) and 0.9 % (peak) with `TRANS`, and
+1.0 % with the 5 µm footprint, for every Nx and h (right of the figure).
+
+**Check on a device that was not in the fit: npn13G2L with a 2.5 µm emitter.** The npn13G2's emitter is always
+0.07 × 0.9 µm (DRC rule npn13G2.a). The npn13G2L has the same emitter width with a length of 1.0 to 2.5 µm, Nx = 1
+to 4 at 2.8 µm pitch, and its own contacts: its emitter connects to Metal1 through `Cont`. With le = 2.5 µm the
+heat bars are 0.17 × 2.6 µm, nearly three times as long as the npn13G2's, and the `TRANS` rectangles are 6.0 × 6.9
+to 14.4 × 6.9 µm. The models are built the same way: fine at four mesh sizes (converged), `TRANS` and 5 µm
+footprint at h = 0.5 to 5 µm (open marks in the figure). `Rth_device` comes from its own fine models, as it would
+for any new device; the footprint part is the formula above, unchanged.
+
+`R_corr` (mean, K/W) of the npn13G2L with the `TRANS` footprint, from its FEM models / from the formula:
+
+| Nx | P | Rth fine (mean / peak) | `TRANS` | h = 0.5 µm | h = 1 µm | h = 2 µm | h = 5 µm |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 1 mW | 4749 / 5175 | 6.0 × 6.9 µm | 3917 / 3915 | 3934 / 3934 | 3987 / 3972 | 4087 / 4086 |
+| 2 | 2 mW | 2725 / 2933 | 8.8 × 6.9 µm | 2036 / 2035 | 2048 / 2048 | 2079 / 2074 | 2149 / 2152 |
+| 4 | 4 mW | 1564 / 1723 | 14.4 × 6.9 µm | 1037 / 1038 | 1044 / 1046 | 1065 / 1061 | 1117 / 1107 |
+
+- With `TRANS`, the formula gives the npn13G2L's temperature within 0.3 % at h ≤ 2 µm and 0.6 % at h = 5 µm, the
+  same as for the npn13G2 it was fitted to. The footprint part alone is within 2.1 % of the FEM footprints.
+- With the 5 µm footprint it is within 1.3 % at h ≤ 2 µm and 1.7 % at h = 5 µm: the formula makes these footprints
+  (5 × 5 µm, and 8.6 × 5 µm for Nx = 4) up to 4 % too warm. For this fallback the table is about 1 % better.
+- The device part: the npn13G2L's fine models are 18 % (Nx = 1) to 13 % (Nx = 4) below the half-space value of its
+  bars, 2 to 3 points more than the npn13G2 at the same Nx. The npn13G2's ratio at the same Nx would have put the
+  npn13G2L's `Rth_device` 2.4 % to 3.3 % too high. That is good enough for a first estimate of a device without a
+  fine model, not for the method.
+- One of the 24 coarse models failed: Nx = 2, 5 µm footprint, h = 5 µm. ElmerGrid crashed while converting the mesh.
 
 ### The validation
 
@@ -293,6 +389,11 @@ comes only from their neighbours.
 7. A factor F instead of `R_corr` fails next to heated neighbours: up to 53 % too warm for heated transistors
    (h = 2 µm), 2.5 to 10 times the temperature rise of unheated ones.
 8. At h = 5 µm, two of seven transistor sizes didn't mesh with `TRANS`. Use h ≤ 2 µm, or check the mesh.
+9. `R_corr` needs no table: it is the transistor's own Rth minus the footprint's half-space Rth times a mesh factor
+   that is linear in h / √(W·L). With `TRANS` this is within 0.6 % of the table, and within 0.6 % for an npn13G2L
+   with a 2.5 µm emitter that was not in the fit. Only the transistor's own Rth needs a fine model (or a
+   measurement): the half-space value of its heat bars is 11 % to 18 % too high, by an amount that depends on the
+   device's contacts and metal.
 
 ## Open questions
 
@@ -303,10 +404,15 @@ comes only from their neighbours.
   its own `R_corr` and a check.
 - A model of the whole LO core or PA, coarse with `TRANS` footprints, against a fine model of a part of it. The
   validation here used only the two closest situations from the designs.
-- Other devices: other npn types (npn13G2L, npn13G2V), MOSFETs and resistors need their own `R_corr` table. Whether
-  the PDK draws their `TRANS` the same way is not checked.
-- An analytical `R_corr` (spreading resistance of a rectangle on a half-space) would cover new transistor sizes
-  without fine models. It can be checked against this table.
+- Other devices: npn13G2V, MOSFETs and resistors need their own `Rth_device` (a fine model each); the footprint part
+  of the formula should carry over. Whether the PDK draws their `TRANS` the same way is not checked (npn13G2L
+  does).
+- `Rth_device` without a fine model: the half-space value of the heat bars times a factor for the contacts and
+  metal on top. The npn13G2's factor gave the npn13G2L within 3.3 %; more devices would show whether it holds.
+- The mesh factor (0.964 − 0.277 · h / √(W·L)) belongs to gds2palace's mesh (its growth rate around a heat source)
+  and to this stackup. Another mesh setting or another stackup needs a new fit, from a few footprint models.
+- The 5 µm footprint of the npn13G2L follows the formula less well (up to 4 % on the footprint) than its `TRANS`
+  rectangle; why is not clear.
 - At large power, the silicon's k(T) makes Rth depend on the temperature. `R_corr` would then need a temperature
   correction (Kirchhoff transform).
 - The 1 mm model is much smaller than a chiplet, but `R_corr` is a local quantity: it should not depend on what is
@@ -341,14 +447,15 @@ The tools used here: gds2palace 0.13.2, setupEM 0.22.0, klayout_em_export (commi
 # 1. Make the transistor and cluster layouts from the PDK pcell (KLayout batch mode)
 klayout_app -zz -nc -rx -r make_cells.py
 
-# 2. Thermal exports, footprint layouts and the 100 model folders (or a part: --part calibration)
+# 2. Thermal exports, footprint layouts and the 136 model folders
+#    (or a part: --part calibration, validation or npn13G2L)
 python build_models.py
 
-# 3. Mesh, solve and write <model>_temperatures.csv (2 models fail to mesh, see above; run_models.py goes on and
-#    lists them at the end). About 10 minutes.
+# 3. Mesh, solve and write <model>_temperatures.csv (3 models fail, see above; run_models.py goes on and lists
+#    them at the end). About 15 minutes.
 python ../../../run_models.py models/*/*
 
-# 4. Figures for this README, corrections.csv and validation.csv
+# 4. Figures for this README, corrections.csv, validation.csv and formula.csv
 python make_figures.py
 
 # 5. The half-space estimate (numpy only, about a minute)
@@ -357,14 +464,15 @@ python halfspace_estimate.py
 
 The model names are `npn13G2_Nx<N>_<variant>_h<h>` (variant fine, trans, fp5 or bars) in `models/Nx<N>/`, and
 `<cluster>_<case>_<variant>_h<h>` (cluster row6 or pair, case all or one, variant fine, trans or fp5) in
-`models/<cluster>/`.
+`models/<cluster>/`, and `npn13G2L_le2.5_Nx<N>_<variant>_h<h>` (variant fine, trans or fp5) in
+`models/npn13G2L_le2.5_Nx<N>/`.
 
 What the files are:
 
 | File | Content |
 | --- | --- |
 | `SG13G2_FEM_200um.xml` | the stackup, a copy from gds2palace (see below) |
-| `make_cells.py` | makes `layout/npn13G2_Nx<N>.gds`, `layout/row6.gds` and `layout/pair.gds` from the PDK pcell |
+| `make_cells.py` | makes `layout/npn13G2_Nx<N>.gds`, `layout/row6.gds`, `layout/pair.gds` and `layout/npn13G2L_le2.5_Nx<N>.gds` from the PDK pcells |
 | `build_models.py` | thermal exports, footprint layouts, the settings of this test case, the model folders |
 | `layout/thermal_<cell>.gds` | the exported layout: heat bars on layers 202 and up (one per transistor), region outline on 201 |
 | `layout/thermal_<cell>_trans.gds`, `_fp5.gds` | the same with each transistor's heat bars replaced by its footprint |
@@ -373,7 +481,9 @@ What the files are:
 | `make_figures.py`, `img/` | the figures of this README |
 | `corrections.csv` | Rth_coarse, `R_corr` and F of both footprints, against the converged fine value and the one at 0.0625 µm |
 | `validation.csv` | every transistor of the validation: fine, footprint, footprint + `P · R_corr`, F · footprint, errors |
+| `formula.csv` | `R_corr` by calculation against the FEM models, npn13G2 and npn13G2L, every footprint, Nx and h |
 | `halfspace_estimate.py` | the half-space estimate of the coupling between neighbours |
+| `../../../testcase_tools.py` | `r_corr`, `footprint_rth`, `halfspace_rth` and `rth_npn13G2`: `R_corr` by calculation |
 
 Details of the setup that are not mentioned above:
 

@@ -195,6 +195,64 @@ def extrapolate_geometric(values):
     return c + (c - b) * r / (1 - r)
 
 
+# R_corr by calculation (testcases/transistor_meshsize/npn13G2_coarse_model, README "R_corr by calculation"):
+#   R_corr = Rth_device - Rth_footprint(h)
+# Rth_device: the transistor's own Rth (fine model or measurement; for npn13G2 the fit rth_npn13G2). Rth_footprint:
+# the footprint rectangle alone in the coarse model, from the half-space solution times a mesh factor, fitted to the
+# FEM footprints of that test case (gds2palace mesh, SG13G2_FEM_200um.xml stackup, h = 0.5-5 um).
+K_SILICON = 83.0                 # W/(m K), silicon at 300 K in the stackups (Si_vs_T_IHP)
+FOOTPRINT_MESH = (0.964, 0.277)  # Rth_footprint = R_halfspace * (a - b * h / sqrt(W * L)); make_figures.py fits it
+RTH_NPN13G2 = {"mean": (9778.0, -0.842), "peak": (10802.0, -0.838)}   # K/W * Nx^p, fine models, Nx = 1-10
+
+
+def _rect_pair_integral(a, b):
+    """Integral over rectangle a and over rectangle b (x1, y1, x2, y2 in um) of 1 / |r - r'|, in um^3 (exact)."""
+    import math
+
+    def g(x, y):         # d^4 g / dx^2 dy^2 = 1 / sqrt(x^2 + y^2)
+        x, y = abs(x), abs(y)
+        r = math.hypot(x, y)
+        if r == 0.0:
+            return 0.0
+        return (0.5 * x * x * y * math.asinh(y / x) if x else 0.0) + \
+               (0.5 * x * y * y * math.asinh(x / y) if y else 0.0) - r ** 3 / 6
+
+    xs = ((a[2] - b[0], 1), (a[0] - b[2], 1), (a[0] - b[0], -1), (a[2] - b[2], -1))
+    ys = ((a[3] - b[1], 1), (a[1] - b[3], 1), (a[1] - b[1], -1), (a[3] - b[3], -1))
+    return sum(sx * sy * g(dx, dy) for dx, sx in xs for dy, sy in ys)
+
+
+def halfspace_rth(rects, k=K_SILICON):
+    """Rth in K/W from the mean temperature of rectangles (x1, y1, x2, y2) in um, heated with one uniform heat flux, on
+    the surface of a half-space of conductivity k in W/(m K) with an adiabatic top: <1/|r - r'|> / (2 pi k), exact.
+    One rectangle W x L gives psi(L/W) / (k sqrt(W L)), psi = 0.4732 for a square (Yovanovich's spreading resistance
+    of a rectangle with uniform flux)."""
+    import math
+    area = sum((r[2] - r[0]) * (r[3] - r[1]) for r in rects)
+    total = sum(_rect_pair_integral(a, b) for a in rects for b in rects)
+    return total / area ** 2 / (2 * math.pi * k * 1e-6)
+
+
+def footprint_rth(w, l, h, k=K_SILICON):
+    """Rth in K/W of a W x L um footprint on Activ, alone in a coarse gds2palace model with refined_cellsize h um (mean
+    temperature of the footprint): the half-space value times the mesh factor FOOTPRINT_MESH."""
+    a, b = FOOTPRINT_MESH
+    return halfspace_rth([(0.0, 0.0, w, l)], k) * (a - b * h / (w * l) ** 0.5)
+
+
+def r_corr(rth_device, w, l, h):
+    """R_corr in K/W, added to a footprint's mean temperature rise per watt in a coarse model: rth_device (the
+    transistor's own Rth from its mean or peak temperature, fine model) minus footprint_rth(w, l, h)."""
+    return rth_device - footprint_rth(w, l, h)
+
+
+def rth_npn13G2(nx, kind="mean"):
+    """Rth in K/W of an npn13G2 with nx emitters from the fine models (mean or peak temperature of the heat bars,
+    converged), a power-law fit to Nx = 1-10 (RTH_NPN13G2)."""
+    c, p = RTH_NPN13G2[kind]
+    return c * nx ** p
+
+
 def thermal_objects(rows):
     """gds2palace thermal objects from the "thermal" rows of a .tsimcfg (heat sources and constant temperatures)."""
     from gds2palace import simulation_setup

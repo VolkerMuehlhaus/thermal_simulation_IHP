@@ -18,7 +18,7 @@ layout (KLayout, IHP-Open-PDK pcells)
 | --- | --- | --- |
 | [`npn_vs_PDK/npn13G2_Rth_vs_Nx`](testcases/npn_vs_PDK/npn13G2_Rth_vs_Nx/README.md) | Does the simulated Rth of the npn13G2 with 1, 4, 8 and 10 emitters match the PDK model? | For 8 and 10 emitters within 3 % (mean temperature). For one emitter 14 % below the PDK model: the simulation falls as Nx^−0.84, the PDK model as Nx^−0.9. |
 | [`npn_vs_PDK/SG13S_HBT_paper_check`](testcases/npn_vs_PDK/SG13S_HBT_paper_check/README.md) | Does our flow reproduce the measured Rth of SG13S HBTs that IHP used to fit the silicon conductivity of the stackup? | Yes: with the mean temperature 1 % and 6 % below the measurement. |
-| [`transistor_meshsize/npn13G2_coarse_model`](testcases/transistor_meshsize/npn13G2_coarse_model/README.md) | How can a chip model with a 2 to 5 µm mesh still give each transistor's temperature? | The npn13G2's `TRANS` rectangle on `Activ` as its heat source, plus a fixed `R_corr` per transistor size and mesh size (table for Nx = 1 to 10). Heated transistors within 0.6 % in layouts as dense as a real LO core and PA. |
+| [`transistor_meshsize/npn13G2_coarse_model`](testcases/transistor_meshsize/npn13G2_coarse_model/README.md) | How can a chip model with a 2 to 5 µm mesh still give each transistor's temperature? | The npn13G2's `TRANS` rectangle on `Activ` as its heat source, plus a fixed `R_corr` per transistor size and mesh size (table for Nx = 1 to 10, or a formula: the transistor's own Rth minus the footprint's half-space Rth times a mesh factor). Heated transistors within 0.6 % in layouts as dense as a real LO core and PA. |
 
 Two findings apply to every test case:
 

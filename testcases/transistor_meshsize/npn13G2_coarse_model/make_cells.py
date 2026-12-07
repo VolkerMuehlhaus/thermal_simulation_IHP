@@ -2,6 +2,8 @@
 #   npn13G2_Nx<N>.gds   one transistor, Nx = 1, 2, 4, 6, 8, 9, 10 (calibration)
 #   row6.gds            six Nx = 1 in a row at 11 um pitch, as in an LO core (validation)
 #   pair.gds            two Nx = 10 end to end at 22.45 um pitch (heat bars 5.6 um apart), as in a 180 GHz PA
+#   npn13G2L_le2.5_Nx<N>.gds   npn13G2L, emitter length 2.5 um, Nx = 1, 2, 4 (check of the R_corr formula on a
+#                              device it was not fitted to; npn13G2's emitter length is fixed at 0.9 um)
 # Run in this folder:  klayout_app -zz -nc -rx -r make_cells.py   (KLayout from the PATH, or its full path)
 # Needs the klayout_em_export package and PDK_ROOT, see SETUP.md in the repo root.
 import os
@@ -21,17 +23,18 @@ from pdk_env import load_pdk  # noqa: E402
 NX_LIST = (1, 2, 4, 6, 8, 9, 10)
 CLUSTERS = {"row6": (1, [11.0 * i for i in range(6)]),     # name: (Nx, x positions of the instances in um)
             "pair": (10, [0.0, 22.45])}
+NPN13G2L_LE = "2.5u"
+NPN13G2L_NX = (1, 2, 4)
 
 lib = load_pdk("sg13g2")
-pcell_id = lib.layout().pcell_declaration("npn13G2").id()
 
 
-def write(name, nx, xs):
+def write(name, nx, xs, pcell="npn13G2", params=None):
     ly = pya.Layout()
     ly.dbu = 0.001
     ly.technology_name = "sg13g2"
     top = ly.create_cell(name)
-    ci = ly.add_pcell_variant(lib, pcell_id, {"Nx": nx})
+    ci = ly.add_pcell_variant(lib, lib.layout().pcell_declaration(pcell).id(), dict(params or {}, Nx=nx))
     for x in xs:
         top.insert(pya.DCellInstArray(ci, pya.DTrans(x, 0.0)))
     path = os.path.join(LAYOUT, name + ".gds")
@@ -44,3 +47,5 @@ for nx in NX_LIST:
     write(f"npn13G2_Nx{nx}", nx, [0.0])
 for name, (nx, xs) in CLUSTERS.items():
     write(name, nx, xs)
+for nx in NPN13G2L_NX:
+    write(f"npn13G2L_le{NPN13G2L_LE[:-1]}_Nx{nx}", nx, [0.0], "npn13G2L", {"le": NPN13G2L_LE})

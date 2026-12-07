@@ -86,8 +86,12 @@ testcases/<group>/<testcase>/
   same footprint and h (`testcases/transistor_meshsize/npn13G2_coarse_model`, table in its `corrections.csv`). For
   npn13G2 use the PDK's `TRANS` rectangle (26/0) as the footprint (Nx = 1–10; other Nx: interpolate log-log, within
   0.5 %); it fits dense layouts, where a 10 µm square doesn't. Fallback for devices without `TRANS`: the bars' box
-  grown to ≥ 5 µm. Heated transistors within 0.6 %; an unheated transistor next to a heated one
-  within 1–10 % (mean), its peak not at all. Use h ≤ 2 µm with `TRANS`. Don't use a factor
+  grown to ≥ 5 µm. `R_corr` can also be calculated for any footprint size and h: `testcase_tools.r_corr(rth_device,
+  W, L, h)` = Rth_device − half-space Rth of the W × L rectangle · (0.964 − 0.277·h/√(W·L)), fitted to the npn13G2
+  footprints and checked on an npn13G2L with le = 2.5 µm. Rth_device stays one value per device type (fine model or
+  measurement; npn13G2: `testcase_tools.rth_npn13G2`): a half-space value of the heat bars is 11–18 % too high,
+  since the emitter contact and Metal1 carry heat away. Heated transistors within 0.6 %; an unheated transistor
+  next to a heated one within 1–10 % (mean), its peak not at all. Use h ≤ 2 µm with `TRANS`. Don't use a factor
   `Rth_fine / Rth_coarse` (multiplies the neighbours' heat), and don't put a footprint on `HEAT_TRANSISTOR` (40 nm on
   STI oxide outside the drawn `Activ`). At h = 5 µm some models fail to mesh (zero-volume elements next to the
   transistor's contacts).

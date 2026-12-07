@@ -7,11 +7,12 @@ the mesh. The way around it, for the npn13G2:
 1. Replace each transistor's heat bars by its `TRANS` rectangle (26/0), as a heat source on `Activ`.
 2. Solve the coarse model (h ≤ 2 µm at the footprints), and take each footprint's mean temperature.
 3. Add `P · R_corr` per heated transistor, with `R_corr = Rth_fine − Rth_coarse` from a table that is computed once
-   per transistor size and mesh size.
+   per transistor size and mesh size, or from a formula: the transistor's own Rth minus the half-space Rth of its
+   footprint times a mesh factor (`testcase_tools.r_corr`). Only the transistor's own Rth needs a fine model.
 
 | Test case | Question | Result |
 | --- | --- | --- |
-| [`npn13G2_coarse_model`](npn13G2_coarse_model/README.md) | How can a chip model with a 2 to 5 µm mesh still give each transistor's temperature? | The method above, with `R_corr` for Nx = 1 to 10. Heated transistors within 0.6 % of the fine model, in layouts as dense as a real LO core and PA. Unheated transistors within 1 % in a row, 8 % end to end with a heated one. |
+| [`npn13G2_coarse_model`](npn13G2_coarse_model/README.md) | How can a chip model with a 2 to 5 µm mesh still give each transistor's temperature? | The method above, with `R_corr` for Nx = 1 to 10, as a table and as a formula (checked on an npn13G2L with a 2.5 µm emitter). Heated transistors within 0.6 % of the fine model, in layouts as dense as a real LO core and PA. Unheated transistors within 1 % in a row, 8 % end to end with a heated one. |
 
 The variants tried on the way there (square footprints of other sizes, a validation with three transistors in a row)
 are in git history, commit c369f87, and summarized in the README of `npn13G2_coarse_model`.

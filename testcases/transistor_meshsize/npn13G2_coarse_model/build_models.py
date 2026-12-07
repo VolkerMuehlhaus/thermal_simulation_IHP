@@ -17,13 +17,17 @@ Validation, several transistors per model, in models/<cluster>/:
   variants fine (h = 0.0625 um), trans and fp5 (h = 2 and 5 um)
   Model name: <cluster>_<case>_<variant>_h<h>.
 
+Check of the R_corr formula (testcase_tools.r_corr) on a device it was not fitted to, in models/npn13G2L_le2.5_Nx<N>/:
+  npn13G2L, emitter length 2.5 um, Nx = 1, 2, 4 (layout/npn13G2L_le2.5_Nx<N>.gds): fine at the four fine mesh sizes,
+  trans and fp5 at h = 0.5, 1, 2, 5 um. Model name: npn13G2L_le2.5_Nx<N>_<variant>_h<h>.
+
 The thermal export drops layer 26/0; the TRANS rectangles come from the layout the export was made from
 (testcase_tools.trans_footprints). A footprint goes on Activ, not on HEAT_TRANSISTOR: HEAT_TRANSISTOR is the top
 40 nm of Activ, and a footprint larger than the drawn Activ would lie on the oxide (STI) next to it.
 Settings as in ../../npn_vs_PDK/npn13G2_Rth_vs_Nx: 1 mm region, 750 um silicon, backside at 298 K, 1 mW per emitter,
 vias merged at 2 um with fill factor correction.
 
-Run with the palace venv:  python build_models.py [--part calibration validation]
+Run with the palace venv:  python build_models.py [--part calibration validation npn13G2L]
 Needs KLayout with the klayout_em_export package and PDK_ROOT (see SETUP.md in the repo root), and setupEM 0.22.0
 or newer. make_cells.py (KLayout) makes the layouts.
 """
@@ -50,6 +54,8 @@ CLUSTERS = {"row6": {"nx": 1, "heated_one": 2}, "pair": {"nx": 10, "heated_one":
 CASES = ("all", "one")
 H_CLUSTER_FINE = 0.0625
 H_CLUSTER = (2.0, 5.0)
+NPN13G2L = "npn13G2L_le2.5"                  # cell prefix, see make_cells.py
+NPN13G2L_NX = (1, 2, 4)
 TARGET = {"fine": "HEAT_TRANSISTOR", "bars": "HEAT_TRANSISTOR", "trans": "Activ", "fp5": "Activ"}
 POWER_PER_EMITTER = 1e-3                     # W
 T_BACKSIDE = 298.0                           # K
@@ -120,13 +126,12 @@ def single_runs(nx):
     return runs
 
 
-def build_single(nx):
-    cell = f"npn13G2_Nx{nx}"
+def build_single(cell, device, runs):
     result, config = export(cell)
-    (layer, _), = devices(result["gds"])
+    (layer, nx), = devices(result["gds"])
     gds = footprint_layouts(cell, result, [layer])
-    for variant, h in single_runs(nx):
-        write(f"Nx{nx}", f"{cell}_{variant}_h{h:g}", config, gds[variant], h, TARGET[variant],
+    for variant, h in runs:
+        write(device, f"{cell}_{variant}_h{h:g}", config, gds[variant], h, TARGET[variant],
               {layer: nx * POWER_PER_EMITTER})
 
 
@@ -146,12 +151,16 @@ def build_cluster(name):
 if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser(description="Build the npn13G2 coarse-model models")
-    parser.add_argument("--part", nargs="+", choices=("calibration", "validation"),
-                        default=["calibration", "validation"])
+    parser.add_argument("--part", nargs="+", choices=("calibration", "validation", "npn13G2L"),
+                        default=["calibration", "validation", "npn13G2L"])
     args = parser.parse_args()
     if "calibration" in args.part:
         for nx in NX_LIST:
-            build_single(nx)
+            build_single(f"npn13G2_Nx{nx}", f"Nx{nx}", single_runs(nx))
     if "validation" in args.part:
         for name in CLUSTERS:
             build_cluster(name)
+    if "npn13G2L" in args.part:
+        for nx in NPN13G2L_NX:
+            build_single(f"{NPN13G2L}_Nx{nx}", f"{NPN13G2L}_Nx{nx}",
+                         [("fine", h) for h in H_FINE] + [(v, h) for v in FOOTPRINTS for h in H_FOOTPRINT])
