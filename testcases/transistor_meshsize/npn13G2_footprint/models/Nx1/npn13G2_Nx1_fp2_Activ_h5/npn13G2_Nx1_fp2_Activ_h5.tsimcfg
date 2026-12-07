@@ -1,0 +1,40 @@
+{
+    "application": "setupThermal",
+    "data_format": "1.0",
+    "saved_values": {
+        "unit": 1e-06,
+        "purpose": [
+            0,
+            20
+        ],
+        "GdsFile": "thermal_Nx1_fp2.gds",
+        "SubstrateFile": "../../../SG13G2_FEM_200um.xml",
+        "cellname": "npn13G2_Nx1",
+        "preprocess_gds": true,
+        "merge_polygon_size": 2.0,
+        "fill_factor_correction": true,
+        "margin": 0.0,
+        "meshsize_max": 100.0,
+        "variable_overrides": {
+            "total_thickness": 750
+        },
+        "iterative": true,
+        "refined_cellsize": 5.0,
+        "sim_path": "",
+        "model_basename": "npn13G2_Nx1_fp2_Activ_h5"
+    },
+    "thermal": [
+        {
+            "source_layernum": 202,
+            "target_layername": "Activ",
+            "type": "source",
+            "power": 0.001
+        },
+        {
+            "source_layernum": 201,
+            "target_layername": "BACKSIDEGND",
+            "type": "constanttemp",
+            "temp": 298.0
+        }
+    ]
+}

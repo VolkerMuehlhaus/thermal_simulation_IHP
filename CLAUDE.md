@@ -65,7 +65,8 @@ testcases/<group>/<testcase>/
     script from setupThermal's own writer (`setupEM.script_writer.thermal_script_text`) and `<model>.tsimcfg`, so
     both describe the same model. The `.tsimcfg` opens in the setupThermal GUI.
 - Everything in a model folder is generated. To change a model, change `build_models.py` and regenerate; don't edit
-  the generated files by hand. A rerun changes only the time stamps inside the GDS files (bytes 16-32 and 72-88).
+  the generated files by hand. A rerun changes only the time stamps inside the GDS files: the BGNLIB record and one
+  BGNSTR record per cell (bytes 16-32 and 72-88 only in a single-cell file).
 - Model names: `<base>` for the default mesh (`refined_cellsize` 0.125 µm), `<base>_mesh<size>` for the other mesh
   sizes, other suffixes for other variants (e.g. `_sub200` for 200 µm silicon). Names stay unique across the test
   case, since the model folder, `.msh` and result files carry them. Meshes and Elmer results are committed with the
@@ -80,6 +81,16 @@ testcases/<group>/<testcase>/
 - The stackup's silicon conductivity is IHP's fitted value (83 W/(m K) at 300 K, temperature-dependent table), not
   the textbook 130–156. Background and references: `testcases/npn_vs_PDK/npn13G2_Rth_vs_Nx/README.md`.
 - Keep the power small (about 1 mW per emitter), so the temperature dependence of silicon doesn't change Rth.
+- Coarse models (h = 2–5 µm, chip level): replace each transistor's heat bars by a footprint on `Activ`, and add
+  `P · R_corr` to the footprint's mean temperature; `R_corr = Rth_fine − Rth_coarse` of the single transistor at the
+  same footprint and h (`testcases/transistor_meshsize`). For npn13G2 use the PDK's `TRANS` rectangle (26/0) as the
+  footprint (table for Nx = 1–10 in `npn13G2_trans_footprint/trans_corrections.csv`; other Nx: interpolate log-log,
+  within 0.5 %); it fits dense layouts, where a 10 µm square doesn't. The bounding box grown to ≥ 5 µm also works
+  (`npn13G2_footprint/corrections.csv`). Heated transistors within 0.6 %; an unheated transistor next to a heated one
+  within 1–10 % (mean), its peak not at all. Use h ≤ 2 µm with `TRANS`. Don't use a factor
+  `Rth_fine / Rth_coarse` (multiplies the neighbours' heat), and don't put a footprint on `HEAT_TRANSISTOR` (40 nm on
+  STI oxide outside the drawn `Activ`). At h = 5 µm some models fail to mesh (zero-volume elements next to the
+  transistor's contacts).
 
 ## Stackup thermal data
 

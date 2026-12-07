@@ -82,8 +82,16 @@ def main():
         folders += [f for f in matches if os.path.isdir(f)]
     if not folders:
         parser.error(f"no model folders in {' '.join(args.folders)}")
-    for folder in folders:
-        run(folder, steps)
+    failed = []
+    for folder in folders:          # a failed model does not stop the others
+        try:
+            run(folder, steps)
+        except (subprocess.CalledProcessError, SystemExit) as e:
+            print(f"=== FAILED: {folder}: {e}\n", flush=True)
+            failed.append(folder)
+    if failed:
+        print(f"{len(failed)} of {len(folders)} model(s) failed:\n  " + "\n  ".join(failed))
+        sys.exit(1)
 
 
 if __name__ == "__main__":
