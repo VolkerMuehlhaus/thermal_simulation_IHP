@@ -378,6 +378,32 @@ value.
 
 Each cut-out model took 45 to 70 s to mesh and solve; without the wiring 4 to 30 s.
 
+#### The whole chip doesn't mesh yet
+
+The same check on the whole chip (0.7 × 0.75 mm, `TRANS` footprint at h = 2 µm, the other heat sources at 0 W,
+settings as for the cut-out) has no result:
+
+- **As exported**, gmsh was still in the OCC boolean operations after 28 minutes, when it was stopped. The export has
+  215,003 polygons, 99.9 % of them vias (Via3 and Via4 77,025 each, stacked; Via2 22,835; TopVia1 20,347; Via1
+  11,655), and 1,721 repeated openings in the Metal2 (748) and Metal3 (973) ground planes. The run-time via merge
+  (`merge_polygon_size` 2 µm) handles the vias; the openings stay, and each is a hole that OCC has to cut.
+- **With the openings filled** (`simplify_layout` of the gds2palace MCP, `fill_ground_holes`, after
+  `measure_holes`), the OCC step finished and the mesh was ready in under 5 minutes (27,841 nodes). Filling doesn't
+  change the result: the cut-out with the wiring gives 578.5 K/W filled against 579.1 K/W (footprint, h = 2 µm,
+  0.1 %). But gds2palace stopped with 13 zero-volume elements in the oxide, and wrote no mesh.
+- **With `meshsize_max` 25 µm instead of 100**, as gds2palace's error message suggests, gmsh's optimizer got stuck on
+  one volume (17,885 swaps, the worst element still of quality 0) and was stopped.
+- Pre-merging the vias (`simplify_layout`, `merge_vias`) was not meshed: it doesn't touch the cause below, and it
+  loses the vias' fill factor.
+
+The zero-volume elements sit at an octagonal structure of about 88 µm, where Metal3, TopMetal1 and TopMetal2 have
+their 45° edges on the same line to 1 nm. The mesh points on these stacked edges lie in one vertical plane, which the
+coarse mesh doesn't break, and gmsh's Delaunay leaves flat elements between them. Whether it does depends even on
+the order of the polygons in the file: a 300 µm cut-out around the structure fails, and the same file with the
+polygons in reverse order meshes. The reproducer and the tool issues are in `../../tool_issues/chip_mesh_slivers`
+(gds2palace issue 131). Netgen's optimizer and gmsh's HXT algorithm crashed on it; shifting one layer's edge by
+50 nm is not tried yet.
+
 ## What we learn
 
 1. A coarse mesh on the real heat bars makes the npn13G2 40 % to 50 % too cool at h = 2 µm, by an amount that
@@ -408,6 +434,9 @@ Each cut-out model took 45 to 70 s to mesh and solve; without the wiring 4 to 30
 11. In a real design, metal wired onto the transistor makes the method too hot: 5 % to 6 % for the Nx = 10 of a
     60 GHz PA, with Metal1 to Metal3 over most of it. Without that wiring, in the same 200 µm cut-out, it is within
     0.8 %. Everything farther away (the cut-out's size, the other structures) is handled as intended.
+12. A whole tape-out layout doesn't mesh as exported, independently of the transistors. Fill the repeated openings
+    of the ground planes first (`fill_ground_holes`; changes the result by 0.1 %). Metal edges of several layers on
+    one line (45° structures) can still leave zero-volume elements in a coarse mesh; a finer mesh made it worse.
 
 ## Open questions
 
@@ -417,7 +446,7 @@ Each cut-out model took 45 to 70 s to mesh and solve; without the wiring 4 to 30
   Metal1) would give gmsh nothing small to mesh around. The emitter contacts carry some heat upward, so this needs
   its own `R_corr` and a check.
 - A model of a whole chip, coarse with `TRANS` footprints. So far the check on a real design used a 200 µm cut-out,
-  coarse and fine.
+  coarse and fine; the whole chip of the 60 GHz PA doesn't mesh yet (stacked edges, see above).
 - Wiring on the transistor: `R_corr` from a fine model of the transistor with its typical wiring (e.g. a fine
   cut-out per transistor type) would remove the 5 % to 6 % of the 60 GHz PA. Whether the error stays on the safe
   side for every kind of wiring is not checked.
@@ -490,6 +519,9 @@ and the pcell export `layout/thermal_npn13G2_Nx10.gds`; it doesn't need the desi
 from `--part mpa60`, which needs the design: set the environment variable `MPA60_GDS` to the path of
 `FMD_QNC_60_ghz_mpa_filled.gds`. It also exports the whole chip and writes its models to `models/mpa60/`. These and
 the whole-chip layouts (`layout/thermal_mpa60*`) stay out of git (`.gitignore`); leave `models/mpa60` out of step 3.
+The whole chip with filled openings (`layout/thermal_mpa60_trans_filled.gds`, models `mpa60_filled_trans_h2` and
+`mpa60_filled_max25_trans_h2`) was made by hand: `simplify_layout` with `fill_ground_holes` on
+`layout/thermal_mpa60_trans.gds`, then the same model settings. It is local too.
 
 What the files are:
 
