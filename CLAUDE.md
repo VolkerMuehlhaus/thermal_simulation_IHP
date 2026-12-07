@@ -83,10 +83,10 @@ testcases/<group>/<testcase>/
 - Keep the power small (about 1 mW per emitter), so the temperature dependence of silicon doesn't change Rth.
 - Coarse models (h = 2–5 µm, chip level): replace each transistor's heat bars by a footprint on `Activ`, and add
   `P · R_corr` to the footprint's mean temperature; `R_corr = Rth_fine − Rth_coarse` of the single transistor at the
-  same footprint and h (`testcases/transistor_meshsize`). For npn13G2 use the PDK's `TRANS` rectangle (26/0) as the
-  footprint (table for Nx = 1–10 in `npn13G2_trans_footprint/trans_corrections.csv`; other Nx: interpolate log-log,
-  within 0.5 %); it fits dense layouts, where a 10 µm square doesn't. The bounding box grown to ≥ 5 µm also works
-  (`npn13G2_footprint/corrections.csv`). Heated transistors within 0.6 %; an unheated transistor next to a heated one
+  same footprint and h (`testcases/transistor_meshsize/npn13G2_coarse_model`, table in its `corrections.csv`). For
+  npn13G2 use the PDK's `TRANS` rectangle (26/0) as the footprint (Nx = 1–10; other Nx: interpolate log-log, within
+  0.5 %); it fits dense layouts, where a 10 µm square doesn't. Fallback for devices without `TRANS`: the bars' box
+  grown to ≥ 5 µm. Heated transistors within 0.6 %; an unheated transistor next to a heated one
   within 1–10 % (mean), its peak not at all. Use h ≤ 2 µm with `TRANS`. Don't use a factor
   `Rth_fine / Rth_coarse` (multiplies the neighbours' heat), and don't put a footprint on `HEAT_TRANSISTOR` (40 nm on
   STI oxide outside the drawn `Activ`). At h = 5 µm some models fail to mesh (zero-volume elements next to the

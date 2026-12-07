@@ -18,15 +18,13 @@ layout (KLayout, IHP-Open-PDK pcells)
 | --- | --- | --- |
 | [`npn_vs_PDK/npn13G2_Rth_vs_Nx`](testcases/npn_vs_PDK/npn13G2_Rth_vs_Nx/README.md) | Does the simulated Rth of the npn13G2 with 1, 4, 8 and 10 emitters match the PDK model? | For 8 and 10 emitters within 3 % (mean temperature). For one emitter 14 % below the PDK model: the simulation falls as Nx^−0.84, the PDK model as Nx^−0.9. |
 | [`npn_vs_PDK/SG13S_HBT_paper_check`](testcases/npn_vs_PDK/SG13S_HBT_paper_check/README.md) | Does our flow reproduce the measured Rth of SG13S HBTs that IHP used to fit the silicon conductivity of the stackup? | Yes: with the mean temperature 1 % and 6 % below the measurement. |
-| [`transistor_meshsize/npn13G2_footprint`](testcases/transistor_meshsize/npn13G2_footprint/README.md) | How can a chip model with a 2 to 5 µm mesh still give each transistor's temperature? (calibration) | A footprint of 5 to 10 µm on `Activ` instead of the heat bars, plus a fixed `R_corr` per transistor, footprint and mesh size. Table for npn13G2 Nx = 1, 4, 8, 10. |
-| [`transistor_meshsize/npn13G2_cluster`](testcases/transistor_meshsize/npn13G2_cluster/README.md) | Does that correction hold when transistors heat each other? (validation) | Yes: three npn13G2 in a row, every transistor within 0.7 %, unheated neighbours within 2 %. A factor instead of `R_corr` fails. |
-| [`transistor_meshsize/npn13G2_trans_footprint`](testcases/transistor_meshsize/npn13G2_trans_footprint/README.md) | Can the PDK's `TRANS` rectangle be the footprint, in layouts as dense as a real LO core and PA? | Yes: `R_corr` for Nx = 1 to 10, heated transistors within 0.6 %, unheated ones within 1 % in a row and 8 % end to end. |
+| [`transistor_meshsize/npn13G2_coarse_model`](testcases/transistor_meshsize/npn13G2_coarse_model/README.md) | How can a chip model with a 2 to 5 µm mesh still give each transistor's temperature? | The npn13G2's `TRANS` rectangle on `Activ` as its heat source, plus a fixed `R_corr` per transistor size and mesh size (table for Nx = 1 to 10). Heated transistors within 0.6 % in layouts as dense as a real LO core and PA. |
 
 Two findings apply to every test case:
 
 - The mesh at small heat sources must be fine. At HBT emitters, 0.125 µm gives 6 % to 11 % too low a temperature
   rise; use about 0.03 µm, or several mesh sizes and extrapolate. Where that is too fine (chip models), use the
-  footprint and `R_corr` of [`transistor_meshsize`](testcases/transistor_meshsize/README.md).
+  footprint and `R_corr` of [`transistor_meshsize/npn13G2_coarse_model`](testcases/transistor_meshsize/npn13G2_coarse_model/README.md).
 - The stackup uses IHP's fitted thermal conductivity of silicon (83 W/(m·K) at 300 K, falling with temperature), not
   the textbook value of 130 to 156 W/(m·K).
 

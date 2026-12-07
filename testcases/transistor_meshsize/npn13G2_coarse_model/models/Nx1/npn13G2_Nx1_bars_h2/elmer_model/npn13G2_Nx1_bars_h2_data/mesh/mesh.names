@@ -1,0 +1,26 @@
+! ----- names for bodies -----
+$ Activ = 1
+$ Cont_x1.00 = 2
+$ EMITTER_CONTACT_x1.00 = 3
+$ Metal1 = 4
+$ Via1_x0.34 = 5
+$ Metal2 = 6
+$ AIR = 7
+$ Passive = 8
+$ SiO2 = 9
+$ EPI = 10
+$ Substrate = 11
+$ source_202 = 12
+! ----- names for boundaries -----
+$ Activ_1 = 1
+$ Activ_2 = 2
+$ Metal1_1 = 3
+$ Metal1_2 = 4
+$ Metal1_3 = 5
+$ Metal2_1 = 6
+$ Cont_1 = 7
+$ Cont_2 = 8
+$ EMITTER_CONTACT_1 = 9
+$ Via1_1 = 10
+$ source_202_1 = 11
+$ constanttemp_201 = 12

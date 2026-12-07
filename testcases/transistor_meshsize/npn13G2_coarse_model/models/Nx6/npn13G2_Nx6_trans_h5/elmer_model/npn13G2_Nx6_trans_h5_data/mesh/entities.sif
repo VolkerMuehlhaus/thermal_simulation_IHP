@@ -1,0 +1,158 @@
+!------ Skeleton for body section -----
+Body 1
+  Name = Activ
+End
+
+Body 2
+  Name = Cont_x0.88
+End
+
+Body 3
+  Name = EMITTER_CONTACT_x1.00
+End
+
+Body 4
+  Name = Metal1
+End
+
+Body 5
+  Name = Via1_x0.34
+End
+
+Body 6
+  Name = Metal2
+End
+
+Body 7
+  Name = AIR
+End
+
+Body 8
+  Name = Passive
+End
+
+Body 9
+  Name = SiO2
+End
+
+Body 10
+  Name = EPI
+End
+
+Body 11
+  Name = Substrate
+End
+
+Body 12
+  Name = source_202
+End
+
+!------ Skeleton for boundary section -----
+Boundary Condition 1
+  Name = Activ_1
+End
+
+Boundary Condition 2
+  Name = Metal1_1
+End
+
+Boundary Condition 3
+  Name = Metal1_2
+End
+
+Boundary Condition 4
+  Name = Metal1_3
+End
+
+Boundary Condition 5
+  Name = Metal1_4
+End
+
+Boundary Condition 6
+  Name = Metal1_5
+End
+
+Boundary Condition 7
+  Name = Metal1_6
+End
+
+Boundary Condition 8
+  Name = Metal1_7
+End
+
+Boundary Condition 9
+  Name = Metal1_8
+End
+
+Boundary Condition 10
+  Name = Metal2_1
+End
+
+Boundary Condition 11
+  Name = Cont_1
+End
+
+Boundary Condition 12
+  Name = Cont_2
+End
+
+Boundary Condition 13
+  Name = EMITTER_CONTACT_1
+End
+
+Boundary Condition 14
+  Name = EMITTER_CONTACT_2
+End
+
+Boundary Condition 15
+  Name = EMITTER_CONTACT_3
+End
+
+Boundary Condition 16
+  Name = EMITTER_CONTACT_4
+End
+
+Boundary Condition 17
+  Name = EMITTER_CONTACT_5
+End
+
+Boundary Condition 18
+  Name = EMITTER_CONTACT_6
+End
+
+Boundary Condition 19
+  Name = Via1_1
+End
+
+Boundary Condition 20
+  Name = Via1_2
+End
+
+Boundary Condition 21
+  Name = Via1_3
+End
+
+Boundary Condition 22
+  Name = Via1_4
+End
+
+Boundary Condition 23
+  Name = Via1_5
+End
+
+Boundary Condition 24
+  Name = Via1_6
+End
+
+Boundary Condition 25
+  Name = source_202_1
+End
+
+Boundary Condition 26
+  Name = source_202_2
+End
+
+Boundary Condition 27
+  Name = constanttemp_201
+End
+

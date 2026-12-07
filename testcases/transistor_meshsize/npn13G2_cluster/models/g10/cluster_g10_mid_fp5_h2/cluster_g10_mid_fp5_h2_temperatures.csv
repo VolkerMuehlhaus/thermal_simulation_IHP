@@ -1,6 +1,0 @@
-# Temperature per heat source from the Elmer thermal result. T_mean: volume-weighted average over the heat source, T_max: its hottest mesh node.
-# dT: relative to 298 K, the lowest constant temperature of the model (for a circuit simulator's temperature rise per instance, e.g. trise / dtemp).
-instance,device,pcell,layer,power_W,T_mean_K,T_max_K,dT_mean_K,dT_max_K
-,"npn13G2@3350,0",npn13G2,202,0,298.391,298.443,0.391203,0.442516
-,"npn13G2$1@20050,0",npn13G2,203,0.004,301.581,302.448,3.58134,4.44846
-,"npn13G2$2@42300,0",npn13G2,204,0,298.283,298.385,0.283244,0.385035
