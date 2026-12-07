@@ -159,8 +159,7 @@ def matrix(ref, ref_rows, share):
                     d_kirch_s = testcase_tools.kirchhoff_rise(d_ref, t, SILICON, T_REF, share)
                     d_rule_s = d_fp + testcase_tools.kirchhoff_rise(power * r_corr0[i], t + d_fp, SILICON, T_REF,
                                                                     share)
-                    formula = testcase_tools.r_corr(testcase_tools.rth_npn13G2(nx, kind, reference=True), *size[nx],
-                                                    H_COARSE, reference=True)
+                    formula = testcase_tools.r_corr(testcase_tools.rth_npn13G2(nx, kind), *size[nx], H_COARSE)
                     d_formula = testcase_tools.device_rise(d_fp, t + d_fp, power, formula, SILICON, share)
                     row.update({f"rth_fine_{kind}": fine_tp[i], f"dT_fine_{kind}_K": d_fine,
                                 f"err_coarse_formula_{kind}_pct": 100 * (d_formula / d_fine - 1),
@@ -345,7 +344,7 @@ def main():
               + "   ".join(f"{r[k + '_mean_pct']:+5.1f} / {r[k + '_peak_pct']:+5.1f}" for k in
                            ("err_device_plain", "err_device_kirchhoff", "err_device_share", "err_coarse_plain",
                             "err_coarse_kirchhoff", "err_coarse_share")))
-    print("  coarse method with R_corr from the formula (testcase_tools.r_corr, reference=True) and device_rise: "
+    print("  coarse method with R_corr from the formula (testcase_tools.r_corr) and device_rise: "
           f"{min(r['err_coarse_formula_mean_pct'] for r in rows):+.1f} to "
           f"{max(r['err_coarse_formula_mean_pct'] for r in rows):+.1f} % (mean), "
           f"{min(r['err_coarse_formula_peak_pct'] for r in rows):+.1f} to "

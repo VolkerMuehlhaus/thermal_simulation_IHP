@@ -202,16 +202,13 @@ def extrapolate_geometric(values):
 # the footprint rectangle alone in the coarse model, from the half-space solution times a mesh factor, fitted to the
 # FEM footprints of that test case (gds2palace mesh, SG13G2_FEM_200um.xml stackup, h = 0.5-5 um).
 #
-# Two sets of values. The first is fitted to models with 1 mW per emitter on a 298 K backside, which holds 2-3 % from
-# the silicon's k(T) (9.8 to 14 K rise); the coarse-model test case and its checks use it. The reference set
-# (reference=True in the functions below) is fitted to the same models at 0.01 mW per emitter
-# (testcases/transistor_meshsize/npn13G2_Rth_vs_T_and_P): it is what kirchhoff_rise and device_rise start from, for
-# any power and backside temperature.
+# All values are reference values: fitted to models with 0.01 mW per emitter on a 298 K backside, where the silicon's
+# k(T) plays no part. For real power and a warm chip, kirchhoff_rise and device_rise start from them
+# (testcases/transistor_meshsize/npn13G2_Rth_vs_T_and_P). Until 2026-12-07 the values here were fitted at 1 mW per
+# emitter, which holds 2-3 % from k(T): 0.964, 0.277 and 9778 * Nx^-0.842 (mean), 10802 * Nx^-0.838 (peak).
 K_SILICON = 83.0                 # W/(m K), silicon at 300 K in the stackups (Si_vs_T_IHP)
-FOOTPRINT_MESH = (0.964, 0.277)  # Rth_footprint = R_halfspace * (a - b * h / sqrt(W * L)); make_figures.py fits it
-RTH_NPN13G2 = {"mean": (9778.0, -0.842), "peak": (10802.0, -0.838)}   # K/W * Nx^p, fine models, Nx = 1-10
-FOOTPRINT_MESH_REF = (0.956, 0.272)                                        # reference: 298 K, small power
-RTH_NPN13G2_REF = {"mean": (9594.0, -0.846), "peak": (10593.0, -0.842)}    # reference: 298 K, small power
+FOOTPRINT_MESH = (0.956, 0.272)  # Rth_footprint = R_halfspace * (a - b * h / sqrt(W * L)); make_figures.py fits it
+RTH_NPN13G2 = {"mean": (9594.0, -0.846), "peak": (10593.0, -0.842)}   # K/W * Nx^p, fine models, Nx = 1-10
 T_REF = 298.0                    # K, backside of the reference models
 SILICON_SHARE = 0.89             # npn13G2: R_corr follows k(T)^0.89 (298-398 K, up to 3 mW per emitter), see
 #                                  kirchhoff_rise; fitted in npn13G2_Rth_vs_T_and_P
@@ -245,33 +242,32 @@ def halfspace_rth(rects, k=K_SILICON):
     return total / area ** 2 / (2 * math.pi * k * 1e-6)
 
 
-def footprint_rth(w, l, h, k=K_SILICON, reference=False):
+def footprint_rth(w, l, h, k=K_SILICON):
     """Rth in K/W of a W x L um footprint on Activ, alone in a coarse gds2palace model with refined_cellsize h um (mean
-    temperature of the footprint): the half-space value times the mesh factor FOOTPRINT_MESH (reference:
-    FOOTPRINT_MESH_REF, the value at 298 K and small power)."""
-    a, b = FOOTPRINT_MESH_REF if reference else FOOTPRINT_MESH
+    temperature of the footprint), at 298 K and small power: the half-space value times the mesh factor
+    FOOTPRINT_MESH."""
+    a, b = FOOTPRINT_MESH
     return halfspace_rth([(0.0, 0.0, w, l)], k) * (a - b * h / (w * l) ** 0.5)
 
 
-def r_corr(rth_device, w, l, h, reference=False):
-    """R_corr in K/W, added to a footprint's mean temperature rise per watt in a coarse model: rth_device (the
-    transistor's own Rth from its mean or peak temperature, fine model) minus footprint_rth(w, l, h). reference: the
-    value at 298 K and small power, for device_rise; rth_device must then be a reference value too."""
-    return rth_device - footprint_rth(w, l, h, reference=reference)
+def r_corr(rth_device, w, l, h):
+    """R_corr in K/W at 298 K and small power: rth_device (the transistor's own Rth from its mean or peak temperature,
+    fine model at small power) minus footprint_rth(w, l, h). At small power and 298 K, add power * R_corr to the
+    footprint's mean temperature rise in a coarse model; otherwise use device_rise."""
+    return rth_device - footprint_rth(w, l, h)
 
 
-def rth_npn13G2(nx, kind="mean", reference=False):
-    """Rth in K/W of an npn13G2 with nx emitters from the fine models (mean or peak temperature of the heat bars,
-    converged), a power-law fit to Nx = 1-10: RTH_NPN13G2 (1 mW per emitter), or with reference RTH_NPN13G2_REF
-    (298 K, small power)."""
-    c, p = (RTH_NPN13G2_REF if reference else RTH_NPN13G2)[kind]
+def rth_npn13G2(nx, kind="mean"):
+    """Rth in K/W of an npn13G2 with nx emitters at 298 K and small power, from the fine models (mean or peak
+    temperature of the heat bars, converged): a power-law fit to Nx = 1-10 (RTH_NPN13G2)."""
+    c, p = RTH_NPN13G2[kind]
     return c * nx ** p
 
 
 def device_rise(rise_footprint, t_footprint, power, r_corr_ref, table, share=SILICON_SHARE):
     """Temperature rise in K of a transistor over the backside, from a coarse model that was solved at the real power
     and backside temperature with the silicon's k(T): rise_footprint, the mean rise of its footprint in K, plus
-    kirchhoff_rise of power (W) * r_corr_ref (K/W, the reference R_corr: r_corr(..., reference=True)) from the
+    kirchhoff_rise of power (W) * r_corr_ref (K/W, R_corr at 298 K and small power: r_corr) from the
     footprint's temperature t_footprint (K). table: the silicon's conductivity (stackup_table)."""
     return rise_footprint + kirchhoff_rise(power * r_corr_ref, t_footprint, table, T_REF, share)
 

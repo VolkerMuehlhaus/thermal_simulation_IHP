@@ -1,8 +1,7 @@
 """Build the models of the npn13G2 coarse-model method: footprint on Activ plus R_corr.
 
 Calibration, one transistor per model (layout/npn13G2_Nx<N>.gds, Nx = 1, 2, 4, 6, 8, 9, 10), in models/Nx<N>/:
-  fine   the PDK heat bars on HEAT_TRANSISTOR at h = 0.25, 0.125, 0.0625, 0.03125 um, only for Nx = 2, 6, 9: the
-         fine models of Nx = 1, 4, 8, 10 are those of ../../npn_vs_PDK/npn13G2_Rth_vs_Nx (same settings)
+  fine   the PDK heat bars on HEAT_TRANSISTOR at h = 0.25, 0.125, 0.0625, 0.03125 um: the reference
   trans  the heat bars replaced by the transistor's TRANS rectangle (26/0) on Activ, h = 0.5, 1, 2, 5 um: the method
   fp5    the heat bars replaced by their bounding box grown to at least 5 um in x and y, on Activ, h = 0.5, 1, 2, 5 um:
          the fallback for devices without a TRANS rectangle
@@ -11,8 +10,8 @@ Calibration, one transistor per model (layout/npn13G2_Nx<N>.gds, Nx = 1, 2, 4, 6
   Model name: npn13G2_Nx<N>_<variant>_h<h>.
 
 Validation, several transistors per model, in models/<cluster>/:
-  row6   six Nx = 1 in a row at 11 um pitch (as in an LO core); case "all": each 1 mW, case "one": only the third
-  pair   two Nx = 10 end to end, heat bars 5.6 um apart (as in a 180 GHz PA); case "all": each 10 mW, case "one":
+  row6   six Nx = 1 in a row at 11 um pitch (as in an LO core); case "all": each 0.01 mW, case "one": only the third
+  pair   two Nx = 10 end to end, heat bars 5.6 um apart (as in a 180 GHz PA); case "all": each 0.1 mW, case "one":
          only the left one
   variants fine (h = 0.0625 um), trans and fp5 (h = 2 and 5 um)
   Model name: <cluster>_<case>_<variant>_h<h>.
@@ -25,7 +24,7 @@ models/<cell>/ for each layout/<cell>.gds:
 
 Verification on a real chip (part mpa60), in models/mpa60/: the 60 GHz MPA, a partner design that is not in the
 repo; its GDS path comes from the environment variable MPA60_GDS. The whole chip (700 x 750 um), without its fill
-(the thermal export leaves datatype 22 out), with its one npn13G2 Nx = 10 at 10 mW and three resistors at 0 W (mesh
+(the thermal export leaves datatype 22 out), with its one npn13G2 Nx = 10 at 0.1 mW and three resistors at 0 W (mesh
 2 um at them). fine at the four fine mesh sizes, trans at h = 0.5, 1, 2, 5 um. Model name: mpa60_<variant>_h<h>.
 The whole-chip layouts (layout/thermal_mpa60*) and models stay out of git (.gitignore). Part mpa60 also writes a
 200 um cut-out around the transistor from the export, with the heat bars (layout/mpa60_cutout.gds) and with the TRANS
@@ -39,8 +38,10 @@ by the metal of the isolated pcell (layout/thermal_npn13G2_Nx10.gds), moved onto
 The thermal export drops layer 26/0; the TRANS rectangles come from the layout the export was made from
 (testcase_tools.trans_footprints). A footprint goes on Activ, not on HEAT_TRANSISTOR: HEAT_TRANSISTOR is the top
 40 nm of Activ, and a footprint larger than the drawn Activ would lie on the oxide (STI) next to it.
-Settings as in ../../npn_vs_PDK/npn13G2_Rth_vs_Nx: 1 mm region, 750 um silicon, backside at 298 K, 1 mW per emitter,
-vias merged at 2 um with fill factor correction.
+Settings as in ../../npn_vs_PDK/npn13G2_Rth_vs_Nx: 1 mm region, 750 um silicon, backside at 298 K, vias merged at 2 um
+with fill factor correction. The power is 0.01 mW per emitter, not the 1 mW used there: 1 mW heats the bars by 10 to
+14 K, and the silicon's k(T) then adds 2-3 % to Rth (../npn13G2_Rth_vs_T_and_P). With 0.01 mW the values belong to
+the transistor alone, at 298 K.
 
 Run with the palace venv:  python build_models.py [--part calibration validation npn13G2L npn13G2V mpa60
                                                  mpa60_cutout]
@@ -59,7 +60,7 @@ STACKUP = os.path.join(HERE, "SG13G2_FEM_200um.xml")   # copy of the gds2palace 
 LAYOUT = testcase_tools.layout_dir(HERE)
 
 NX_LIST = (1, 2, 4, 6, 8, 9, 10)
-NX_FINE = (2, 6, 9)                          # the others: ../../npn_vs_PDK/npn13G2_Rth_vs_Nx
+NX_FINE = NX_LIST                            # fine models of every size
 NX_BARS = (1, 4, 8, 10)
 H_FINE = (0.25, 0.125, 0.0625, 0.03125)      # um, fine models, extrapolated as in npn13G2_Rth_vs_Nx
 H_FOOTPRINT = (0.5, 1.0, 2.0, 5.0)           # um, trans and fp5
@@ -83,7 +84,7 @@ NOWIRING_GDS = {"fine": os.path.join(LAYOUT, "mpa60_nowiring.gds"),
 WIRING = (8, 19, 10, 29, 30, 49, 50, 66, 67, 125, 126, 133, 134, 36, 129)   # Metal1 to TopMetal2, vias, MIM, Vmim
 CONT = 6
 TARGET = {"fine": "HEAT_TRANSISTOR", "bars": "HEAT_TRANSISTOR", "trans": "Activ", "fp5": "Activ"}
-POWER_PER_EMITTER = 1e-3                     # W
+POWER_PER_EMITTER = 1e-5                     # W: small, so that the silicon's k(T) plays no part
 T_BACKSIDE = 298.0                           # K
 SETTINGS = {
     "unit": 1e-6,
@@ -212,7 +213,7 @@ def write_cutout(thermal_gds, center, size, out):
 
 
 def mpa60_models(device, config, gds_of, sources):
-    """The fine and trans models of the MPA's npn13G2 (10 mW; the other heat sources at 0 W, mesh H_UNHEATED at
+    """The fine and trans models of the MPA's npn13G2 (0.1 mW; the other heat sources at 0 W, mesh H_UNHEATED at
     them) in models/<device>/; gds_of = {variant: gds}."""
     npn, = [s for s in sources if s["pcell"] == MPA60["pcell"]]
     assert int(npn["params"]["Nx"]) == MPA60["nx"], npn["params"]

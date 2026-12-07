@@ -18,16 +18,20 @@ The models, all results and how to repeat them: [DETAILS.md](DETAILS.md).
    ```text
    ΔT_device = ΔT_footprint + P · R_corr
 
-   R_corr = Rth_device − R_halfspace(W, L) · (0.964 − 0.277 · h / √(W·L))
+   R_corr = Rth_device − R_halfspace(W, L) · (0.956 − 0.272 · h / √(W·L))
    ```
 
-   - `Rth_device`: the transistor's own Rth, alone and with a fine mesh. For npn13G2: 9778 K/W · Nx^−0.842 (from the
-     mean temperature of its heat bars).
+   - `Rth_device`: the transistor's own Rth, alone, with a fine mesh and at small power. For npn13G2:
+     9594 K/W · Nx^−0.846 (from the mean temperature of its heat bars).
    - `R_halfspace(W, L)`: the Rth of a uniformly heated W × L rectangle on silicon, a closed formula. W and L are the
      footprint's size, h the mesh size.
    - In code: `testcase_tools.r_corr(rth_device, W, L, h)` (repo root).
 
    A transistor that is off gets no correction (P = 0).
+
+All values here are for small power (0.01 mW per emitter) and a backside at 298 K. At real power or on a warm
+chip, silicon conducts less: then add the Kirchhoff transform of `P · R_corr` instead (`testcase_tools.device_rise`,
+[`../npn13G2_Rth_vs_T_and_P`](../npn13G2_Rth_vs_T_and_P/README.md)).
 
 The fine model has the PDK's heat bars; the coarse model has the `TRANS` footprint instead:
 
@@ -56,10 +60,10 @@ extrapolated to 0). These are the layouts:
 
 | Check | Result |
 | --- | --- |
-| (a) The formula for `R_corr` against fine models: npn13G2 alone, Nx = 1 to 10 (the fit) | within 0.6 % of the device temperature |
-| (b), (c) The same on devices not in the fit: npn13G2L (emitter 0.07 × 2.5 µm, Nx = 1 to 4) and npn13G2V (0.12 × 5 µm, Nx = 1 to 8) | with `TRANS` within 0.6 % (npn13G2L) and 0.9 % (npn13G2V); with the 5 µm fallback footprint within 1.7 % and 4.5 % |
-| (d) A real design: the npn13G2 Nx = 10 of a 60 GHz PA, in a 200 µm cut-out with all its wiring | 5 % to 6 % too hot, mean and peak. With only the pcell's own metal in the same cut-out: within 0.8 %. |
-| (e), (f) Heated transistors in the densest spots of two real designs (a row of six Nx = 1 at 11 µm pitch, two Nx = 10 end to end) | within 0.6 % of the fine model, mean and peak, at h = 2 and 5 µm (with `R_corr` from the fine models; the formula adds up to 0.6 %) |
+| (a) The formula for `R_corr` against fine models: npn13G2 alone, Nx = 1 to 10 (the fit) | within 0.5 % (mean) and 0.9 % (peak) of the device temperature |
+| (b), (c) The same on devices not in the fit: npn13G2L (emitter 0.07 × 2.5 µm, Nx = 1 to 4) and npn13G2V (0.12 × 5 µm, Nx = 1 to 8) | with `TRANS` within 0.5 % (npn13G2L) and 0.8 % (npn13G2V); with the 5 µm fallback footprint within 1.7 % and 4.4 % |
+| (d) A real design: the npn13G2 Nx = 10 of a 60 GHz PA, in a 200 µm cut-out with all its wiring | 5 % to 6.5 % too hot (mean 5.3 % to 5.6 %, peak 6.3 % to 6.5 %). With only the pcell's own metal in the same cut-out: within 0.6 %. |
+| (e), (f) Heated transistors in the densest spots of two real designs (a row of six Nx = 1 at 11 µm pitch, two Nx = 10 end to end) | within 0.6 % of the fine model at h = 2 µm and 0.8 % at h = 5 µm, mean and peak (with `R_corr` from the fine models; the formula adds up to 0.5 %) |
 | Mesh sizes | h = 0.5 to 5 µm |
 
 ## Limits
@@ -68,13 +72,13 @@ extrapolated to 0). These are the layouts:
   how close the footprints are. Their peak temperature can't be read from a footprint at all.
 - **Wiring on the transistor.** `R_corr` comes from the transistor with only its own metal. In a real layout,
   wide metal wired onto the emitters carries part of their heat away, and that cools the heat bars more than the
-  footprint. In the 60 GHz PA (Metal1 to Metal3 over most of the transistor), this made the method 5 % to 6 % too hot.
+  footprint. In the 60 GHz PA (Metal1 to Metal3 over most of the transistor), this made the method 5 % to 6.5 % too hot.
   The error is on the safe side: more metal only adds heat paths.
 - **One fine model per device type**, for `Rth_device`.
 - **The footprint needs a margin around the transistor.** `TRANS` covers the whole transistor and reaches 2 to 3 µm
   beyond its heat bars; contacts cover at most 9 % of it. A footprint that sits tightly on a long row of emitters
   is up to 21 % covered by contacts (and half by Metal1). They carry heat away, and the formula doesn't know that.
-  The 5 µm fallback footprint does this for npn13G2V and misses by up to 4.5 %. Use `TRANS` where the PDK draws it.
+  The 5 µm fallback footprint does this for npn13G2V and misses by up to 4.4 %. Use `TRANS` where the PDK draws it.
 - **The mesh factor belongs to this setup:** gds2palace's mesh and the SG13G2 stackup used here. Another mesher
   setting or stackup needs a new fit, from a few footprint models.
 - **h = 5 µm** works where it meshes, but some models fail to mesh at that size. Use h ≤ 2 µm.
@@ -84,10 +88,10 @@ extrapolated to 0). These are the layouts:
 
 Not covered, not tested:
 
-- High power and a warm chip: silicon's conductivity falls with temperature. On a backside at 85 °C to 125 °C a
-  fixed `R_corr` is 14 % to 30 % too low. [`../npn13G2_Rth_vs_T_and_P`](../npn13G2_Rth_vs_T_and_P/README.md) has
-  the correction (a Kirchhoff transform of `P · R_corr`, `testcase_tools.device_rise`) and the values of `R_corr`
-  at small power. The values here are for 1 mW per emitter on a 298 K backside, which makes them 2 % to 4 % higher.
+- High power and a warm chip, in this test case: silicon's conductivity falls with temperature. With 1 mW per
+  emitter `R_corr` is already 2 % to 4 % higher than the values here, and on a backside at 85 °C to 125 °C a fixed
+  `R_corr` is 14 % to 30 % too low. [`../npn13G2_Rth_vs_T_and_P`](../npn13G2_Rth_vs_T_and_P/README.md) has the
+  correction (a Kirchhoff transform of `P · R_corr`, `testcase_tools.device_rise`) and its check.
 - MOSFETs and resistors.
 - A whole chip against a fine reference model. So far only the two dense spots and the 200 µm cut-out above.
 - Transients.
@@ -95,7 +99,7 @@ Not covered, not tested:
 ## Don't
 
 - Don't scale ΔT_footprint by a factor `Rth_fine / Rth_coarse` instead of adding `P · R_corr`. The factor also
-  multiplies the neighbours' heat: in a dense row, heated transistors come out 35 % to 66 % too warm, and unheated
+  multiplies the neighbours' heat: in a dense row, heated transistors come out 37 % to 66 % too warm, and unheated
   ones get several times their real temperature rise.
 - Don't put the footprint on `HEAT_TRANSISTOR`, the heat bars' own layer. It is only 40 nm of `Activ`, and a
   footprint larger than the drawn `Activ` would lie on oxide.

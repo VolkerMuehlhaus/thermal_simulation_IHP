@@ -308,7 +308,7 @@ Body Force 2
 End
 
 Body Force 3
-   Volumetric Heat Source = -distribute 1.000000e-03
+   Volumetric Heat Source = -distribute 1.000000e-05
 End
 
 Body Force 4

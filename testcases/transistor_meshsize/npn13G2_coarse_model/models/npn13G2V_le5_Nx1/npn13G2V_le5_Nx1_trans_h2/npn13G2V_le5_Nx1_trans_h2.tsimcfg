@@ -28,7 +28,7 @@
             "source_layernum": 202,
             "target_layername": "Activ",
             "type": "source",
-            "power": 0.001
+            "power": 1e-05
         },
         {
             "source_layernum": 201,

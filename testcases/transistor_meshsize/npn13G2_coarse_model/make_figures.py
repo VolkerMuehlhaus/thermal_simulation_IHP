@@ -1,7 +1,6 @@
 """Figures and tables of the npn13G2 coarse-model method (written to img/, corrections.csv and validation.csv).
 
 Run with the palace venv after the models are solved:  python make_figures.py
-Needs the solved models of ../../npn_vs_PDK/npn13G2_Rth_vs_Nx (fine reference for Nx = 1, 4, 8, 10).
 
 Calibration: R_corr = Rth_fine - Rth_coarse and F = Rth_fine / Rth_coarse per footprint, Nx and mesh size, with
 Rth_coarse from the mean temperature of the footprint and Rth_fine from the mean or the peak temperature of the heat
@@ -34,12 +33,11 @@ import numpy as np  # noqa: E402
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", ".."))     # repo root: testcase_tools.py
 import testcase_tools  # noqa: E402
-from build_models import (NX_LIST, NX_FINE, NX_BARS, H_FINE, H_FOOTPRINT, H_BARS, FOOTPRINTS, CLUSTERS,  # noqa: E402
+from build_models import (NX_LIST, NX_BARS, H_FINE, H_FOOTPRINT, H_BARS, FOOTPRINTS, CLUSTERS,  # noqa: E402
                           CASES, H_CLUSTER_FINE, LAYOUT, CHECK_DEVICES, MPA60, CUTOUT_GDS, NOWIRING_GDS,
                           devices)
 
-REFERENCE = os.path.join(HERE, "..", "..", "npn_vs_PDK", "npn13G2_Rth_vs_Nx")
-REF_MESHES = ("_mesh0.25", "", "_mesh0.0625", "_mesh0.03125")      # 0.25, 0.125, 0.0625, 0.03125 um
+NX_INTERPOLATED = (2, 6, 9)       # sizes whose R_corr is also estimated from the others (interpolation)
 IMG = os.path.join(HERE, "img")
 os.makedirs(IMG, exist_ok=True)
 
@@ -61,10 +59,7 @@ def csv_path(testcase, device, model):
 
 def fine(nx):
     """{'converged': (mean, peak), '0.0625': (mean, peak)} Rth in K/W of the single transistor's fine models."""
-    if nx in NX_FINE:
-        paths = [csv_path(HERE, f"Nx{nx}", f"npn13G2_Nx{nx}_fine_h{h:g}") for h in H_FINE]
-    else:
-        paths = [csv_path(REFERENCE, f"Nx{nx}", f"npn13G2_Nx{nx}_thermal{s}") for s in REF_MESHES]
+    paths = [csv_path(HERE, f"Nx{nx}", f"npn13G2_Nx{nx}_fine_h{h:g}") for h in H_FINE]
     if None in paths:
         return None
     vals = [testcase_tools.read_rth(p) for p in paths]
@@ -165,7 +160,7 @@ def write_validation(rows):
     path = os.path.join(HERE, "validation.csv")
     with open(path, "w", encoding="utf-8", newline="") as f:
         f.write("# row6: six npn13G2 Nx = 1 at 11 um pitch; pair: two Nx = 10 end to end, heat bars 5.6 um apart. "
-                "case all: every transistor 1 mW per emitter; one: only one (row6: the third, pair: the left one).\n")
+                "case all: every transistor 0.01 mW per emitter; one: only one (row6: the third, pair: the left one).\n")
         f.write("# fine: heat bars, 0.0625 um. trans / fp5: footprints on Activ; add = dT_footprint + P * R_corr "
                 "(R_corr against the single transistor at 0.0625 um); fac = F * dT_footprint (the factor, for "
                 "comparison); err in % of the fine model. dT in K. footprint_max: the footprint's hottest node "
@@ -859,7 +854,7 @@ def write_mpa60(rows):
                  f"rth_{kind}_fine", f"rth_{kind}_fine_isolated", f"err_{kind}_formula_pct", f"err_{kind}_table_pct"]
     path = os.path.join(HERE, "mpa60.csv")
     with open(path, "w", encoding="utf-8", newline="") as f:
-        f.write("# 60 GHz MPA (partner design, without fill): its npn13G2 Nx = 10 at 10 mW, the other heat sources at "
+        f.write("# 60 GHz MPA (partner design, without fill): its npn13G2 Nx = 10 at 0.1 mW, the other heat sources at "
                 "0 W. model: mpa60_cutout (200 um around the transistor), mpa60_nowiring (the same with the isolated "
                 "pcell's metal instead of the chip's wiring) or mpa60 (the whole chip). rth_footprint: the TRANS "
                 "footprint (w x l um) in the coarse model at mesh size h; _isolated: the transistor alone "
@@ -876,10 +871,10 @@ def write_mpa60(rows):
 def interpolation(rows, variant, h):
     """R_corr (converged mean) of Nx = 2, 6, 9 from the others: linear interpolation in log(Nx), log(R_corr)."""
     sel = [r for r in rows if r["variant"] == variant and r["h_um"] == h]
-    known = sorted((r["nx"], r["r_corr_mean"]) for r in sel if r["nx"] not in NX_FINE)
+    known = sorted((r["nx"], r["r_corr_mean"]) for r in sel if r["nx"] not in NX_INTERPOLATED)
     out = []
     for r in sel:
-        if r["nx"] in NX_FINE and len(known) >= 2:
+        if r["nx"] in NX_INTERPOLATED and len(known) >= 2:
             x, y = np.log([k[0] for k in known]), np.log([k[1] for k in known])
             est = math.exp(np.interp(math.log(r["nx"]), x, y))
             out.append((r["nx"], r["r_corr_mean"], est, 100 * (est / r["r_corr_mean"] - 1)))

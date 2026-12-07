@@ -300,27 +300,27 @@ Initial Condition 1
 End
 
 Body Force 1
-   Volumetric Heat Source = -distribute 1.000000e-03
+   Volumetric Heat Source = -distribute 1.000000e-05
 End
 
 Body Force 2
-   Volumetric Heat Source = -distribute 1.000000e-03
+   Volumetric Heat Source = -distribute 1.000000e-05
 End
 
 Body Force 3
-   Volumetric Heat Source = -distribute 1.000000e-03
+   Volumetric Heat Source = -distribute 1.000000e-05
 End
 
 Body Force 4
-   Volumetric Heat Source = -distribute 1.000000e-03
+   Volumetric Heat Source = -distribute 1.000000e-05
 End
 
 Body Force 5
-   Volumetric Heat Source = -distribute 1.000000e-03
+   Volumetric Heat Source = -distribute 1.000000e-05
 End
 
 Body Force 6
-   Volumetric Heat Source = -distribute 1.000000e-03
+   Volumetric Heat Source = -distribute 1.000000e-05
 End
 
 Boundary Condition 1

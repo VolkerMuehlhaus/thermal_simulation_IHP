@@ -39,7 +39,7 @@ settings['elmer_thermal'] = True # create all metals as volumes, enable Elmer th
 # ===================== port definitions =======================
 thermal_objects = simulation_setup.all_thermal_objects()
 thermal_objects.add_heatsource(simulation_setup.heatsource(power=0.0, source_layernum=204, target_layername='HEAT_RESISTOR'))
-thermal_objects.add_heatsource(simulation_setup.heatsource(power=0.01, source_layernum=205, target_layername='HEAT_TRANSISTOR'))
+thermal_objects.add_heatsource(simulation_setup.heatsource(power=0.0001, source_layernum=205, target_layername='HEAT_TRANSISTOR'))
 thermal_objects.add_consttemp(simulation_setup.constanttemp(temp=298.0, source_layernum=201, target_layername='BACKSIDEGND'))
 
 # ================= read stackup and geometries =================

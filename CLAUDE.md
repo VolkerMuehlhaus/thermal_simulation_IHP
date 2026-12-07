@@ -70,7 +70,7 @@ testcases/<group>/<testcase>/
 - Model names: `<base>` for the default mesh (`refined_cellsize` 0.125 µm), `<base>_mesh<size>` for the other mesh
   sizes, other suffixes for other variants (e.g. `_sub200` for 200 µm silicon). Names stay unique across the test
   case, since the model folder, `.msh` and result files carry them. Meshes and Elmer results are committed with the
-  test case; `npn13G2_Rth_vs_T_and_P` and `npn13G2L_V_vs_PDK` commit only the temperature CSVs (their `.gitignore`
+  test case; `npn13G2_coarse_model`, `npn13G2_Rth_vs_T_and_P` and `npn13G2L_V_vs_PDK` commit only the temperature CSVs (their `.gitignore`
   keeps `.msh`, `mesh/` and `.vtu` out).
 - `make_figures.py` reads results through `testcase_tools.temperatures_csv` and `testcase_tools.result_vtu`.
 - Rth = ΔT / P. ΔT is the mean or the peak temperature rise of the heat source; the READMEs report both.
@@ -83,11 +83,11 @@ testcases/<group>/<testcase>/
   the textbook 130–156. Background and references: `testcases/npn_vs_PDK/npn13G2_Rth_vs_Nx/README.md`.
 - Power and temperature (`testcases/transistor_meshsize/npn13G2_Rth_vs_T_and_P`): 1 mW per emitter is not small,
   it already adds 2–3 % to Rth (k(T) of silicon). For a value that belongs to the device alone use 0.01 mW per
-  emitter; the test cases up to `npn13G2_coarse_model` use 1 mW and are not rerun. On a warm backside Rth is × 1.25
+  emitter, as `npn13G2_coarse_model` and `testcase_tools` do; the `npn_vs_PDK` test cases use 1 mW and are not rerun. On a warm backside Rth is × 1.25
   (85 °C) to × 1.4 (125 °C), and a fixed `R_corr` is 14–30 % too low (unsafe side). Rule: solve the coarse model at
   the real power and backside temperature with k(T), then add the Kirchhoff transform of `P · R_corr` from the
-  footprint's temperature with a silicon share of 0.89: `testcase_tools.device_rise`, with the reference values
-  (`reference=True` in `rth_npn13G2`, `footprint_rth`, `r_corr`). Heated npn13G2 within 1 % (mean), 3 % (peak) up
+  footprint's temperature with a silicon share of 0.89: `testcase_tools.device_rise`, with `R_corr` from
+  `testcase_tools.r_corr`. Heated npn13G2 within 1 % (mean), 3 % (peak) up
   to 125 °C and 3 mW per emitter. Each device's own share is 0.82 (npn13G2 with a PA's wiring on it) to 0.90 (npn13G2, npn13G2L, npn13G2V); 0.89
   for all of them stays within 3 %, on the hot side. Not checked for resistors and MOSFETs. Keep model names short:
   on Windows gmsh can't open a mesh file whose path passes 260 characters.
@@ -98,14 +98,14 @@ testcases/<group>/<testcase>/
 - Coarse models (h = 2–5 µm, chip level; `testcases/transistor_meshsize/npn13G2_coarse_model`, summary in its
   README, details in DETAILS.md): replace each transistor's heat bars by its PDK `TRANS` rectangle (26/0) on
   `Activ`, and add `P · R_corr` to the footprint's mean temperature. `R_corr = testcase_tools.r_corr(rth_device, W,
-  L, h)` = Rth_device − half-space Rth of the W × L footprint · (0.964 − 0.277·h/√(W·L)); the mesh factor is fitted
-  to npn13G2 footprints (gds2palace mesh, this stackup) and holds within 0.9 % of the device temperature for
+  L, h)` = Rth_device − half-space Rth of the W × L footprint · (0.956 − 0.272·h/√(W·L)); all values at 0.01 mW per emitter and 298 K. The mesh factor is fitted
+  to npn13G2 footprints (gds2palace mesh, this stackup) and holds within 0.8 % of the device temperature for
   npn13G2L and npn13G2V too. Rth_device is one fine model per device type (npn13G2: `testcase_tools.rth_npn13G2`);
-  a half-space value of the bars is 8–22 % too high (emitter contact and Metal1 carry heat away). The footprint
-  needs a margin like `TRANS`: the bars' box grown to ≥ 5 µm (fallback without `TRANS`) is off by up to 4.5 % on
-  long emitter rows. Heated transistors within 0.6 %; an unheated transistor next to a heated one within 1–10 %
+  a half-space value of the bars is 9–24 % too high (emitter contact and Metal1 carry heat away). The footprint
+  needs a margin like `TRANS`: the bars' box grown to ≥ 5 µm (fallback without `TRANS`) is off by up to 4.4 % on
+  long emitter rows. Heated transistors within 0.8 %; an unheated transistor next to a heated one within 1–10 %
   (mean), its peak not at all. In a real layout (60 GHz PA, 200 µm cut-out) metal wired onto the transistor makes
-  the method 5–6 % too hot (safe side); without that wiring within 0.8 %. Use h ≤ 2 µm (at 5 µm some models fail to mesh). Don't use a factor
+  the method 5–6.5 % too hot (safe side); without that wiring within 0.6 %. Use h ≤ 2 µm (at 5 µm some models fail to mesh). Don't use a factor
   `Rth_fine / Rth_coarse` (multiplies the neighbours' heat), and don't put a footprint on `HEAT_TRANSISTOR` (40 nm on
   STI oxide outside the drawn `Activ`).
 - Whole tape-out layouts: fill the repeated ground-plane openings before meshing (gds2palace MCP `measure_holes`, then

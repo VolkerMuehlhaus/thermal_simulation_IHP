@@ -292,7 +292,7 @@ Initial Condition 1
 End
 
 Body Force 1
-   Volumetric Heat Source = -distribute 8.000000e-03
+   Volumetric Heat Source = -distribute 8.000000e-05
 End
 
 Boundary Condition 1

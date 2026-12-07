@@ -39,7 +39,7 @@ settings['elmer_thermal'] = True # create all metals as volumes, enable Elmer th
 thermal_objects = simulation_setup.all_thermal_objects()
 thermal_objects.add_heatsource(simulation_setup.heatsource(power=0.0, source_layernum=202, target_layername='Activ'))
 thermal_objects.add_heatsource(simulation_setup.heatsource(power=0.0, source_layernum=203, target_layername='Activ'))
-thermal_objects.add_heatsource(simulation_setup.heatsource(power=0.001, source_layernum=204, target_layername='Activ'))
+thermal_objects.add_heatsource(simulation_setup.heatsource(power=1e-05, source_layernum=204, target_layername='Activ'))
 thermal_objects.add_heatsource(simulation_setup.heatsource(power=0.0, source_layernum=205, target_layername='Activ'))
 thermal_objects.add_heatsource(simulation_setup.heatsource(power=0.0, source_layernum=206, target_layername='Activ'))
 thermal_objects.add_heatsource(simulation_setup.heatsource(power=0.0, source_layernum=207, target_layername='Activ'))

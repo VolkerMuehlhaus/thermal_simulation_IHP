@@ -2,7 +2,8 @@
 
 ## The question
 
-The other test cases compute the thermal resistance of the npn13G2 with 1 mW per emitter and the backside at 298 K.
+The test cases in `npn_vs_PDK` compute the thermal resistance of the npn13G2 with 1 mW per emitter and the backside
+at 298 K, and so did the coarse-model test case at first.
 In a real chip neither holds: an emitter dissipates a few mW, and the chip is at 85 °C or more. The stackup's
 silicon conducts heat worse as it gets warmer (83 W/(m K) at 298 K, 65 at 85 °C, 56 at 125 °C), so Rth rises with
 both.
@@ -41,7 +42,7 @@ The hottest silicon in these models is at 472 K. The stackup's table ends at 493
 
 Rth of the fine models in K/W (mean / peak temperature of the heat bars):
 
-| Nx | 0.01 mW per emitter (reference) | 1 mW per emitter (published so far) | Difference |
+| Nx | 0.01 mW per emitter (reference) | 1 mW per emitter (`npn13G2_Rth_vs_Nx`) | Difference |
 | ---: | ---: | ---: | ---: |
 | 1 | 9591 / 10627 | 9778 / 10840 | +1.9 % |
 | 2 | 5325 / 5861 | 5440 / 5991 | +2.2 % |
@@ -62,7 +63,7 @@ Rth_device = 9594 K/W · Nx^−0.846   (mean)        10593 K/W · Nx^−0.842   
 ```
 
 The footprint's mesh factor, fitted in the same way as in the coarse-model test case, is
-`0.956 − 0.272 · h / √(W·L)` (there: 0.964 and 0.277, with 1 mW per emitter). With it, `R_corr` from the formula
+`0.956 − 0.272 · h / √(W·L)` (with 1 mW per emitter it was 0.964 and 0.277). With it, `R_corr` from the formula
 gives the device temperature within 0.5 % of the FEM models with `TRANS`, and 1.4 % with the 5 µm footprint.
 
 Reference `R_corr` in K/W for the `TRANS` footprint (mean temperature; for the peak add the difference of the two
@@ -133,7 +134,7 @@ s = 0.89, it fits:
 ```
 
 In code: `testcase_tools.device_rise(rise_footprint, t_footprint, power, r_corr_ref, table)`, with `r_corr_ref`
-from `testcase_tools.r_corr(testcase_tools.rth_npn13G2(nx, reference=True), W, L, h, reference=True)` and `table`
+from `testcase_tools.r_corr(testcase_tools.rth_npn13G2(nx), W, L, h)` and `table`
 from `testcase_tools.stackup_table(stackup, "Si_vs_T_IHP")`.
 
 ![Error of the coarse method against the fine model, without correction, with the Kirchhoff transform, and with the silicon share](img/coarse_error.png)
@@ -187,10 +188,10 @@ common 0.89 is used anyway, over all hot cases of that device:
 
 ## What we learn
 
-1. The Rth and `R_corr` values published so far hold 2 % to 3 % from the silicon's temperature dependence, because
-   they were computed with 1 mW per emitter. That is more than the 0.3 % to 0.9 % that the coarse-model checks
-   quote. Those checks stay valid, since fine and coarse models had the same power. The values to build on are the
-   reference values above.
+1. Rth and `R_corr` values computed with 1 mW per emitter hold 2 % to 4 % from the silicon's temperature
+   dependence. That is more than the 0.3 % to 0.9 % that the coarse-model checks quote. The values to build on are
+   the reference values above; the coarse-model test case has since been rerun at 0.01 mW per emitter and gives the
+   same values.
 2. On a warm chip, a fixed `R_corr` is wrong by 14 % to 30 %, on the unsafe side. For a system-level model this is
    the largest error of the method found so far.
 3. The coarse model itself must be solved with the real power, the real backside temperature and the silicon's
@@ -217,7 +218,8 @@ common 0.89 is used anyway, over all hot cases of that device:
   real silicon near the transistor follows that curve is not checked here. The metal's and the oxide's
   conductivity are constant in the stackup; in reality they change with temperature too, by less.
 - Unheated transistors need no correction (P = 0); their limits are those of the coarse-model test case.
-- The coarse-model test case and its tables still use 1 mW per emitter. They are not rerun.
+- The test cases in `npn_vs_PDK` still use 1 mW per emitter (2 % to 3 % above the small-power value). The
+  coarse-model test case is rerun at 0.01 mW per emitter; `testcase_tools` holds only these values.
 
 ## How to repeat this
 
@@ -262,7 +264,7 @@ What the files are:
 | `matrix.csv` | every Nx, backside temperature and power: the fine model, and the errors of each way to predict it |
 | `clusters.csv` | the same for every transistor of row6 and pair |
 | `shares.csv` | per device: its own silicon share (mean, peak; whole device and coarse method), and the coarse method's error with 0.89 and with its own share |
-| `../../../testcase_tools.py` | `kirchhoff_rise`, `device_rise`, `stackup_table`, and the reference values (`reference=True` in `rth_npn13G2`, `footprint_rth` and `r_corr`; `SILICON_SHARE`) |
+| `../../../testcase_tools.py` | `kirchhoff_rise`, `device_rise`, `stackup_table`, and the reference values (`rth_npn13G2`, `footprint_rth`, `r_corr`, `SILICON_SHARE`) |
 
 Details of the setup that are not mentioned above:
 

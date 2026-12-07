@@ -28,7 +28,7 @@
             "source_layernum": 202,
             "target_layername": "HEAT_TRANSISTOR",
             "type": "source",
-            "power": 0.006
+            "power": 6.000000000000001e-05
         },
         {
             "source_layernum": 201,
