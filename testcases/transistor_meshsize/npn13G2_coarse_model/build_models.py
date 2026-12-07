@@ -23,13 +23,27 @@ models/<cell>/ for each layout/<cell>.gds:
   npn13G2V, emitter 0.12 x 5 um, Nx = 1, 2, 4, 8: cells npn13G2V_le5_Nx<N>
   fine at the four fine mesh sizes, trans and fp5 at h = 0.5, 1, 2, 5 um. Model name: <cell>_<variant>_h<h>.
 
+Verification on a real chip (part mpa60), in models/mpa60/: the 60 GHz MPA, a partner design that is not in the
+repo; its GDS path comes from the environment variable MPA60_GDS. The whole chip (700 x 750 um), without its fill
+(the thermal export leaves datatype 22 out), with its one npn13G2 Nx = 10 at 10 mW and three resistors at 0 W (mesh
+2 um at them). fine at the four fine mesh sizes, trans at h = 0.5, 1, 2, 5 um. Model name: mpa60_<variant>_h<h>.
+The whole-chip layouts (layout/thermal_mpa60*) and models stay out of git (.gitignore). Part mpa60 also writes a
+200 um cut-out around the transistor from the export, with the heat bars (layout/mpa60_cutout.gds) and with the TRANS
+footprint (layout/mpa60_cutout_trans.gds), each with its _thermalmap.json (the heat sources inside it); these are
+kept. Part mpa60_cutout makes the same models from the cut-out, in models/mpa60_cutout/ (model name
+mpa60_cutout_<variant>_h<h>); it needs only the committed cut-out files, not the design. It also makes the
+wiring check, in models/mpa60_nowiring/: the cut-out with all its metal and vias (Metal1 to TopMetal2, MIM) replaced
+by the metal of the isolated pcell (layout/thermal_npn13G2_Nx10.gds), moved onto the transistor
+(layout/mpa60_nowiring.gds, _trans.gds).
+
 The thermal export drops layer 26/0; the TRANS rectangles come from the layout the export was made from
 (testcase_tools.trans_footprints). A footprint goes on Activ, not on HEAT_TRANSISTOR: HEAT_TRANSISTOR is the top
 40 nm of Activ, and a footprint larger than the drawn Activ would lie on the oxide (STI) next to it.
 Settings as in ../../npn_vs_PDK/npn13G2_Rth_vs_Nx: 1 mm region, 750 um silicon, backside at 298 K, 1 mW per emitter,
 vias merged at 2 um with fill factor correction.
 
-Run with the palace venv:  python build_models.py [--part calibration validation npn13G2L npn13G2V]
+Run with the palace venv:  python build_models.py [--part calibration validation npn13G2L npn13G2V mpa60
+                                                 mpa60_cutout]
 Needs KLayout with the klayout_em_export package and PDK_ROOT (see SETUP.md in the repo root), and setupEM 0.22.0
 or newer. make_cells.py (KLayout) makes the layouts.
 """
@@ -60,6 +74,14 @@ CHECK_DEVICES = {                            # part: (cell prefix, Nx), see make
     "npn13G2L": ("npn13G2L_le2.5", (1, 2, 4)),
     "npn13G2V": ("npn13G2V_le5", (1, 2, 4, 8)),
 }
+MPA60 = {"env": "MPA60_GDS", "cell": "FMD_QNC_60_ghz_mpa", "pcell": "npn13G2", "nx": 10}
+H_UNHEATED = 2.0                             # um, mesh at the unheated resistors of the chip
+CUTOUT = 200.0                               # um, size of layout/mpa60_cutout.gds around the transistor
+CUTOUT_GDS = {"fine": os.path.join(LAYOUT, "mpa60_cutout.gds"), "trans": os.path.join(LAYOUT, "mpa60_cutout_trans.gds")}
+NOWIRING_GDS = {"fine": os.path.join(LAYOUT, "mpa60_nowiring.gds"),
+                "trans": os.path.join(LAYOUT, "mpa60_nowiring_trans.gds")}
+WIRING = (8, 19, 10, 29, 30, 49, 50, 66, 67, 125, 126, 133, 134, 36, 129)   # Metal1 to TopMetal2, vias, MIM, Vmim
+CONT = 6
 TARGET = {"fine": "HEAT_TRANSISTOR", "bars": "HEAT_TRANSISTOR", "trans": "Activ", "fp5": "Activ"}
 POWER_PER_EMITTER = 1e-3                     # W
 T_BACKSIDE = 298.0                           # K
@@ -75,10 +97,11 @@ SETTINGS = {
 }
 
 
-def export(cell):
-    """Thermal export of layout/<cell>.gds; returns (export result, .tsimcfg content with the backside set)."""
-    result = testcase_tools.export_thermal(os.path.join(LAYOUT, cell + ".gds"), cell, STACKUP,
-                                           os.path.join(LAYOUT, f"thermal_{cell}.gds"))
+def export(cell, gds=None, name=None, box=None):
+    """Thermal export of cell in gds (default layout/<cell>.gds) to layout/thermal_<name>.gds (default name: cell),
+    over box or the 1 mm square; returns (export result, .tsimcfg content with the backside set)."""
+    result = testcase_tools.export_thermal(gds or os.path.join(LAYOUT, cell + ".gds"), cell, STACKUP,
+                                           os.path.join(LAYOUT, f"thermal_{name or cell}.gds"), box=box)
     print(result["report"])
     with open(result["tsimcfg"], encoding="utf-8") as f:
         config = json.load(f)
@@ -96,10 +119,11 @@ def devices(thermal_gds):
     return [(s["layer"], int(s["params"]["Nx"])) for s in sorted(sources, key=lambda s: s["bbox_um"][0])]
 
 
-def footprint_layouts(cell, result, layers):
-    """layout/thermal_<cell>_trans.gds and _fp5.gds; returns {variant: gds}."""
+def footprint_layouts(cell, result, layers, layout_gds=None):
+    """layout/thermal_<cell>_trans.gds and _fp5.gds; returns {variant: gds}. The TRANS rectangles come from layout_gds
+    (default layout/<cell>.gds)."""
     gds = {"fine": result["gds"], "bars": result["gds"]}
-    rects = testcase_tools.trans_footprints(os.path.join(LAYOUT, cell + ".gds"), result["gds"], layers)
+    rects = testcase_tools.trans_footprints(layout_gds or os.path.join(LAYOUT, cell + ".gds"), result["gds"], layers)
     gds["trans"] = os.path.join(LAYOUT, f"thermal_{cell}_trans.gds")
     testcase_tools.replace_heat_shapes(result["gds"], gds["trans"], rects)
     print("  trans: " + ", ".join(f"{r[2] - r[0]:.2f} x {r[3] - r[1]:.2f} um" for _, r in sorted(rects.items())))
@@ -108,15 +132,20 @@ def footprint_layouts(cell, result, layers):
     return gds
 
 
-def write(device, model, config, gds, h, target, powers):
-    """One model folder; powers = {layer: W}."""
+def write(device, model, config, gds, h, target, powers, extra=None):
+    """One model folder; powers = {layer: W}; target: the target layer of every heat source, or {layer: target} for
+    some of them (the others keep the export's). extra: more saved_values."""
     cfg = json.loads(json.dumps(config))
     for r in cfg["thermal"]:
         if r["type"] == "source":
             r["power"] = powers[r["source_layernum"]]
-            r["target_layername"] = target
+            if not isinstance(target, dict):
+                r["target_layername"] = target
+            elif r["source_layernum"] in target:
+                r["target_layername"] = target[r["source_layernum"]]
     values = dict(cfg["saved_values"])
     values.update(SETTINGS)
+    values.update(extra or {})
     values["refined_cellsize"] = h
     testcase_tools.write_model(HERE, device, model, cfg, values, gds, STACKUP)
     print(f"  models/{device}/{model}")
@@ -152,11 +181,165 @@ def build_cluster(name):
             write(name, f"{name}_{case}_{variant}_h{h:g}", config, gds[variant], h, TARGET[variant], powers)
 
 
+def write_cutout(thermal_gds, center, size, out):
+    """The shapes of thermal_gds within a size x size um square around center, clipped to it, in out (cell
+    mpa60_cutout), with a _thermalmap.json of the heat sources that have shapes in it."""
+    import gdstk
+    cx, cy = center
+    window = gdstk.rectangle((cx - size / 2, cy - size / 2), (cx + size / 2, cy + size / 2))
+    (wx1, wy1), (wx2, wy2) = window.bounding_box()
+    cell = gdstk.read_gds(thermal_gds).top_level()[0]
+    lib = gdstk.Library(unit=1e-6, precision=1e-9)
+    cut = lib.new_cell("mpa60_cutout")
+    for p in cell.copy("flat").flatten().polygons:
+        (a, b), (c, d) = p.bounding_box()
+        if c <= wx1 or a >= wx2 or d <= wy1 or b >= wy2:
+            continue
+        cut.add(*gdstk.boolean(p, window, "and", layer=p.layer, datatype=p.datatype))
+    lib.write_gds(out)
+    with open(os.path.splitext(thermal_gds)[0] + "_thermalmap.json", encoding="utf-8") as f:
+        thermal_map = json.load(f)
+    layers = {p.layer for p in cut.polygons}
+    thermal_map["sources"] = [s for s in thermal_map["sources"] if s["layer"] in layers]
+    for s in thermal_map["sources"]:
+        x1, y1, x2, y2 = s["bbox_um"]
+        s["cut_by_region"] = s["cut_by_region"] or not (wx1 <= x1 and x2 <= wx2 and wy1 <= y1 and y2 <= wy2)
+    thermal_map.update(gds=os.path.basename(out), cellname=cut.name, lvsdb=None)
+    with open(os.path.splitext(out)[0] + "_thermalmap.json", "w", encoding="utf-8") as f:
+        json.dump(thermal_map, f, indent=2)
+    print(f"  {out}: {len(cut.polygons)} shapes, heat sources " + ", ".join(str(s["layer"])
+                                                                           for s in thermal_map["sources"]))
+
+
+def mpa60_models(device, config, gds_of, sources):
+    """The fine and trans models of the MPA's npn13G2 (10 mW; the other heat sources at 0 W, mesh H_UNHEATED at
+    them) in models/<device>/; gds_of = {variant: gds}."""
+    npn, = [s for s in sources if s["pcell"] == MPA60["pcell"]]
+    assert int(npn["params"]["Nx"]) == MPA60["nx"], npn["params"]
+    layer = npn["layer"]
+    others = [s["layer"] for s in sources if s["layer"] != layer]
+    powers = {s: 0.0 for s in others}
+    powers[layer] = MPA60["nx"] * POWER_PER_EMITTER
+    extra = {"refined_cellsize_override": [[f"source_{s}", H_UNHEATED] for s in others]}
+    for variant, h in [("fine", h) for h in H_FINE] + [("trans", h) for h in H_FOOTPRINT]:
+        write(device, f"{device}_{variant}_h{h:g}", config, gds_of[variant], h, {layer: TARGET[variant]}, powers,
+              extra)
+
+
+def build_mpa60():
+    """The whole chip: thermal export, models in models/mpa60/ (not in git), and the two cut-outs."""
+    import gdstk
+    gds = os.environ.get(MPA60["env"], "")
+    if not os.path.isfile(gds):
+        raise SystemExit(f"--part mpa60 needs the environment variable {MPA60['env']}: the path of "
+                         "FMD_QNC_60_ghz_mpa_filled.gds (the 60 GHz MPA, not in the repo)")
+    top = next(c for c in gdstk.read_gds(gds).top_level() if c.name == MPA60["cell"])
+    (x1, y1), (x2, y2) = top.bounding_box()
+    result, config = export(MPA60["cell"], gds, "mpa60", (x1, y1, x2, y2))
+    with open(os.path.splitext(result["gds"])[0] + "_thermalmap.json", encoding="utf-8") as f:
+        sources = json.load(f)["sources"]
+    npn, = [s for s in sources if s["pcell"] == MPA60["pcell"]]
+    gds_of = footprint_layouts("mpa60", result, [npn["layer"]], layout_gds=gds)
+    mpa60_models("mpa60", config, gds_of, sources)
+    bx1, by1, bx2, by2 = npn["bbox_um"]
+    for variant, out in CUTOUT_GDS.items():
+        write_cutout(gds_of[variant], ((bx1 + bx2) / 2, (by1 + by2) / 2), CUTOUT, out)
+
+
+def pcell_transform(pcell_gds, pcell_layer, cutout_gds, cutout_layer):
+    """(rotation, x_reflection, dx, dy) that puts the pcell export's transistor onto the cut-out's: the heat bars'
+    centres on each other, and of the 8 orientations the one whose Cont shapes match the cut-out's best."""
+    import gdstk
+    def load(gds, layer):
+        cell = gdstk.read_gds(gds).top_level()[0]
+        x1, y1, x2, y2 = testcase_tools.heat_bbox(gds, layer)
+        return cell, ((x1 + x2) / 2, (y1 + y2) / 2)
+    pcell, (pcx, pcy) = load(pcell_gds, pcell_layer)
+    cut, (ccx, ccy) = load(cutout_gds, cutout_layer)
+    cont = [p.copy().translate(-pcx, -pcy) for p in pcell.polygons if (p.layer, p.datatype) == (CONT, 0)]
+    reach = max(abs(v) for p in cont for corner in p.bounding_box() for v in corner) + 1.0
+    window = gdstk.rectangle((ccx - reach, ccy - reach), (ccx + reach, ccy + reach))
+    target = gdstk.boolean([p for p in cut.polygons if (p.layer, p.datatype) == (CONT, 0)], window, "and")
+    best = None
+    for rotation in (0, 90, 180, 270):
+        for reflect in (False, True):
+            moved = [transformed(p, rotation, reflect, ccx, ccy) for p in cont]
+            miss = sum(q.area() for q in gdstk.boolean(moved, target, "xor"))
+            if best is None or miss < best[0]:
+                best = (miss, (rotation, reflect, ccx - pcx, ccy - pcy), (rotation, reflect))
+    area = sum(p.area() for p in cont)
+    print(f"  pcell onto the cut-out: rotation {best[2][0]}, reflected {best[2][1]}, Cont mismatch "
+          f"{best[0]:.3f} of {area:.3f} um2")
+    return best[2][0], best[2][1], pcx, pcy, ccx, ccy
+
+
+def transformed(polygon, rotation, reflect, x, y):
+    """polygon (centred on the pcell's heat bars) mirrored at the x axis if reflect, rotated by rotation degrees,
+    moved to (x, y)."""
+    import math
+    q = polygon.copy()
+    if reflect:
+        q.mirror((0, 0), (1, 0))
+    return q.rotate(math.radians(rotation)).translate(x, y)
+
+
+def write_nowiring(cutout_gds, out, pcell_gds, move):
+    """cutout_gds without its WIRING layers, with those of pcell_gds (the isolated transistor's export) moved onto
+    its transistor instead (move from pcell_transform); out gets a copy of the cut-out's thermal map."""
+    import gdstk
+    rotation, reflect, pcx, pcy, ccx, ccy = move
+    cell = gdstk.read_gds(cutout_gds).top_level()[0]
+    pcell = gdstk.read_gds(pcell_gds).top_level()[0]
+    lib = gdstk.Library(unit=1e-6, precision=1e-9)
+    new = lib.new_cell(cell.name)
+    new.add(*[p.copy() for p in cell.polygons if p.layer not in WIRING])
+    new.add(*[transformed(p.copy().translate(-pcx, -pcy), rotation, reflect, ccx, ccy)
+              for p in pcell.polygons if p.layer in WIRING])
+    lib.write_gds(out)
+    with open(os.path.splitext(cutout_gds)[0] + "_thermalmap.json", encoding="utf-8") as f:
+        thermal_map = json.load(f)
+    thermal_map["gds"] = os.path.basename(out)
+    with open(os.path.splitext(out)[0] + "_thermalmap.json", "w", encoding="utf-8") as f:
+        json.dump(thermal_map, f, indent=2)
+    print(f"  {out}: {len(new.polygons)} shapes")
+
+
+def cutout_models(device, gds_of):
+    """The fine and trans models of a cut-out (gds_of = {variant: gds}) in models/<device>/. The .tsimcfg content is
+    what the thermal export gives, built here from the thermal map: each heat source on its target layer, the
+    backside at T_BACKSIDE under the outline."""
+    with open(os.path.splitext(gds_of["fine"])[0] + "_thermalmap.json", encoding="utf-8") as f:
+        thermal_map = json.load(f)
+    sources = thermal_map["sources"]
+    config = {"application": "setupThermal", "data_format": "1.0",
+              "saved_values": {"unit": 1e-6, "purpose": [0, 20], "cellname": thermal_map["cellname"],
+                               "preprocess_gds": True},
+              "thermal": [{"source_layernum": s["layer"], "target_layername": s["target_layer"], "type": "source",
+                           "power": 0.0} for s in sources]
+              + [{"source_layernum": thermal_map["outline_layer"], "target_layername": "BACKSIDEGND",
+                  "type": "constanttemp", "temp": T_BACKSIDE}]}
+    mpa60_models(device, config, gds_of, sources)
+
+
+def build_mpa60_cutout():
+    """The models of the 200 um cut-out (layout/mpa60_cutout*.gds), and of the cut-out without its wiring."""
+    cutout_models("mpa60_cutout", CUTOUT_GDS)
+    pcell_gds = os.path.join(LAYOUT, f"thermal_npn13G2_Nx{MPA60['nx']}.gds")
+    def npn_layer(gds):
+        with open(os.path.splitext(gds)[0] + "_thermalmap.json", encoding="utf-8") as f:
+            npn, = [s for s in json.load(f)["sources"] if s["pcell"] == MPA60["pcell"]]
+        return npn["layer"]
+    move = pcell_transform(pcell_gds, npn_layer(pcell_gds), CUTOUT_GDS["fine"], npn_layer(CUTOUT_GDS["fine"]))
+    for variant, out in NOWIRING_GDS.items():
+        write_nowiring(CUTOUT_GDS[variant], out, pcell_gds, move)
+    cutout_models("mpa60_nowiring", NOWIRING_GDS)
+
 if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser(description="Build the npn13G2 coarse-model models")
-    parts = ["calibration", "validation"] + list(CHECK_DEVICES)
-    parser.add_argument("--part", nargs="+", choices=parts, default=parts)
+    parts = ["calibration", "validation"] + list(CHECK_DEVICES) + ["mpa60", "mpa60_cutout"]
+    parser.add_argument("--part", nargs="+", choices=parts, default=[p for p in parts if p != "mpa60"],
+                        help="default: all parts but mpa60, which needs the design (MPA60_GDS)")
     args = parser.parse_args()
     if "calibration" in args.part:
         for nx in NX_LIST:
@@ -169,3 +352,7 @@ if __name__ == "__main__":
             for nx in nxs:
                 build_single(f"{prefix}_Nx{nx}", f"{prefix}_Nx{nx}",
                              [("fine", h) for h in H_FINE] + [(v, h) for v in FOOTPRINTS for h in H_FOOTPRINT])
+    if "mpa60" in args.part:
+        build_mpa60()
+    if "mpa60_cutout" in args.part:
+        build_mpa60_cutout()

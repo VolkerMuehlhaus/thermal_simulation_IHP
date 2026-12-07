@@ -29,13 +29,18 @@ The models, all results and how to repeat them: [DETAILS.md](DETAILS.md).
 
    A transistor that is off gets no correction (P = 0).
 
+The fine model has the PDK's heat bars; the coarse model has the `TRANS` footprint instead:
+
+![Top view of an npn13G2 with its heat bars and footprints, and cuts through the heat bar and the TRANS footprint](img/footprint_sketch.png)
+
 ## Why it works
 
 - **Heat adds up.** At small power, heat conduction is linear: a transistor's temperature rise is its own plus
   that from its neighbours.
 - **Near and far are separate.** Most of a small transistor's Rth sits in the first few µm around its heat bars.
-  That part is the same in every layout, so `R_corr` is computed once per device, alone. Everything farther away
-  (neighbours, chip size, metal, backside) comes from the coarse model.
+  That part is nearly the same in every layout, so `R_corr` is computed once per device, alone. Everything farther
+  away (neighbours, chip size, metal, backside) comes from the coarse model. The exception is metal wired onto the
+  transistor itself (see the limits).
 - **The footprint is resolved.** A footprint several mesh cells wide has an Rth in the coarse model that follows
   the half-space formula, times a mesh factor that is linear in h / √(W·L). Only that part of `R_corr` depends on h.
 - **The device's own Rth is not a formula.** The emitter contact and Metal1 sit directly on the heat bars and carry
@@ -44,17 +49,27 @@ The models, all results and how to repeat them: [DETAILS.md](DETAILS.md).
 
 ## What has been checked
 
+Each check compares the coarse model plus `P · R_corr` with a fine model of the same layout (heat bars, mesh
+extrapolated to 0). These are the layouts:
+
+![Top views of the layouts behind each check, with heat bars, TRANS footprints and metal](img/checks_layouts.png)
+
 | Check | Result |
 | --- | --- |
-| Heated transistors in the densest spots of two real designs (a row of six Nx = 1 at 11 µm pitch, two Nx = 10 end to end) | within 0.6 % of the fine model, mean and peak, at h = 2 and 5 µm (with `R_corr` from the fine models; the formula adds up to 0.6 %) |
-| The formula for `R_corr` against fine models: npn13G2, Nx = 1 to 10 (the fit) | within 0.6 % of the device temperature |
-| The same on devices not in the fit: npn13G2L (emitter 0.07 × 2.5 µm, Nx = 1 to 4) and npn13G2V (0.12 × 5 µm, Nx = 1 to 8) | with `TRANS` within 0.6 % (npn13G2L) and 0.9 % (npn13G2V); with the 5 µm fallback footprint within 1.7 % and 4.5 % |
+| (a) The formula for `R_corr` against fine models: npn13G2 alone, Nx = 1 to 10 (the fit) | within 0.6 % of the device temperature |
+| (b), (c) The same on devices not in the fit: npn13G2L (emitter 0.07 × 2.5 µm, Nx = 1 to 4) and npn13G2V (0.12 × 5 µm, Nx = 1 to 8) | with `TRANS` within 0.6 % (npn13G2L) and 0.9 % (npn13G2V); with the 5 µm fallback footprint within 1.7 % and 4.5 % |
+| (d) A real design: the npn13G2 Nx = 10 of a 60 GHz PA, in a 200 µm cut-out with all its wiring | 5 % to 6 % too hot, mean and peak. With only the pcell's own metal in the same cut-out: within 0.8 %. |
+| (e), (f) Heated transistors in the densest spots of two real designs (a row of six Nx = 1 at 11 µm pitch, two Nx = 10 end to end) | within 0.6 % of the fine model, mean and peak, at h = 2 and 5 µm (with `R_corr` from the fine models; the formula adds up to 0.6 %) |
 | Mesh sizes | h = 0.5 to 5 µm |
 
 ## Limits
 
 - **Transistors that are off, next to a heated one.** Their mean temperature is off by 1 % to 10 %, depending on
   how close the footprints are. Their peak temperature can't be read from a footprint at all.
+- **Wiring on the transistor.** `R_corr` comes from the transistor with only its own metal. In a real layout,
+  wide metal wired onto the emitters carries part of their heat away, and that cools the heat bars more than the
+  footprint. In the 60 GHz PA (Metal1 to Metal3 over most of the transistor), this made the method 5 % to 6 % too hot.
+  The error is on the safe side: more metal only adds heat paths.
 - **One fine model per device type**, for `Rth_device`.
 - **The footprint needs a margin around the transistor.** `TRANS` covers the whole transistor and reaches 2 to 3 µm
   beyond its heat bars; contacts cover at most 9 % of it. A footprint that sits tightly on a long row of emitters
@@ -68,7 +83,7 @@ Not covered, not tested:
 
 - High power: silicon's conductivity falls with temperature, and `R_corr` would need a correction for it.
 - MOSFETs and resistors.
-- A whole chip against a fine reference model. So far only the two dense spots above.
+- A whole chip against a fine reference model. So far only the two dense spots and the 200 µm cut-out above.
 - Transients.
 
 ## Don't

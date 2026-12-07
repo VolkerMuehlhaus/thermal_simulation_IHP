@@ -90,7 +90,8 @@ testcases/<group>/<testcase>/
   a half-space value of the bars is 8–22 % too high (emitter contact and Metal1 carry heat away). The footprint
   needs a margin like `TRANS`: the bars' box grown to ≥ 5 µm (fallback without `TRANS`) is off by up to 4.5 % on
   long emitter rows. Heated transistors within 0.6 %; an unheated transistor next to a heated one within 1–10 %
-  (mean), its peak not at all. Use h ≤ 2 µm (at 5 µm some models fail to mesh). Don't use a factor
+  (mean), its peak not at all. In a real layout (60 GHz PA, 200 µm cut-out) metal wired onto the transistor makes
+  the method 5–6 % too hot (safe side); without that wiring within 0.8 %. Use h ≤ 2 µm (at 5 µm some models fail to mesh). Don't use a factor
   `Rth_fine / Rth_coarse` (multiplies the neighbours' heat), and don't put a footprint on `HEAT_TRANSISTOR` (40 nm on
   STI oxide outside the drawn `Activ`).
 

@@ -9,6 +9,11 @@ bars, either converged (extrapolated from 4 mesh sizes) or at 0.0625 um.
 Validation: each transistor of the clusters, dT_footprint + P * R_corr against the fine model at 0.0625 um, with
 R_corr against the single transistor at 0.0625 um (so the fine mesh's own error cancels). For comparison also
 F * dT_footprint, the factor that the method does not use.
+60 GHz MPA (mpa60.csv): its npn13G2 Nx = 10 as heat bars (fine, extrapolated) against its TRANS footprint in the
+coarse model plus P * R_corr, R_corr from the formula and from the isolated transistor's FEM (table); in the 200 um
+cut-out (models/mpa60_cutout/), in the cut-out with the pcell's own metal instead of the chip's wiring
+(models/mpa60_nowiring/), and in the whole chip (models/mpa60/, not in the repo: build_models.py --part mpa60;
+without them the whole-chip rows of mpa60.csv are kept).
 R_corr by calculation (formula.csv, img/rcorr_formula.png): R_corr = Rth_device - Rth_footprint(h), with
 Rth_footprint from the half-space solution of the footprint rectangle times a mesh factor (testcase_tools.r_corr).
 The mesh factor and the npn13G2 power law are fitted here to the npn13G2 models; the npn13G2L (emitter 0.07 x
@@ -16,6 +21,7 @@ The mesh factor and the npn13G2 power law are fitted here to the npn13G2 models;
 their own fine models.
 """
 import csv
+import json
 import math
 import os
 import sys
@@ -29,7 +35,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", ".."))     # repo root: testcase_tools.py
 import testcase_tools  # noqa: E402
 from build_models import (NX_LIST, NX_FINE, NX_BARS, H_FINE, H_FOOTPRINT, H_BARS, FOOTPRINTS, CLUSTERS,  # noqa: E402
-                          CASES, H_CLUSTER_FINE, LAYOUT, CHECK_DEVICES, devices)
+                          CASES, H_CLUSTER_FINE, LAYOUT, CHECK_DEVICES, MPA60, CUTOUT_GDS, NOWIRING_GDS,
+                          devices)
 
 REFERENCE = os.path.join(HERE, "..", "..", "npn_vs_PDK", "npn13G2_Rth_vs_Nx")
 REF_MESHES = ("_mesh0.25", "", "_mesh0.0625", "_mesh0.03125")      # 0.25, 0.125, 0.0625, 0.03125 um
@@ -651,6 +658,221 @@ def formula_summary(cal, rows):
                                   for r in sel))
 
 
+# Top views of the layouts behind each comparison (fig_overview, fig_mpa60). Metal in three groups, drawn
+# translucent so that stacked metal shows darker; vias and contacts are left out.
+METAL_GROUPS = (("Metal1, Metal2", (8, 10), "#c9c9c9"), ("Metal3 to Metal5", (30, 50, 67), "#8f8f8f"),
+                ("TopMetal1, TopMetal2", (126, 134), "#3f4a55"))
+
+
+def npn_layers(gds):
+    """Heat-source layers of the npn transistors in an export (from its thermal map)."""
+    with open(os.path.splitext(gds)[0] + "_thermalmap.json", encoding="utf-8") as f:
+        return {s["layer"] for s in json.load(f)["sources"] if s["pcell"].startswith("npn")}
+
+
+def draw_top(ax, fine_gds, trans_gds, window, title, metal=True, others=()):
+    """Top view of window (x1, y1, x2, y2): Activ, metal, the npn heat bars of fine_gds, the TRANS footprints of
+    trans_gds (outlined), and the heat sources on the layers in others (hatched)."""
+    from matplotlib.patches import Polygon, Rectangle
+    import gdstk
+    x1, y1, x2, y2 = window
+    box = gdstk.rectangle((x1, y1), (x2, y2))
+    def inside(p):
+        (a, b), (c, d) = p.bounding_box()
+        return a < x2 and c > x1 and b < y2 and d > y1
+    layers = npn_layers(fine_gds)
+    shapes = flat_polygons(fine_gds, inside)
+    def draw(polys, **kw):
+        for q in gdstk.boolean(polys, box, "and") if polys else []:
+            ax.add_patch(Polygon(q.points, **kw))
+    draw([p for p in shapes if p.layer == 1 and p.datatype in (0, 20)], fc=FILL["Activ"], ec="none")
+    if metal:
+        for _, group, colour in METAL_GROUPS:
+            draw([p for p in shapes if p.layer in group and p.datatype == 0], fc=colour, ec="none", alpha=0.45)
+    draw([p for p in shapes if p.layer in others], fc="none", ec=FILL["heat"], hatch="////", lw=0.8)
+    draw([p for p in shapes if p.layer in layers], fc=FILL["heat"], ec="none")
+    for p in flat_polygons(trans_gds, lambda p: p.layer in layers):
+        (a, b), (c, d) = p.bounding_box()
+        ax.add_patch(Rectangle((a, b), c - a, d - b, fc="none", ec=COLORS["trans"], lw=1.8))
+    ax.set_xlim(x1, x2)
+    ax.set_ylim(y1, y2)
+    ax.set_aspect("equal")
+    ax.set_title(title, fontsize=9.5, loc="left")
+    ax.tick_params(labelsize=8)
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
+
+
+def around(gds, margin, nx=None, ny=None):
+    """Window around the TRANS footprints of gds (a _trans export), grown by margin, or to nx x ny um."""
+    rects = [p.bounding_box() for p in flat_polygons(gds, lambda p: p.layer in npn_layers(gds))]
+    x1, y1 = min(r[0][0] for r in rects), min(r[0][1] for r in rects)
+    x2, y2 = max(r[1][0] for r in rects), max(r[1][1] for r in rects)
+    cx, cy = (x1 + x2) / 2, (y1 + y2) / 2
+    w, h = (nx or x2 - x1 + 2 * margin), (ny or y2 - y1 + 2 * margin)
+    return cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2
+
+
+def layout_legend(fig, metal=True, others=False, **kw):
+    from matplotlib.patches import Rectangle
+    handles = [Rectangle((0, 0), 1, 1, fc=FILL["Activ"]), Rectangle((0, 0), 1, 1, fc=FILL["heat"]),
+               Rectangle((0, 0), 1, 1, fc="none", ec=COLORS["trans"], lw=1.8)]
+    labels = ["Activ", "heat bars (fine model)", "TRANS footprint (coarse model)"]
+    if others:
+        handles.append(Rectangle((0, 0), 1, 1, fc="none", ec=FILL["heat"], hatch="////"))
+        labels.append("resistor (0 W)")
+    if metal:
+        handles += [Rectangle((0, 0), 1, 1, fc=c, alpha=0.45) for _, _, c in METAL_GROUPS]
+        labels += [name for name, _, _ in METAL_GROUPS]
+    fig.legend(handles, labels, frameon=False, fontsize=9, **kw)
+
+
+def fig_overview():
+    """The layouts of every comparison in the README's check table, top views with their metal."""
+    lay = lambda name: os.path.join(LAYOUT, name)
+    panels = [
+        ("thermal_npn13G2_Nx4", "(a) Calibration: one npn13G2 alone\n(Nx = 1 to 10; Nx = 4 shown)", 1.5),
+        ("thermal_npn13G2L_le2.5_Nx2", "(b) npn13G2L, emitter 0.07 × 2.5 µm\n(Nx = 1, 2, 4; Nx = 2 shown)", 1.5),
+        ("thermal_npn13G2V_le5_Nx4", "(c) npn13G2V, emitter 0.12 × 5 µm\n(Nx = 1 to 8; Nx = 4 shown)", 1.5),
+    ]
+    fig = plt.figure(figsize=(15, 7.2))
+    grid = fig.add_gridspec(2, 4, height_ratios=(3.2, 1.3), hspace=0.45, wspace=0.3)
+    for i, (name, title, margin) in enumerate(panels):
+        ax = fig.add_subplot(grid[0, i])
+        draw_top(ax, lay(name + ".gds"), lay(name + "_trans.gds"), around(lay(name + "_trans.gds"), margin), title)
+        if i == 0:
+            ax.set_ylabel("y (µm)", fontsize=9)
+    ax = fig.add_subplot(grid[0, 3])
+    draw_top(ax, CUTOUT_GDS["fine"], CUTOUT_GDS["trans"], around(CUTOUT_GDS["trans"], 0, 30, 30),
+             "(d) Real design: Nx = 10 in a 60 GHz PA,\nwith its wiring (30 µm of the cut-out)")
+    for j, (name, title) in enumerate((("row6", "(e) Validation: six Nx = 1 at 11 µm pitch (LO core)"),
+                                       ("pair", "(f) Validation: two Nx = 10 end to end (180 GHz PA)"))):
+        ax = fig.add_subplot(grid[1, 2 * j:2 * j + 2])
+        draw_top(ax, lay(f"thermal_{name}.gds"), lay(f"thermal_{name}_trans.gds"),
+                 around(lay(f"thermal_{name}_trans.gds"), 1.5), title)
+        ax.set_xlabel("x (µm)", fontsize=9)
+        if j == 0:
+            ax.set_ylabel("y (µm)", fontsize=9)
+    layout_legend(fig, loc="lower center", ncol=6, bbox_to_anchor=(0.5, 0.0))
+    fig.suptitle("The layouts behind each check: the fine model has the heat bars, the coarse model the TRANS "
+                 "footprint instead; everything else is the same", fontsize=11)
+    fig.subplots_adjust(left=0.05, right=0.99, top=0.87, bottom=0.12)
+    fig.savefig(os.path.join(IMG, "checks_layouts.png"), dpi=150)
+    plt.close(fig)
+
+
+def fig_mpa60():
+    """The 60 GHz PA's cut-out: the whole 200 um, and the transistor with the chip's wiring and with only the
+    pcell's own metal (the wiring check)."""
+    from matplotlib.patches import Rectangle
+    if not all(os.path.isfile(g) for g in list(CUTOUT_GDS.values()) + list(NOWIRING_GDS.values())):
+        return
+    with open(os.path.splitext(CUTOUT_GDS["fine"])[0] + "_thermalmap.json", encoding="utf-8") as f:
+        others = {s["layer"] for s in json.load(f)["sources"] if not s["pcell"].startswith("npn")}
+    fig, axes = plt.subplots(1, 3, figsize=(15, 5.6), gridspec_kw={"width_ratios": (1, 1, 1)})
+    (cx1, cy1), (cx2, cy2) = flat_polygons(CUTOUT_GDS["fine"], lambda p: p.layer == 201)[0].bounding_box()
+    draw_top(axes[0], CUTOUT_GDS["fine"], CUTOUT_GDS["trans"], (cx1, cy1, cx2, cy2),
+             "(a) the 200 µm cut-out, with the chip's wiring", others=others)
+    zoom = around(CUTOUT_GDS["trans"], 0, 30, 30)
+    axes[0].add_patch(Rectangle(zoom[:2], zoom[2] - zoom[0], zoom[3] - zoom[1], fc="none", ec=TEXT, lw=1, ls="--"))
+    draw_top(axes[1], CUTOUT_GDS["fine"], CUTOUT_GDS["trans"], zoom, "(b) the transistor with the chip's wiring",
+             others=others)
+    draw_top(axes[2], NOWIRING_GDS["fine"], NOWIRING_GDS["trans"], zoom,
+             "(c) wiring check: only the pcell's own metal", others=others)
+    for ax in axes:
+        ax.set_xlabel("x (µm)", fontsize=9)
+    axes[0].set_ylabel("y (µm)", fontsize=9)
+    layout_legend(fig, others=True, loc="lower center", ncol=7, bbox_to_anchor=(0.5, 0.0))
+    fig.subplots_adjust(left=0.05, right=0.99, top=0.93, bottom=0.17, wspace=0.18)
+    fig.savefig(os.path.join(IMG, "mpa60_layouts.png"), dpi=150)
+    plt.close(fig)
+
+
+def mpa60_rows(cal, device):
+    """Rows of the 60 GHz MPA in models/<device>/ (mpa60_cutout: the 200 um cut-out; mpa60: the whole chip, not in
+    the repo): per footprint mesh size h, the transistor's temperature rise per watt (K/W) from the coarse model plus
+    R_corr (formula and table), against the fine model of the same layout (converged). [] if nothing is solved."""
+    def thermal_map(model):
+        folder = testcase_tools.model_dir(HERE, device, model)
+        name, = [f for f in os.listdir(folder) if f.endswith("_thermalmap.json")]
+        with open(os.path.join(folder, name), encoding="utf-8") as f:
+            npn, = [s for s in json.load(f)["sources"] if s["pcell"] == MPA60["pcell"]]
+        return folder, os.path.join(folder, name.replace("_thermalmap.json", ".gds")), npn["layer"]
+
+    def rth(model):
+        """(mean, peak) K/W of the transistor in one model, or None if not solved."""
+        p = csv_path(HERE, device, model)
+        if p is None:
+            return None
+        layer = thermal_map(model)[2]
+        row, = [r for r in testcase_tools.read_temperatures(p) if int(r["layer"]) == layer]
+        return row["dT_mean_K"] / row["power_W"], row["dT_max_K"] / row["power_W"]
+
+    fines = [rth(f"{device}_fine_h{h:g}") for h in H_FINE]
+    converged = None if None in fines else tuple(
+        testcase_tools.extrapolate_geometric([v[i] for v in fines]) for i in (0, 1))
+    if converged:
+        print(f"{device} fine: mean " + ", ".join(f"{v[0]:.0f}" for v in fines) + f" -> {converged[0]:.0f} K/W, "
+              f"peak -> {converged[1]:.0f} K/W")
+    iso = {r["h_um"]: r for r in cal if (r["variant"], r["nx"]) == ("trans", MPA60["nx"])}
+    rows = []
+    for h in H_FOOTPRINT:
+        model = f"{device}_trans_h{h:g}"
+        got = rth(model)
+        if got is None:
+            continue
+        _, gds, layer = thermal_map(model)
+        x1, y1, x2, y2 = testcase_tools.heat_bbox(gds, layer)
+        w, l = x2 - x1, y2 - y1
+        nan = float("nan")
+        row = {"model": device, "h_um": h, "w_um": w, "l_um": l, "rth_footprint": got[0],
+               "rth_footprint_isolated": iso[h]["rth_coarse"] if h in iso else nan}
+        for i, kind in enumerate(("mean", "peak")):
+            formula = testcase_tools.r_corr(testcase_tools.rth_npn13G2(MPA60["nx"], kind), w, l, h)
+            table = iso[h][f"r_corr_{kind}"] if h in iso else nan
+            fine_ref = converged[i] if converged else nan
+            row.update({f"r_corr_{kind}_formula": formula, f"r_corr_{kind}_table": table,
+                        f"rth_{kind}_formula": got[0] + formula, f"rth_{kind}_table": got[0] + table,
+                        f"rth_{kind}_fine": fine_ref,
+                        f"rth_{kind}_fine_isolated": iso[h][f"rth_fine_{kind}"] if h in iso else nan,
+                        f"err_{kind}_formula_pct": 100 * ((got[0] + formula) / fine_ref - 1),
+                        f"err_{kind}_table_pct": 100 * ((got[0] + table) / fine_ref - 1)})
+        rows.append(row)
+    return rows
+
+
+def kept_mpa60_rows(device):
+    """The rows of device in the existing mpa60.csv, numbers as float: for models that are not on this machine."""
+    path = os.path.join(HERE, "mpa60.csv")
+    if not os.path.isfile(path):
+        return []
+    rows = [r for r in testcase_tools.read_temperatures(path) if r["model"] == device]
+    if rows:
+        print(f"{device}: models not found, rows kept from mpa60.csv")
+    return rows
+
+
+def write_mpa60(rows):
+    keys = ["model", "h_um", "w_um", "l_um", "rth_footprint", "rth_footprint_isolated"]
+    for kind in ("mean", "peak"):
+        keys += [f"r_corr_{kind}_formula", f"r_corr_{kind}_table", f"rth_{kind}_formula", f"rth_{kind}_table",
+                 f"rth_{kind}_fine", f"rth_{kind}_fine_isolated", f"err_{kind}_formula_pct", f"err_{kind}_table_pct"]
+    path = os.path.join(HERE, "mpa60.csv")
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        f.write("# 60 GHz MPA (partner design, without fill): its npn13G2 Nx = 10 at 10 mW, the other heat sources at "
+                "0 W. model: mpa60_cutout (200 um around the transistor), mpa60_nowiring (the same with the isolated "
+                "pcell's metal instead of the chip's wiring) or mpa60 (the whole chip). rth_footprint: the TRANS "
+                "footprint (w x l um) in the coarse model at mesh size h; _isolated: the transistor alone "
+                "(calibration). rth_*_formula / _table: footprint + R_corr (formula; or from the isolated transistor's "
+                "FEM models). rth_*_fine: the heat bars in the same layout, converged; _fine_isolated: the transistor "
+                "alone. err in % of rth_*_fine. K/W." + chr(10))
+        w = csv.DictWriter(f, fieldnames=keys, extrasaction="ignore")
+        w.writeheader()
+        for r in rows:
+            w.writerow({k: (f"{v:.5g}" if isinstance(v, float) else v) for k, v in r.items()})
+    return path
+
+
 def interpolation(rows, variant, h):
     """R_corr (converged mean) of Nx = 2, 6, 9 from the others: linear interpolation in log(Nx), log(R_corr)."""
     sel = [r for r in rows if r["variant"] == variant and r["h_um"] == h]
@@ -712,7 +934,20 @@ if __name__ == "__main__":
         fig_validation(val)
     fig_layouts()
     fig_sketch()
+    fig_overview()
+    fig_mpa60()
     summary(cal, val)
+    mpa = (mpa60_rows(cal, "mpa60_cutout") + mpa60_rows(cal, "mpa60_nowiring")
+           + (mpa60_rows(cal, "mpa60") or kept_mpa60_rows("mpa60")))
+    if mpa:
+        print("written:", write_mpa60(mpa))
+        for r in mpa:
+            print(f"  {r['model']} h{r['h_um']:g}: footprint {r['rth_footprint']:.0f} (isolated "
+                  f"{r['rth_footprint_isolated']:.0f}) + R_corr formula {r['r_corr_mean_formula']:.0f} = "
+                  f"{r['rth_mean_formula']:.0f}, table {r['rth_mean_table']:.0f}; fine {r['rth_mean_fine']:.0f} "
+                  f"(isolated {r['rth_mean_fine_isolated']:.0f}); err formula {r['err_mean_formula_pct']:+.2f} % / "
+                  f"table {r['err_mean_table_pct']:+.2f} % (mean), {r['err_peak_formula_pct']:+.2f} % / "
+                  f"{r['err_peak_table_pct']:+.2f} % (peak)")
     form = formula_rows()
     print("written:", write_formula(form))
     if form:

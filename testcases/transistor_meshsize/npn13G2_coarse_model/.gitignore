@@ -1,0 +1,5 @@
+# The 60 GHz MPA is a partner design: its whole-chip layouts and models stay local (build_models.py --part mpa60).
+# Committed: the 200 um cut-outs around its transistor (layout/mpa60_cutout*, layout/mpa60_nowiring*), their models
+# (models/mpa60_cutout/, models/mpa60_nowiring/) and mpa60.csv.
+layout/thermal_mpa60*
+models/mpa60/

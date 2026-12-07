@@ -47,6 +47,9 @@ which has the same settings; the bars models are made for these four only.
 Each case is modelled as fine (heat bars, 0.0625 µm), trans and fp5 (h = 2 and 5 µm). Here `R_corr` is taken against
 the single transistor's fine model at 0.0625 µm, so that the fine model's own mesh error cancels.
 
+**A real design**: the npn13G2 Nx = 10 of a 60 GHz PA, in a 200 µm cut-out with all its wiring, and the same
+cut-out with only the pcell's own metal ([its own section](#a-real-design-the-60-ghz-power-amplifier)).
+
 ## Results
 
 ### What a coarse mesh does
@@ -332,6 +335,49 @@ For a heated transistor this hardly matters: its own heating is 10 to 15 times l
 +8 % on the coupling is about +0.5 % on its temperature. It matters for transistors that are off, whose temperature
 comes only from their neighbours.
 
+### A real design: the 60 GHz power amplifier
+
+The transistors above have only the metal of their own pcell. A real design wires them up. As a check, the method
+was run on the npn13G2 Nx = 10 of a 60 GHz power amplifier (MPA), a partner design that is not in the repo:
+
+- **The cut-out** (`layout/mpa60_cutout.gds`): the thermal export of the whole chip (without its fill), cut down to
+  200 µm × 200 µm around the transistor. It keeps all the chip's metal there, Metal1 to TopMetal2, and one rppd
+  resistor about 30 µm away (0 W, meshed at 2 µm). The backside is at 298 K under the whole cut-out; its sides are
+  adiabatic.
+- **The transistor** is the plain pcell: its contacts match the PDK's exactly, rotated by 90° and mirrored. So it
+  has the same `TRANS` (5.31 × 21.55 µm) and heat bars as Nx = 10 in the calibration. It gets 10 mW.
+- **The wiring check** (`layout/mpa60_nowiring.gds`): the same cut-out, with all its metal and vias replaced by
+  the isolated pcell's own metal, moved onto the transistor. It keeps all `Cont` and emitter contacts: at the
+  transistor they are the pcell's own (in the calibration too), so only the chip's wiring from Metal1 up changes.
+
+Fine models (heat bars, h = 0.25 to 0.03125 µm, extrapolated) and `TRANS` models (h = 0.5 to 5 µm), as in the
+calibration:
+
+![The 200 µm cut-out of the 60 GHz PA, and the transistor with the chip's wiring and with only the pcell's metal](img/mpa60_layouts.png)
+
+| Layout | Fine (K/W) | Footprint at h = 2 µm | + `R_corr` (formula) | Error, mean | Error, peak |
+| --- | --- | --- | --- | --- | --- |
+| the transistor alone (1 mm, calibration) | 1403 | 434 | 1407 | +0.3 % | +0.1 % |
+| the cut-out, only the pcell's own metal | 1601 | 621 | 1594 | −0.4 % | −0.2 % |
+| the cut-out with the chip's wiring | 1472 | 579 | 1552 | +5.4 % | +6.1 % |
+
+Over all h (0.5 to 5 µm), the error is +5.4 % to +5.7 % (mean) and +6.1 % to +6.4 % (peak) with the wiring, and
+−0.1 % to −0.5 % and −0.3 % to +0.1 % with only the pcell's metal. `R_corr` from the isolated transistor's fine
+models instead of the formula gives +5.0 % to +5.4 % and +5.9 % to +6.3 % with the wiring. `mpa60.csv` has every
+value.
+
+- **Far away works as intended.** Without the wiring, the cut-out raises the transistor's Rth by 14 % against the
+  1 mm model: it is only 200 µm wide, with adiabatic sides. The footprint sees the same rise, and the method stays
+  within 0.8 %.
+- **The wiring on the transistor doesn't.** It lowers the transistor's Rth by 129 K/W (8 %), but the footprint's
+  by only 46 K/W. In the chip, Metal1 covers 63 % of the `TRANS` area and Metal2 and Metal3 78 % each (the pcell
+  alone: Metal1 21 %, Metal2 25 %), with vias up to Metal3, which covers 61 % of the 20 µm around the transistor.
+  Heat from the emitters goes up through the emitter contacts into this metal and spreads. Heat born in the bars,
+  right under the contacts, takes this path more than heat spread over the whole footprint. So `R_corr` from the
+  isolated transistor is 8 % too large here, and the device comes out 5 % to 6 % too hot.
+
+Each cut-out model took 45 to 70 s to mesh and solve; without the wiring 4 to 30 s.
+
 ## What we learn
 
 1. A coarse mesh on the real heat bars makes the npn13G2 40 % to 50 % too cool at h = 2 µm, by an amount that
@@ -359,6 +405,9 @@ comes only from their neighbours.
    and metal.
 10. The footprint needs a margin around the transistor, as `TRANS` has. A footprint that sits tightly on a long
     row of emitters is cooled by their contacts and Metal1, and the formula misses that by up to 4.5 %.
+11. In a real design, metal wired onto the transistor makes the method too hot: 5 % to 6 % for the Nx = 10 of a
+    60 GHz PA, with Metal1 to Metal3 over most of it. Without that wiring, in the same 200 µm cut-out, it is within
+    0.8 %. Everything farther away (the cut-out's size, the other structures) is handled as intended.
 
 ## Open questions
 
@@ -367,8 +416,11 @@ comes only from their neighbours.
 - Meshing at h = 5 µm: a footprint that also removes the transistor's small front-end shapes under it (contacts,
   Metal1) would give gmsh nothing small to mesh around. The emitter contacts carry some heat upward, so this needs
   its own `R_corr` and a check.
-- A model of the whole LO core or PA, coarse with `TRANS` footprints, against a fine model of a part of it. The
-  validation here used only the two closest situations from the designs.
+- A model of a whole chip, coarse with `TRANS` footprints. So far the check on a real design used a 200 µm cut-out,
+  coarse and fine.
+- Wiring on the transistor: `R_corr` from a fine model of the transistor with its typical wiring (e.g. a fine
+  cut-out per transistor type) would remove the 5 % to 6 % of the 60 GHz PA. Whether the error stays on the safe
+  side for every kind of wiring is not checked.
 - Other devices: MOSFETs and resistors need their own `Rth_device` (a fine model each); the footprint part of the
   formula should carry over if their footprint has a margin like `TRANS`. Whether the PDK draws a `TRANS` for them
   is not checked.
@@ -412,15 +464,15 @@ The tools used here: gds2palace 0.13.2, setupEM 0.22.0, klayout_em_export (commi
 # 1. Make the transistor and cluster layouts from the PDK pcell (KLayout batch mode)
 klayout_app -zz -nc -rx -r make_cells.py
 
-# 2. Thermal exports, footprint layouts and the 184 model folders
-#    (or a part: --part calibration, validation, npn13G2L or npn13G2V)
+# 2. Thermal exports, footprint layouts and the 200 model folders
+#    (or a part: --part calibration, validation, npn13G2L, npn13G2V or mpa60_cutout)
 python build_models.py
 
 # 3. Mesh, solve and write <model>_temperatures.csv (3 models fail, see above; run_models.py goes on and lists
-#    them at the end). About 25 minutes.
+#    them at the end). About 35 minutes.
 python ../../../run_models.py models/*/*
 
-# 4. Figures (img/), corrections.csv, validation.csv and formula.csv
+# 4. Figures (img/), corrections.csv, validation.csv, formula.csv and mpa60.csv
 python make_figures.py
 
 # 5. The half-space estimate (numpy only, about a minute)
@@ -429,8 +481,15 @@ python halfspace_estimate.py
 
 The model names are `npn13G2_Nx<N>_<variant>_h<h>` (variant fine, trans, fp5 or bars) in `models/Nx<N>/`, and
 `<cluster>_<case>_<variant>_h<h>` (cluster row6 or pair, case all or one, variant fine, trans or fp5) in
-`models/<cluster>/`, and `<cell>_<variant>_h<h>` (cell npn13G2L_le2.5_Nx<N> or npn13G2V_le5_Nx<N>, variant fine,
-trans or fp5) in `models/<cell>/`.
+`models/<cluster>/`, and `<cell>_<variant>_h<h>` (cell `npn13G2L_le2.5_Nx<N>` or `npn13G2V_le5_Nx<N>`, variant
+fine, trans or fp5) in `models/<cell>/`, and `<cutout>_<variant>_h<h>` (cutout mpa60_cutout or mpa60_nowiring,
+variant fine or trans) in `models/<cutout>/`.
+
+The 60 GHz PA: `--part mpa60_cutout` builds its models from the committed cut-outs (`layout/mpa60_cutout*.gds`)
+and the pcell export `layout/thermal_npn13G2_Nx10.gds`; it doesn't need the design. The cut-outs themselves come
+from `--part mpa60`, which needs the design: set the environment variable `MPA60_GDS` to the path of
+`FMD_QNC_60_ghz_mpa_filled.gds`. It also exports the whole chip and writes its models to `models/mpa60/`. These and
+the whole-chip layouts (`layout/thermal_mpa60*`) stay out of git (`.gitignore`); leave `models/mpa60` out of step 3.
 
 What the files are:
 
@@ -444,8 +503,12 @@ What the files are:
 | `layout/thermal_<cell>.gds` | the exported layout: heat bars on layers 202 and up (one per transistor), region outline on 201 |
 | `layout/thermal_<cell>_trans.gds`, `_fp5.gds` | the same with each transistor's heat bars replaced by its footprint |
 | `layout/*_thermalmap.json` | which heat source belongs to which transistor |
+| `layout/mpa60_cutout.gds`, `_trans.gds` | the 60 GHz PA: 200 µm of its thermal export around the npn13G2 Nx = 10, with the heat bars and with the `TRANS` footprint |
+| `layout/mpa60_nowiring.gds`, `_trans.gds` | the same with the chip's metal replaced by the pcell's own (the wiring check) |
+| `.gitignore` | keeps the whole-chip layouts and models of the 60 GHz PA out of git |
 | `models/<device>/<model>/` | one model: script, `.tsimcfg`, layout copy, `<model>_temperatures.csv`, `elmer_model/` (mesh, Elmer input, results) |
-| `make_figures.py`, `img/` | the figures |
+| `make_figures.py`, `img/` | the figures; `img/checks_layouts.png` shows the layout of every check |
+| `mpa60.csv` | the 60 GHz PA: footprint, `R_corr`, footprint + `R_corr` and the fine model, per h, with and without the wiring |
 | `corrections.csv` | Rth_coarse, `R_corr` and F of both footprints, against the converged fine value and the one at 0.0625 µm |
 | `validation.csv` | every transistor of the validation: fine, footprint, footprint + `P · R_corr`, F · footprint, errors |
 | `formula.csv` | `R_corr` by calculation against the FEM models, npn13G2, npn13G2L and npn13G2V, every footprint, Nx and h |
@@ -462,6 +525,6 @@ Details of the setup that are not mentioned above:
 - The footprint replaces only the heat bars. The emitter contacts and all other shapes of the transistors stay.
 - The model settings are those of the fine reference: 1 mm export region and margin 0, backside at 298 K under the
   outline on layer 201, vias merged at 2 µm with `fill_factor_correction`, coarsest mesh 100 µm, iterative solver,
-  temperature-dependent silicon.
+  temperature-dependent silicon. The 60 GHz PA's cut-outs have the same settings, with the 200 µm cut-out as region.
 - `Rth_coarse` is the mean temperature rise of the footprint body divided by the power (`thermal_results`:
   volume-weighted mean over the body).

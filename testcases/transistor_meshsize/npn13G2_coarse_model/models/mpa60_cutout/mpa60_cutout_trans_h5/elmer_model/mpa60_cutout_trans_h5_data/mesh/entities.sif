@@ -1,0 +1,846 @@
+!------ Skeleton for body section -----
+Body 1
+  Name = Activ
+End
+
+Body 2
+  Name = Cont_x0.93
+End
+
+Body 3
+  Name = Cont_x0.41
+End
+
+Body 4
+  Name = HEAT_RESISTOR
+End
+
+Body 5
+  Name = EMITTER_CONTACT_x1.00
+End
+
+Body 6
+  Name = Metal1
+End
+
+Body 7
+  Name = Via1_x0.37
+End
+
+Body 8
+  Name = Via1_x0.20
+End
+
+Body 9
+  Name = Metal2
+End
+
+Body 10
+  Name = Via2_x0.40
+End
+
+Body 11
+  Name = Via2_x0.20
+End
+
+Body 12
+  Name = Via2_x0.17
+End
+
+Body 13
+  Name = Metal3
+End
+
+Body 14
+  Name = Via3_x0.20
+End
+
+Body 15
+  Name = Metal4
+End
+
+Body 16
+  Name = Via4_x0.20
+End
+
+Body 17
+  Name = Metal5
+End
+
+Body 18
+  Name = TopVia1_x0.30
+End
+
+Body 19
+  Name = MIM
+End
+
+Body 20
+  Name = Vmim_x0.35
+End
+
+Body 21
+  Name = Vmim_x0.13
+End
+
+Body 22
+  Name = TopMetal1
+End
+
+Body 23
+  Name = TopVia2_x0.63
+End
+
+Body 24
+  Name = TopVia2_x0.42
+End
+
+Body 25
+  Name = TopVia2_x0.28
+End
+
+Body 26
+  Name = TopMetal2
+End
+
+Body 27
+  Name = AIR
+End
+
+Body 28
+  Name = Passive
+End
+
+Body 29
+  Name = SiO2
+End
+
+Body 30
+  Name = EPI
+End
+
+Body 31
+  Name = Substrate
+End
+
+Body 32
+  Name = source_204
+End
+
+Body 33
+  Name = source_205
+End
+
+!------ Skeleton for boundary section -----
+Boundary Condition 1
+  Name = Activ_1
+End
+
+Boundary Condition 2
+  Name = Activ_2
+End
+
+Boundary Condition 3
+  Name = Activ_3
+End
+
+Boundary Condition 4
+  Name = Activ_4
+End
+
+Boundary Condition 5
+  Name = Activ_5
+End
+
+Boundary Condition 6
+  Name = Activ_6
+End
+
+Boundary Condition 7
+  Name = Activ_7
+End
+
+Boundary Condition 8
+  Name = Activ_8
+End
+
+Boundary Condition 9
+  Name = Activ_9
+End
+
+Boundary Condition 10
+  Name = Activ_10
+End
+
+Boundary Condition 11
+  Name = Activ_11
+End
+
+Boundary Condition 12
+  Name = HEAT_RESISTOR_1
+End
+
+Boundary Condition 13
+  Name = HEAT_RESISTOR_2
+End
+
+Boundary Condition 14
+  Name = Metal1_1
+End
+
+Boundary Condition 15
+  Name = Metal1_2
+End
+
+Boundary Condition 16
+  Name = Metal1_3
+End
+
+Boundary Condition 17
+  Name = Metal1_4
+End
+
+Boundary Condition 18
+  Name = Metal1_5
+End
+
+Boundary Condition 19
+  Name = Metal1_6
+End
+
+Boundary Condition 20
+  Name = Metal1_7
+End
+
+Boundary Condition 21
+  Name = Metal1_8
+End
+
+Boundary Condition 22
+  Name = Metal1_9
+End
+
+Boundary Condition 23
+  Name = Metal1_10
+End
+
+Boundary Condition 24
+  Name = Metal1_11
+End
+
+Boundary Condition 25
+  Name = Metal1_12
+End
+
+Boundary Condition 26
+  Name = Metal1_13
+End
+
+Boundary Condition 27
+  Name = Metal1_14
+End
+
+Boundary Condition 28
+  Name = Metal1_15
+End
+
+Boundary Condition 29
+  Name = Metal1_16
+End
+
+Boundary Condition 30
+  Name = Metal1_17
+End
+
+Boundary Condition 31
+  Name = Metal1_18
+End
+
+Boundary Condition 32
+  Name = Metal1_19
+End
+
+Boundary Condition 33
+  Name = Metal1_20
+End
+
+Boundary Condition 34
+  Name = Metal1_21
+End
+
+Boundary Condition 35
+  Name = Metal1_22
+End
+
+Boundary Condition 36
+  Name = Metal1_23
+End
+
+Boundary Condition 37
+  Name = Metal2_1
+End
+
+Boundary Condition 38
+  Name = Metal2_2
+End
+
+Boundary Condition 39
+  Name = Metal2_3
+End
+
+Boundary Condition 40
+  Name = Metal2_4
+End
+
+Boundary Condition 41
+  Name = Metal2_5
+End
+
+Boundary Condition 42
+  Name = Metal2_6
+End
+
+Boundary Condition 43
+  Name = Metal2_7
+End
+
+Boundary Condition 44
+  Name = Metal2_8
+End
+
+Boundary Condition 45
+  Name = Metal2_9
+End
+
+Boundary Condition 46
+  Name = Metal2_10
+End
+
+Boundary Condition 47
+  Name = Metal2_11
+End
+
+Boundary Condition 48
+  Name = Metal2_12
+End
+
+Boundary Condition 49
+  Name = Metal2_13
+End
+
+Boundary Condition 50
+  Name = Metal2_14
+End
+
+Boundary Condition 51
+  Name = Metal2_15
+End
+
+Boundary Condition 52
+  Name = Metal3_1
+End
+
+Boundary Condition 53
+  Name = Metal3_2
+End
+
+Boundary Condition 54
+  Name = Metal3_3
+End
+
+Boundary Condition 55
+  Name = Metal3_4
+End
+
+Boundary Condition 56
+  Name = Metal4_1
+End
+
+Boundary Condition 57
+  Name = Metal4_2
+End
+
+Boundary Condition 58
+  Name = Metal4_3
+End
+
+Boundary Condition 59
+  Name = Metal4_4
+End
+
+Boundary Condition 60
+  Name = Metal5_1
+End
+
+Boundary Condition 61
+  Name = Metal5_2
+End
+
+Boundary Condition 62
+  Name = Metal5_3
+End
+
+Boundary Condition 63
+  Name = Metal5_4
+End
+
+Boundary Condition 64
+  Name = Metal5_5
+End
+
+Boundary Condition 65
+  Name = Metal5_6
+End
+
+Boundary Condition 66
+  Name = MIM_1
+End
+
+Boundary Condition 67
+  Name = MIM_2
+End
+
+Boundary Condition 68
+  Name = MIM_3
+End
+
+Boundary Condition 69
+  Name = MIM_4
+End
+
+Boundary Condition 70
+  Name = TopMetal1_1
+End
+
+Boundary Condition 71
+  Name = TopMetal1_2
+End
+
+Boundary Condition 72
+  Name = TopMetal1_3
+End
+
+Boundary Condition 73
+  Name = TopMetal1_4
+End
+
+Boundary Condition 74
+  Name = TopMetal1_5
+End
+
+Boundary Condition 75
+  Name = TopMetal1_6
+End
+
+Boundary Condition 76
+  Name = TopMetal1_7
+End
+
+Boundary Condition 77
+  Name = TopMetal1_8
+End
+
+Boundary Condition 78
+  Name = TopMetal1_9
+End
+
+Boundary Condition 79
+  Name = TopMetal1_10
+End
+
+Boundary Condition 80
+  Name = TopMetal2_1
+End
+
+Boundary Condition 81
+  Name = TopMetal2_2
+End
+
+Boundary Condition 82
+  Name = TopMetal2_3
+End
+
+Boundary Condition 83
+  Name = TopMetal2_4
+End
+
+Boundary Condition 84
+  Name = TopMetal2_5
+End
+
+Boundary Condition 85
+  Name = Cont_1
+End
+
+Boundary Condition 86
+  Name = Cont_2
+End
+
+Boundary Condition 87
+  Name = Cont_3
+End
+
+Boundary Condition 88
+  Name = Cont_4
+End
+
+Boundary Condition 89
+  Name = Cont_5
+End
+
+Boundary Condition 90
+  Name = Cont_6
+End
+
+Boundary Condition 91
+  Name = Cont_7
+End
+
+Boundary Condition 92
+  Name = Cont_8
+End
+
+Boundary Condition 93
+  Name = Cont_9
+End
+
+Boundary Condition 94
+  Name = Cont_10
+End
+
+Boundary Condition 95
+  Name = Cont_11
+End
+
+Boundary Condition 96
+  Name = Cont_12
+End
+
+Boundary Condition 97
+  Name = Cont_13
+End
+
+Boundary Condition 98
+  Name = Cont_14
+End
+
+Boundary Condition 99
+  Name = EMITTER_CONTACT_1
+End
+
+Boundary Condition 100
+  Name = EMITTER_CONTACT_2
+End
+
+Boundary Condition 101
+  Name = EMITTER_CONTACT_3
+End
+
+Boundary Condition 102
+  Name = EMITTER_CONTACT_4
+End
+
+Boundary Condition 103
+  Name = EMITTER_CONTACT_5
+End
+
+Boundary Condition 104
+  Name = EMITTER_CONTACT_6
+End
+
+Boundary Condition 105
+  Name = EMITTER_CONTACT_7
+End
+
+Boundary Condition 106
+  Name = EMITTER_CONTACT_8
+End
+
+Boundary Condition 107
+  Name = EMITTER_CONTACT_9
+End
+
+Boundary Condition 108
+  Name = EMITTER_CONTACT_10
+End
+
+Boundary Condition 109
+  Name = Via1_1
+End
+
+Boundary Condition 110
+  Name = Via1_2
+End
+
+Boundary Condition 111
+  Name = Via1_3
+End
+
+Boundary Condition 112
+  Name = Via1_4
+End
+
+Boundary Condition 113
+  Name = Via1_5
+End
+
+Boundary Condition 114
+  Name = Via1_6
+End
+
+Boundary Condition 115
+  Name = Via1_7
+End
+
+Boundary Condition 116
+  Name = Via1_8
+End
+
+Boundary Condition 117
+  Name = Via1_9
+End
+
+Boundary Condition 118
+  Name = Via1_10
+End
+
+Boundary Condition 119
+  Name = Via1_11
+End
+
+Boundary Condition 120
+  Name = Via1_12
+End
+
+Boundary Condition 121
+  Name = Via1_13
+End
+
+Boundary Condition 122
+  Name = Via1_14
+End
+
+Boundary Condition 123
+  Name = Via1_15
+End
+
+Boundary Condition 124
+  Name = Via1_16
+End
+
+Boundary Condition 125
+  Name = Via1_17
+End
+
+Boundary Condition 126
+  Name = Via1_18
+End
+
+Boundary Condition 127
+  Name = Via1_19
+End
+
+Boundary Condition 128
+  Name = Via1_20
+End
+
+Boundary Condition 129
+  Name = Via1_21
+End
+
+Boundary Condition 130
+  Name = Via1_22
+End
+
+Boundary Condition 131
+  Name = Via1_23
+End
+
+Boundary Condition 132
+  Name = Via2_1
+End
+
+Boundary Condition 133
+  Name = Via2_2
+End
+
+Boundary Condition 134
+  Name = Via2_3
+End
+
+Boundary Condition 135
+  Name = Via2_4
+End
+
+Boundary Condition 136
+  Name = Via2_5
+End
+
+Boundary Condition 137
+  Name = Via2_6
+End
+
+Boundary Condition 138
+  Name = Via2_7
+End
+
+Boundary Condition 139
+  Name = Via2_8
+End
+
+Boundary Condition 140
+  Name = Via2_9
+End
+
+Boundary Condition 141
+  Name = Via2_10
+End
+
+Boundary Condition 142
+  Name = Via2_11
+End
+
+Boundary Condition 143
+  Name = Via2_12
+End
+
+Boundary Condition 144
+  Name = Via2_13
+End
+
+Boundary Condition 145
+  Name = Via2_14
+End
+
+Boundary Condition 146
+  Name = Via3_1
+End
+
+Boundary Condition 147
+  Name = Via3_2
+End
+
+Boundary Condition 148
+  Name = Via3_3
+End
+
+Boundary Condition 149
+  Name = Via3_4
+End
+
+Boundary Condition 150
+  Name = Via4_1
+End
+
+Boundary Condition 151
+  Name = Via4_2
+End
+
+Boundary Condition 152
+  Name = Via4_3
+End
+
+Boundary Condition 153
+  Name = Via4_4
+End
+
+Boundary Condition 154
+  Name = TopVia1_1
+End
+
+Boundary Condition 155
+  Name = TopVia1_2
+End
+
+Boundary Condition 156
+  Name = TopVia1_3
+End
+
+Boundary Condition 157
+  Name = TopVia1_4
+End
+
+Boundary Condition 158
+  Name = Vmim_1
+End
+
+Boundary Condition 159
+  Name = Vmim_2
+End
+
+Boundary Condition 160
+  Name = Vmim_3
+End
+
+Boundary Condition 161
+  Name = Vmim_4
+End
+
+Boundary Condition 162
+  Name = TopVia2_1
+End
+
+Boundary Condition 163
+  Name = TopVia2_2
+End
+
+Boundary Condition 164
+  Name = TopVia2_3
+End
+
+Boundary Condition 165
+  Name = TopVia2_4
+End
+
+Boundary Condition 166
+  Name = TopVia2_5
+End
+
+Boundary Condition 167
+  Name = TopVia2_6
+End
+
+Boundary Condition 168
+  Name = TopVia2_7
+End
+
+Boundary Condition 169
+  Name = TopVia2_8
+End
+
+Boundary Condition 170
+  Name = TopVia2_9
+End
+
+Boundary Condition 171
+  Name = TopVia2_10
+End
+
+Boundary Condition 172
+  Name = TopVia2_11
+End
+
+Boundary Condition 173
+  Name = source_205_1
+End
+
+Boundary Condition 174
+  Name = source_205_2
+End
+
+Boundary Condition 175
+  Name = source_204_1
+End
+
+Boundary Condition 176
+  Name = RPPD
+End
+
+Boundary Condition 177
+  Name = RSIL
+End
+
+Boundary Condition 178
+  Name = constanttemp_201
+End
+

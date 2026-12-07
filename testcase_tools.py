@@ -70,23 +70,24 @@ def result_vtu(testcase_dir, device, model):
                         "thermal_results_t0001.vtu")
 
 
-def export_thermal(gds, cell, stackup, out, region_size=1000.0):
+def export_thermal(gds, cell, stackup, out, region_size=1000.0, box=None):
     """klayout_em_export's thermal export (headless CLI) of cell in gds over a square region of region_size um,
-    centred on the cell: heat source per device on its own layer (202, 203, ...), region outline on 201. Writes out
-    (.gds), its _thermalmap.json and a .tsimcfg next to it; returns the CLI's result (keys gds, tsimcfg, report, ...).
-    Needs KLayout with klayout_em_export and PDK_ROOT (tools_env)."""
+    centred on the cell, or over box (x1, y1, x2, y2) in um if given: heat source per device on its own layer (202,
+    203, ...), region outline on 201. Writes out (.gds), its _thermalmap.json and a .tsimcfg next to it; returns the
+    CLI's result (keys gds, tsimcfg, report, ...). Needs KLayout with klayout_em_export and PDK_ROOT (tools_env)."""
     import subprocess
     import sys
-    import gdstk
     import tools_env
-    lib = gdstk.read_gds(gds)
-    top = next(c for c in lib.top_level() if c.name == cell)
-    (x1, y1), (x2, y2) = top.bounding_box()
-    cx, cy, h = (x1 + x2) / 2, (y1 + y2) / 2, region_size / 2
+    if box is None:
+        import gdstk
+        lib = gdstk.read_gds(gds)
+        top = next(c for c in lib.top_level() if c.name == cell)
+        (x1, y1), (x2, y2) = top.bounding_box()
+        cx, cy, h = (x1 + x2) / 2, (y1 + y2) / 2, region_size / 2
+        box = (cx - h, cy - h, cx + h, cy + h)
     request = {"command": "export_thermal", "gds": os.path.abspath(gds), "cell": cell,
                "stackup": os.path.abspath(stackup), "pdk": tools_env.pdk_sg13g2(),
-               "box": [round(cx - h, 3), round(cy - h, 3), round(cx + h, 3), round(cy + h, 3)],
-               "out": os.path.abspath(out)}
+               "box": [round(v, 3) for v in box], "out": os.path.abspath(out)}
     run = subprocess.run([sys.executable, tools_env.em_cli()], input=json.dumps(request), capture_output=True,
                          text=True)
     result = json.loads(run.stdout)
