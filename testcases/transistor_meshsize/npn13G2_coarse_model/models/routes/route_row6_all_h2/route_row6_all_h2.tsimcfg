@@ -1,0 +1,71 @@
+{
+    "application": "setupThermal",
+    "data_format": "1.0",
+    "saved_values": {
+        "unit": 1e-06,
+        "purpose": [
+            0,
+            20
+        ],
+        "GdsFile": "thermal_route_row6.gds",
+        "SubstrateFile": "../../../SG13G2_FEM_200um.xml",
+        "cellname": "row6",
+        "preprocess_gds": true,
+        "merge_polygon_size": 2.0,
+        "fill_factor_correction": true,
+        "margin": 0.0,
+        "meshsize_max": 100.0,
+        "variable_overrides": {
+            "total_thickness": 750
+        },
+        "iterative": true,
+        "device_heat_sources": "coarse",
+        "refined_cellsize": 2.0,
+        "sim_path": "",
+        "model_basename": "route_row6_all_h2"
+    },
+    "thermal": [
+        {
+            "source_layernum": 202,
+            "target_layername": "HEAT_TRANSISTOR",
+            "type": "source",
+            "power": 1e-05
+        },
+        {
+            "source_layernum": 203,
+            "target_layername": "HEAT_TRANSISTOR",
+            "type": "source",
+            "power": 1e-05
+        },
+        {
+            "source_layernum": 204,
+            "target_layername": "HEAT_TRANSISTOR",
+            "type": "source",
+            "power": 1e-05
+        },
+        {
+            "source_layernum": 205,
+            "target_layername": "HEAT_TRANSISTOR",
+            "type": "source",
+            "power": 1e-05
+        },
+        {
+            "source_layernum": 206,
+            "target_layername": "HEAT_TRANSISTOR",
+            "type": "source",
+            "power": 1e-05
+        },
+        {
+            "source_layernum": 207,
+            "target_layername": "HEAT_TRANSISTOR",
+            "type": "source",
+            "power": 1e-05
+        },
+        {
+            "source_layernum": 201,
+            "target_layername": "BACKSIDEGND",
+            "type": "constanttemp",
+            "temp": 298.0
+        }
+    ]
+}

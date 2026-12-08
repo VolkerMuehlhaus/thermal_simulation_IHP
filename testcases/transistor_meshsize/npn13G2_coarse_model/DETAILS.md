@@ -483,6 +483,94 @@ footprint (`mpa60_filled_fine_h<h>`, 0.1 mW), at h = 0.125, 0.0625 and 0.03125 �
   0.13.3 (issue 134, PR 135) retries on zero-volume elements too: with the default 5 µm, seed 2 meshed it (147,000
   nodes, 9 min for mesh and solve). The table has this run; the mean changed by 0.03 %, the peak by 0.4 %.
 
+### The tools' route
+
+Everything above was built by this folder's own scripts: they replace the heat bars by the footprint in the GDS and
+add `P · R_corr` afterwards. The tools now do both themselves (work package 6 of
+`setupThermal_integration_plan.md` in the repo root). The thermal export of klayout_em_export puts each transistor's
+footprint into the thermal map. The setting `settings['device_heat_sources'] = 'coarse'` makes gds2palace put the
+footprint in place of the heat bars when it builds the model. Its results command then writes the device
+temperatures, with `R_corr` from its device data, to `<model>_temperatures.csv`. This section checks that the tools
+give the same answer as the study.
+
+The route models (`build_models.py --part routes`, in `models/routes/`) are fresh thermal exports of `npn13G2_Nx4`,
+`row6` and `array30`, and of the 60 GHz PA (its 200 µm cut-out and its whole chip). Each is modelled with
+`device_heat_sources = 'coarse'` at h = 2 µm and nothing else of the method. `routes.py` compares the device
+temperatures with the fine models:
+
+- Nx4: the fine model extrapolated to h → 0 (`formula.csv`).
+- row6 and array30: the fine models at 0.0625 µm (`validation.csv`, `array.csv`). gds2palace's device data are
+  converged values, so each transistor's own gap between 0.0625 µm and converged (the single transistor's, from
+  `corrections.csv`, times its power) is added. The gap belongs to the transistor's own heat source; the heat of its
+  neighbours is converged at 0.0625 µm already.
+- The PA cut-out: its fine model, extrapolated (`mpa60.csv`).
+- The whole chip: its fine model (see "The fine reference of the whole chip" above).
+
+Largest error of the device temperature over the heated transistors of each model (`routes.csv`):
+
+| Model | Heated transistors | Mean | Peak | Expected (the method's own error) |
+| --- | ---: | ---: | ---: | --- |
+| npn13G2 Nx = 4 | 1 | −0.43 % | −0.38 % | |
+| row6, all heated | 6 | +0.11 % | −0.40 % | |
+| row6, one heated | 1 | −0.11 % | −0.13 % | |
+| array30, all at the same power per emitter | 30 | +0.46 % | −0.78 % | |
+| array30, mixed power | 30 | +0.51 % | −3.42 % | peak −3.51 % at a quarter of the power (point 13 below) |
+| PA, 200 µm cut-out | 1 | +5.32 % | +6.26 % | +5.35 % / +6.28 % (the wiring, point 11) |
+| PA, whole chip | 1 | +6.03 % | +7.07 % | +5.9 % / +6.9 % |
+
+The tools reproduce the study. Every transistor is within 0.8 %, apart from the two limits the study already
+found: the peak of a transistor with much less power than its neighbours, and wiring on the transistor. The
+remaining differences come from the mesh: the study's footprint models and the route models are different
+meshes of the same model.
+
+**The same model through setupThermal.** `routes_setupthermal.py` opens setupThermal's own window (offscreen) and
+loads the route model's `.tsimcfg` without the setting. It sets "Device heat sources" to `coarse` as the combo box
+does. For the whole chip it also removes the per-source mesh sizes, so that setupThermal has to give the resistors
+their mesh itself. The model script setupThermal writes has the same settings and heat sources as the route model's.
+The device table setupThermal makes from the solved run shows the same device temperatures as the CSV. This
+was checked for Nx4, row6 (all heated), the PA cut-out and the whole chip (both models below; it gave the
+three resistors their mesh sizes, note "finer mesh at 3 resistors"). `python -m setupEM.thermal_results`
+and gds2palace's own results command (`python -m gds2palace.util_thermal_devices`) write identical CSVs for all
+route models.
+
+**The same model through EMStudio.** EMStudio (unmodified, commit 0e78504) writes a thermal model from its template
+`scripts/elmer_thermal_model.py`: it fills in the top-level variables, writes its settings grid as `settings[...]`
+lines and its thermal table as heat sources. `routes_emstudio.py` fills the template the same way from the route
+models, with `device_heat_sources` as an extra settings line, and runs it through Elmer and the results command
+(`models/routes_emstudio/`). The template reads only purpose 0 of the GDS (`read_gds(purposelist=[0])`); the thermal
+export writes purposes 0 and 20. As it is, the device temperatures differ from setupThermal's by at most 0.09 %
+(Nx4, row6 all and one heated). With `purposelist=[0, 20]` they are identical. Every transistor was coarse in both.
+
+**Linux.** The six models without the whole chip, solved again on hpz2 (Ubuntu, Elmer 26.2, the same tool
+branches): the heated transistors within 0.06 % of the Windows results. The unheated neighbours in row6 differ by
+up to 0.2 %, on a rise of 1 to 2 mK.
+
+**The whole chip with its resistors.** The PA has three resistors (one rhigh, two rppd) besides the transistor. In a
+coarse model they stay detailed, and setupThermal gives each a mesh of an eighth of its width: 0.625, 0.312 and
+0.375 µm here (`testcases/resistors/Rth_vs_PDK`, "How coarse the mesh at a resistor can be"). Two models of the chip
+with its openings filled: the transistor alone heated (`route_mpa60_chip_one_h2`), and all four heat sources at
+0.1 mW (`route_mpa60_chip_all_h2`). Both meshed and solved in 9 minutes (two at once on the laptop): the
+first 3D mesh failed at the stacked edges and the retry with seed 2 passed, as for the study's chip model. 152,227
+nodes, against 135,211 for the study's model of the same chip with the resistors at 2 µm: the three resistors cost
+about 17,000 nodes. The transistor's Rth is 1332 / 1488 K/W (mean / peak), the study's footprint + `R_corr` 1329 /
+1486 K/W. With all four heated, the resistors rise by 0.33 K (rhigh), 0.43 and 0.75 K (rppd) at 0.1 mW, and the
+transistor by 0.144 K, 0.010 K of it from the resistors. There is no fine reference for the resistors on the chip;
+their mesh rule was checked on single resistors.
+
+Tools: gds2palace, setupEM and klayout_em_export on their `coarse-thermal` branches (commits cbdc25b, dc39b62,
+9acd2c6), Elmer 26.2.
+
+**Which PA layout.** The study used `FMD_QNC_60_ghz_mpa_filled.gds` from
+`P:/IHP/Palace_EM/testcases_klayout_plugin/FMD_60GHz_MPA/`. A file of the same name in
+`D:/Palace_testcases/klayout_export/` has the openings of its ground planes filled, and its export is a different
+layout (Metal2 175,654 µm² against 109,521 µm²). Set `MPA60_GDS` to the one on P:. With it, the route's fresh exports
+are identical to the study's (`gds_diff.py`: no differences, the whole chip and the cut-out).
+
+The chip layout with filled openings (`layout/thermal_mpa60_filled.gds`) is from 2026-12-07. `fill_ground_holes` of
+the current gds2palace_mcp (0.11.3 with gds_prepare_for_EM 1.10) no longer finds the 748 repeated openings in Metal2
+of the same export; it fills only Metal3's 993. So `layout/thermal_mpa60_route_filled.gds` is that older file, with
+the thermal map of the route export. The two exports are identical, and their maps differ only by the footprint.
+
 ## What we learn
 
 1. A coarse mesh on the real heat bars makes the npn13G2 40 % to 50 % too cool at h = 2 µm, by an amount that
@@ -522,6 +610,9 @@ footprint (`mpa60_filled_fine_h<h>`, 0.1 mW), at h = 0.125, 0.0625 and 0.03125 �
 13. Thirty heated transistors of mixed size in one model come out as right as one: within 0.5 % (mean). The peak of
     a transistor with much less power than its neighbours is too low, by up to 3.6 % at a quarter of their power:
     a milder form of point 6.
+14. The tools do the method themselves: a thermal export, `device_heat_sources = 'coarse'` and the results command
+    give the study's device temperatures within 0.8 %, through a gds2palace script, setupThermal and EMStudio's
+    template, on Windows and Linux. EMStudio's template should read purposes 0 and 20 (0.09 % with 0 only).
 
 ## Open questions
 
@@ -592,6 +683,14 @@ python make_figures.py
 
 # 5. The half-space estimate (numpy only, about a minute)
 python halfspace_estimate.py
+
+# 6. The tools' route: fresh exports and models (KLayout as in step 1; with MPA60_GDS also the PA), solve,
+#    compare; setupThermal's window; EMStudio's template (EMSTUDIO: the EMStudio repo; Elmer on the PATH)
+python build_models.py --part routes
+python ../../../run_models.py models/routes/*
+python routes.py
+python routes_setupthermal.py route_npn13G2_Nx4_h2 route_row6_all_h2 route_mpa60_cutout_h2 route_mpa60_chip_all_h2
+python routes_emstudio.py
 ```
 
 The model names are `npn13G2_Nx<N>_<variant>_h<h>` (variant fine, trans, fp5 or bars) in `models/Nx<N>/`, and
@@ -635,6 +734,11 @@ What the files are:
 | `validation.csv` | every transistor of the validation: fine, footprint, footprint + `P · R_corr`, F · footprint, errors |
 | `array.csv` | every transistor of array30: fine, footprint, footprint + `P · R_corr`, errors |
 | `formula.csv` | `R_corr` by calculation against the FEM models, npn13G2, npn13G2L and npn13G2V, every footprint, Nx and h |
+| `routes.py`, `routes.csv` | the tools' route against the fine models |
+| `routes_setupthermal.py` | the route models through setupThermal's window: script and device table |
+| `routes_emstudio.py` | the route models through EMStudio's thermal template, with purposes 0 and 0, 20 |
+| `models/routes/`, `models/routes_emstudio/` | the route models (the whole chip's are not in git) |
+| `layout/thermal_route_<cell>.gds`, `layout/mpa60_cutout_route.gds` | the route's fresh exports, footprints in the map |
 | `halfspace_estimate.py` | the half-space estimate of the coupling between neighbours |
 | `../../../testcase_tools.py` | `r_corr`, `footprint_rth`, `halfspace_rth` and `rth_npn13G2`: `R_corr` by calculation (the formulas themselves are in `gds2palace.util_thermal_devices`) |
 

@@ -65,6 +65,7 @@ extrapolated to 0). These are the layouts:
 | (d) A real design: the npn13G2 Nx = 10 of a 60 GHz PA, in a 200 µm cut-out with all its wiring | 5 % to 6.5 % too hot (mean 5.3 % to 5.6 %, peak 6.3 % to 6.5 %). With only the pcell's own metal in the same cut-out: within 0.6 %. |
 | (e), (f) Heated transistors in the densest spots of two real designs (a row of six Nx = 1 at 11 µm pitch, two Nx = 10 end to end) | within 0.6 % of the fine model at h = 2 µm and 0.8 % at h = 5 µm, mean and peak (with `R_corr` from the fine models; the formula adds up to 0.5 %) |
 | (g) 30 heated transistors in one model (Nx = 1 to 10 mixed, 26 × 10 µm pitch), all at the same power per emitter or each at 0.25 to 2 times that | within 0.5 % (mean) at h = 1 and 2 µm; peak within 0.7 %, except for transistors with much less power than their neighbours: down to −3.6 % at a quarter of the power |
+| (h) The tools themselves: thermal export with footprints, `device_heat_sources = 'coarse'` and gds2palace's results command, through a gds2palace script, setupThermal and EMStudio's template, Windows and Linux (the models of (a), (e) and (g), the PA cut-out and the whole PA) | the same as above: within 0.8 %, except for the two limits (low power, wiring) |
 | Mesh sizes | h = 0.5 to 5 µm |
 
 ## Limits

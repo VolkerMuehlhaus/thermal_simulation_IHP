@@ -3,6 +3,8 @@
 # (models/mpa60_cutout/, models/mpa60_nowiring/) and mpa60.csv.
 layout/thermal_mpa60*
 models/mpa60/
+models/routes/route_mpa60_chip*/
+routes_setupthermal/
 
 # Meshes and result fields stay out of git: gmsh .msh, the ElmerGrid mesh folders and the .vtu files (which hold
 # the mesh again). Together they are nearly all of the models' size. The temperatures (<model>_temperatures.csv),

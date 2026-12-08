@@ -511,6 +511,27 @@ package 2 and for the PA cut-out (`models/mpa60_cutout/` of `npn13G2_coarse_mode
 whole chip (`models/mpa60/`, +5.9 % and +6.9 %) stays on this machine. Nothing of either goes into the tool repos,
 a test fixture, an issue or a pull request (decision 14).
 
+Done on 2026-12-08, with the `coarse-thermal` branches (no release yet): gds2palace cbdc25b, setupEM dc39b62,
+klayout_em_export 9acd2c6, EMStudio main 0e78504 unmodified. In `npn13G2_coarse_model`: `build_models.py --part
+routes` (fresh exports, footprints in the map; models in `models/routes/`), `routes.py` (against the fine models,
+`routes.csv`), `routes_setupthermal.py` (setupThermal's window, offscreen: script and device table),
+`routes_emstudio.py` (EMStudio's template, filled as EMStudio fills it). Results (DETAILS.md, "The tools' route"):
+
+- gds2palace script, coarse at 2 µm: Nx4 −0.43 / −0.38 % (mean / peak), row6 within 0.4 %, array30 within 0.8 %
+  apart from the known low-power peak (−3.42 %, the study −3.51 %), PA cut-out +5.32 / +6.26 % (expected +5.35 /
+  +6.28 %), whole PA +6.03 / +7.07 % (expected +5.9 / +6.9 %).
+- setupThermal: same script as the route model (settings and heat sources), same device temperatures in its table;
+  `setupEM.thermal_results` and gds2palace's results command write identical CSVs.
+- EMStudio: with the template's `purposelist=[0]` at most 0.09 % from setupThermal's result; with `[0, 20]`
+  identical. Worth a line in the work package 7 pull request (the template should read purpose 20 too).
+- hpz2 (Linux): the six route models within 0.06 % of the laptop's (heated transistors).
+- The whole PA with its three resistors detailed (mesh w/8: 0.625, 0.312, 0.375 µm): meshes and solves in 9 minutes
+  (152,227 nodes, about 17,000 more than with the resistors at 2 µm; first 3D mesh failed, seed 2 passed);
+  setupThermal gives the resistors these mesh sizes itself, and its script and table match.
+- Found on the way: the study's PA must be the file on P: (`D:/Palace_testcases/klayout_export/` has a copy with
+  filled openings); `fill_ground_holes` of gds2palace_mcp 0.11.3 no longer finds the Metal2 openings of the chip
+  export that it filled on 2026-12-07 (not followed up).
+
 ### 7. EMStudio: keywords and the results call
 
 A pull request to IHP-GmbH/EMStudio, only when the user asks. The route already works without it (work

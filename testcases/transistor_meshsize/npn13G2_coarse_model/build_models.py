@@ -40,6 +40,18 @@ wiring check, in models/mpa60_nowiring/: the cut-out with all its metal and vias
 by the metal of the isolated pcell (layout/thermal_npn13G2_Nx10.gds), moved onto the transistor
 (layout/mpa60_nowiring.gds, _trans.gds).
 
+The tools' route (part routes, work package 6 of setupThermal_integration_plan.md), in models/routes/: fresh thermal
+exports of npn13G2_Nx4, row6 and array30 (layout/thermal_route_<cell>.gds, with the footprints in the thermal map),
+modelled with gds2palace's setting device_heat_sources = 'coarse' at h = 2 um: the export's heat bars stay in the
+GDS, gds2palace puts the footprint in their place. Model name: route_<cell>[_<case>]_h2. With MPA60_GDS also the
+PA cut-out: a fresh whole-chip export (layout/thermal_mpa60_route.gds, not in git), cut out as in part mpa60
+(layout/mpa60_cutout_route.gds), model route_mpa60_cutout_h2. And the whole chip with its ground plane openings
+filled (layout/thermal_mpa60_route_filled.gds: layout/thermal_mpa60_filled.gds, made by hand, see DETAILS.md, with the
+map of the route export, which has the footprint; not in git), models
+route_mpa60_chip_{one,all}_h2 (not in git): the transistor alone heated, or all four heat sources (0.1 mW each).
+Its three resistors stay detailed, with the mesh size setupThermal gives them (gds2palace detailed_mesh_sizes, an
+eighth of their width); routes_setupthermal.py checks that setupThermal writes the same.
+
 The thermal export drops layer 26/0; the TRANS rectangles come from the layout the export was made from
 (testcase_tools.trans_footprints). A footprint goes on Activ, not on HEAT_TRANSISTOR: HEAT_TRANSISTOR is the top
 40 nm of Activ, and a footprint larger than the drawn Activ would lie on the oxide (STI) next to it.
@@ -49,7 +61,7 @@ with fill factor correction. The power is 0.01 mW per emitter, not the 1 mW used
 the transistor alone, at 298 K.
 
 Run with the palace venv:  python build_models.py [--part calibration validation array npn13G2L npn13G2V mpa60
-                                                 mpa60_cutout]
+                                                 mpa60_cutout routes]
 Needs KLayout with the klayout_em_export package and PDK_ROOT (see SETUP.md in the repo root), and setupEM 0.22.0
 or newer. make_cells.py (KLayout) makes the layouts.
 """
@@ -366,12 +378,97 @@ def build_mpa60_cutout():
         write_nowiring(CUTOUT_GDS[variant], out, pcell_gds, move)
     cutout_models("mpa60_nowiring", NOWIRING_GDS)
 
+ROUTE_H = 2.0                                # um, mesh size at the heat sources of the route models
+ROUTE_SETTINGS = {"device_heat_sources": "coarse"}
+
+
+def build_routes():
+    """The tools' route: fresh exports with footprints, models with device_heat_sources = 'coarse' (see above)."""
+    cell = "npn13G2_Nx4"
+    result, config = export(cell, name=f"route_{cell}")
+    (layer, nx), = devices(result["gds"])
+    write("routes", f"route_{cell}_h{ROUTE_H:g}", config, result["gds"], ROUTE_H, {}, {layer: nx * POWER_PER_EMITTER},
+          ROUTE_SETTINGS)
+    result, config = export("row6", name="route_row6")
+    devs = devices(result["gds"])
+    for case in CASES:
+        powers = {layer: nx * POWER_PER_EMITTER if case == "all" or i == CLUSTERS["row6"]["heated_one"] else 0.0
+                  for i, (layer, nx) in enumerate(devs)}
+        write("routes", f"route_row6_{case}_h{ROUTE_H:g}", config, result["gds"], ROUTE_H, {}, powers, ROUTE_SETTINGS)
+    result, config = export(ARRAY, name=f"route_{ARRAY}")
+    sources = array_sources(result["gds"])
+    for case in ARRAY_CASES:
+        write("routes", f"route_{ARRAY}_{case}_h{ROUTE_H:g}", config, result["gds"], ROUTE_H, {},
+              array_powers(case, sources), ROUTE_SETTINGS)
+    gds = os.environ.get(MPA60["env"], "")
+    if not os.path.isfile(gds):
+        print(f"  no PA cut-out: {MPA60['env']} is not set")
+        return
+    import gdstk
+    top = next(c for c in gdstk.read_gds(gds).top_level() if c.name == MPA60["cell"])
+    (x1, y1), (x2, y2) = top.bounding_box()
+    result, _ = export(MPA60["cell"], gds, "mpa60_route", (x1, y1, x2, y2))
+    with open(os.path.splitext(result["gds"])[0] + "_thermalmap.json", encoding="utf-8") as f:
+        npn, = [s for s in json.load(f)["sources"] if s["pcell"] == MPA60["pcell"]]
+    bx1, by1, bx2, by2 = npn["bbox_um"]
+    cutout = os.path.join(LAYOUT, "mpa60_cutout_route.gds")
+    write_cutout(result["gds"], ((bx1 + bx2) / 2, (by1 + by2) / 2), CUTOUT, cutout)
+    with open(os.path.splitext(cutout)[0] + "_thermalmap.json", encoding="utf-8") as f:
+        thermal_map = json.load(f)
+    sources = thermal_map["sources"]
+    config = {"application": "setupThermal", "data_format": "1.0",
+              "saved_values": {"unit": 1e-6, "purpose": [0, 20], "cellname": thermal_map["cellname"],
+                               "preprocess_gds": True},
+              "thermal": [{"source_layernum": s["layer"], "target_layername": s["target_layer"], "type": "source",
+                           "power": 0.0} for s in sources]
+              + [{"source_layernum": thermal_map["outline_layer"], "target_layername": "BACKSIDEGND",
+                  "type": "constanttemp", "temp": T_BACKSIDE}]}
+    others = [s["layer"] for s in sources if s["layer"] != npn["layer"]]
+    powers = {s: 0.0 for s in others}
+    powers[npn["layer"]] = MPA60["nx"] * POWER_PER_EMITTER
+    write("routes", f"route_mpa60_cutout_h{ROUTE_H:g}", config, cutout, ROUTE_H, {}, powers,
+          dict(ROUTE_SETTINGS, refined_cellsize_override=[[f"source_{s}", H_UNHEATED] for s in others]))
+    build_chip_routes()
+
+
+CHIP_FILLED = os.path.join(LAYOUT, "thermal_mpa60_route_filled.gds")
+
+
+def build_chip_routes():
+    """The whole chip, openings filled: route_mpa60_chip_one_h2 (the transistor at 0.1 mW, the rest at 0 W) and
+    route_mpa60_chip_all_h2 (all heat sources at 0.1 mW); the resistors' mesh from gds2palace's device data."""
+    from gds2palace import util_thermal_devices, util_thermal_map
+    if not os.path.isfile(CHIP_FILLED):
+        print(f"  no whole-chip routes: {CHIP_FILLED} is missing (see DETAILS.md)")
+        return
+    tmap = util_thermal_map.read_thermal_map(os.path.splitext(CHIP_FILLED)[0] + "_thermalmap.json")
+    sources = tmap["sources"]
+    layers = [s["layer"] for s in sources]
+    widths = util_thermal_devices.heat_shape_widths(CHIP_FILLED, layers, tmap["cellname"])
+    sizes = util_thermal_devices.detailed_mesh_sizes(util_thermal_devices.read_device_data(tmap.get("technology")),
+                                                     tmap, widths)
+    npn, = [s["layer"] for s in sources if s["pcell"] == MPA60["pcell"]]
+    config = {"application": "setupThermal", "data_format": "1.0",
+              "saved_values": {"unit": 1e-6, "purpose": [0, 20], "cellname": tmap["cellname"],
+                               "preprocess_gds": True},
+              "thermal": [{"source_layernum": s["layer"], "target_layername": s["target_layer"], "type": "source",
+                           "power": 0.0} for s in sources]
+              + [{"source_layernum": tmap["outline_layer"], "target_layername": "BACKSIDEGND",
+                  "type": "constanttemp", "temp": T_BACKSIDE}]}
+    override = [[f"source_{layer}", h] for layer, h in sorted(sizes.items()) if h < ROUTE_H]
+    for case in ("one", "all"):
+        power = MPA60["nx"] * POWER_PER_EMITTER
+        powers = {layer: power if case == "all" or layer == npn else 0.0 for layer in layers}
+        write("routes", f"route_mpa60_chip_{case}_h{ROUTE_H:g}", config, CHIP_FILLED, ROUTE_H, {}, powers,
+              dict(ROUTE_SETTINGS, refined_cellsize_override=override))
+
+
 if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser(description="Build the npn13G2 coarse-model models")
-    parts = ["calibration", "validation", "array"] + list(CHECK_DEVICES) + ["mpa60", "mpa60_cutout"]
-    parser.add_argument("--part", nargs="+", choices=parts, default=[p for p in parts if p != "mpa60"],
-                        help="default: all parts but mpa60, which needs the design (MPA60_GDS)")
+    parts = ["calibration", "validation", "array"] + list(CHECK_DEVICES) + ["mpa60", "mpa60_cutout", "routes"]
+    parser.add_argument("--part", nargs="+", choices=parts, default=[p for p in parts if p not in ("mpa60", "routes")],
+                        help="default: all parts but mpa60, which needs the design (MPA60_GDS), and routes")
     args = parser.parse_args()
     if "calibration" in args.part:
         for nx in NX_LIST:
@@ -390,3 +487,5 @@ if __name__ == "__main__":
         build_mpa60()
     if "mpa60_cutout" in args.part:
         build_mpa60_cutout()
+    if "routes" in args.part:
+        build_routes()

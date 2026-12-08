@@ -1,0 +1,68 @@
+Metadata for SaveScalars file: mesh/../thermal_sources.dat
+Elmer version: 26.2
+Elmer revision: ec425e40a
+Elmer compilation date: 2026-11-23
+Solver input file: case.sif
+File started at: 2026/12/08 17:58:04
+ 
+Variables in columns of matrix: 
+   1: body int mean: temperature mask source_202
+   2: body max: temperature mask source_202
+   3: body int mean: temperature mask source_203
+   4: body max: temperature mask source_203
+   5: body int mean: temperature mask source_204
+   6: body max: temperature mask source_204
+   7: body int mean: temperature mask source_205
+   8: body max: temperature mask source_205
+   9: body int mean: temperature mask source_206
+  10: body max: temperature mask source_206
+  11: body int mean: temperature mask source_207
+  12: body max: temperature mask source_207
+  13: body int mean: temperature mask source_208
+  14: body max: temperature mask source_208
+  15: body int mean: temperature mask source_209
+  16: body max: temperature mask source_209
+  17: body int mean: temperature mask source_210
+  18: body max: temperature mask source_210
+  19: body int mean: temperature mask source_211
+  20: body max: temperature mask source_211
+  21: body int mean: temperature mask source_212
+  22: body max: temperature mask source_212
+  23: body int mean: temperature mask source_213
+  24: body max: temperature mask source_213
+  25: body int mean: temperature mask source_214
+  26: body max: temperature mask source_214
+  27: body int mean: temperature mask source_215
+  28: body max: temperature mask source_215
+  29: body int mean: temperature mask source_216
+  30: body max: temperature mask source_216
+  31: body int mean: temperature mask source_217
+  32: body max: temperature mask source_217
+  33: body int mean: temperature mask source_218
+  34: body max: temperature mask source_218
+  35: body int mean: temperature mask source_219
+  36: body max: temperature mask source_219
+  37: body int mean: temperature mask source_220
+  38: body max: temperature mask source_220
+  39: body int mean: temperature mask source_221
+  40: body max: temperature mask source_221
+  41: body int mean: temperature mask source_222
+  42: body max: temperature mask source_222
+  43: body int mean: temperature mask source_223
+  44: body max: temperature mask source_223
+  45: body int mean: temperature mask source_224
+  46: body max: temperature mask source_224
+  47: body int mean: temperature mask source_225
+  48: body max: temperature mask source_225
+  49: body int mean: temperature mask source_226
+  50: body max: temperature mask source_226
+  51: body int mean: temperature mask source_227
+  52: body max: temperature mask source_227
+  53: body int mean: temperature mask source_228
+  54: body max: temperature mask source_228
+  55: body int mean: temperature mask source_229
+  56: body max: temperature mask source_229
+  57: body int mean: temperature mask source_230
+  58: body max: temperature mask source_230
+  59: body int mean: temperature mask source_231
+  60: body max: temperature mask source_231
