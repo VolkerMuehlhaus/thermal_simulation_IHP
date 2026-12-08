@@ -5,15 +5,23 @@
 Per model folder, in that folder: the model script <model>.py (gds2palace and gmsh, without the gmsh window), then
 ElmerSolver in elmer_model/<model>_data, then python -m setupEM.thermal_results <model>.tsimcfg, which writes
 <model>_temperatures.csv. Options: --mesh-only, --solve-only (an existing mesh), --results-only.
+--lanes N runs N models at once, each in its own process with one thread, its output in <model folder>/run_models.log
+(on hpz2: at most 16 lanes, the number of physical cores).
 Run with the Python of the venv that has gds2palace and setupEM.
 """
 import argparse
+import concurrent.futures
 import glob
 import os
+import platform
 import runpy
 import subprocess
 import sys
 import time
+
+if platform.system() == "Linux":
+    # Without it ElmerSolver hangs when started from an ssh shell (hwloc's GL plug-in probes X displays)
+    os.environ.setdefault("HWLOC_COMPONENTS", "-gl")
 
 
 def mesh_without_gui(script):
@@ -60,6 +68,17 @@ def run(folder, steps):
     print(f"=== {model}: {time.time() - t0:.0f} s\n", flush=True)
 
 
+def run_in_lane(folder, step_args):
+    """One model folder in its own process (this script without --lanes), output to <folder>/run_models.log, with
+    one thread for gmsh and Elmer, so that the lanes don't compete for cores. Returns (folder, ok, seconds)."""
+    env = dict(os.environ, OMP_NUM_THREADS="1")
+    t0 = time.time()
+    with open(os.path.join(folder, "run_models.log"), "w") as log:
+        result = subprocess.run([sys.executable, os.path.abspath(__file__)] + step_args + [folder],
+                                stdout=log, stderr=subprocess.STDOUT, env=env)
+    return folder, result.returncode == 0, time.time() - t0
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("folders", nargs="*", help="model folders (models/<device>/<model>)")
@@ -68,6 +87,7 @@ def main():
     only.add_argument("--solve-only", action="store_true", help="only ElmerSolver and the results")
     only.add_argument("--results-only", action="store_true", help="only <model>_temperatures.csv")
     only.add_argument("--_mesh", help=argparse.SUPPRESS)
+    parser.add_argument("--lanes", type=int, default=1, help="models run at once (default 1)")
     args = parser.parse_args()
     if args._mesh:
         mesh_without_gui(os.path.abspath(args._mesh))
@@ -83,6 +103,24 @@ def main():
     if not folders:
         parser.error(f"no model folders in {' '.join(args.folders)}")
     failed = []
+    if args.lanes > 1:
+        step_args = (["--mesh-only"] if args.mesh_only else ["--solve-only"] if args.solve_only
+                     else ["--results-only"] if args.results_only else [])
+        t0 = time.time()
+        with concurrent.futures.ThreadPoolExecutor(args.lanes) as pool:
+            jobs = [pool.submit(run_in_lane, os.path.abspath(f), step_args) for f in folders]
+            for done, job in enumerate(concurrent.futures.as_completed(jobs), 1):
+                folder, ok, seconds = job.result()
+                print(f"[{done}/{len(folders)}, {time.time() - t0:.0f} s] {'ok    ' if ok else 'FAILED'} "
+                      f"{seconds:5.0f} s  {folder}", flush=True)
+                if not ok:
+                    failed.append(folder)
+        folders_done = len(folders)
+        if failed:
+            print(f"{len(failed)} of {folders_done} model(s) failed (see run_models.log in each):\n  "
+                  + "\n  ".join(failed))
+            sys.exit(1)
+        return
     for folder in folders:          # a failed model does not stop the others
         try:
             run(folder, steps)

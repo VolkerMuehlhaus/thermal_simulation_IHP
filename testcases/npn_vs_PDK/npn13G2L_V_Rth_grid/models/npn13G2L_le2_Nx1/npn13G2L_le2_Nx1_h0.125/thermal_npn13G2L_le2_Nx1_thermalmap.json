@@ -1,0 +1,40 @@
+{
+  "note": "layer = marker layer of the heat source in the exported GDS and the .tsimcfg; device = the layout device (pcell name@x,y in dbu of its cell); instance = its name in the schematic (from LVS), if known, lvs_name = the same as in the LVS database (no element letters, upper case). area_um2 = heat area; heat_area_from: shapes (the PDK's heat shapes), rule (none drawn, e.g. an older PDK: the same rectangles from the device's layers) or bbox (the device's bounding box: a larger area, a lower peak temperature); from_pdk = not bbox. outline_layer: the region outline, for boundaries chosen in setupThermal. unheated_poly_um2 = a resistor's polysilicon outside its heated body (the heads, without the contacts), drawn unheated on its target layer; 0 when not drawn (other devices, or a stackup without that layer). emitter_contact_um2 = an npn's emitter windows, drawn on the stackup's emitter contact layer (the emitter's direct connection to Metal1); 0 when not drawn (other devices, or a stackup without that layer).",
+  "format": 1,
+  "technology": "ihp_sg13",
+  "gds": "thermal_npn13G2L_le2_Nx1.gds",
+  "cellname": "npn13G2L_le2_Nx1",
+  "target_layer": "Activ",
+  "outline_layer": 201,
+  "lvsdb": null,
+  "user_markers": [],
+  "sources": [
+    {
+      "layer": 202,
+      "device": "npn13G2L@0,0",
+      "pcell": "npn13G2L",
+      "params": {
+        "model": "npn13G2l",
+        "Nx": "1",
+        "le": "2.0u",
+        "we": "0.07u"
+      },
+      "bbox_um": [
+        0.0,
+        0.0,
+        7.8,
+        8.2
+      ],
+      "area_um2": 0.357,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_TRANSISTOR",
+      "unheated_poly_um2": 0.0,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": null,
+      "lvs_name": null
+    }
+  ]
+}

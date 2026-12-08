@@ -1,7 +1,9 @@
 # Plan: device temperatures from coarse chip models, for gds2palace scripts, setupThermal and EMStudio
 
 Status: plan, nothing implemented. Written 2026-12-08; rewritten the same day so that the method doesn't need
-setupEM (see "Decisions").
+setupEM, revised the same day after a review against the code of all five repos (see "Decisions", 6 to 9), and the
+open decisions settled the same day (10 to 15). The fine models for npn13G2L and npn13G2V of work package 1 are
+done.
 
 ## Goal
 
@@ -10,13 +12,15 @@ temperature of every transistor as if each had been meshed finely (0.03 µm). To
 functions in the study repo `thermal_simulation_IHP` (`testcase_tools.py`). This plan moves the method into the
 tools, so that it works on three routes:
 
-1. **A plain gds2palace model script**, run from the command line, then one results command.
-2. **setupThermal** (setupEM): a setting in the GUI, the device table after the run.
-3. **IHP EMStudio**: a thermal model built in EMStudio, the device table after the run.
+1. **A plain gds2palace model script**, run from the command line: one setting in the script, then one results
+   command.
+2. **setupThermal** (setupEM): the same setting in the GUI, the device table after the run.
+3. **IHP EMStudio**: the same setting in the model script, the results command after the run.
 
-The method and its device data therefore live in gds2palace, which all three routes already use. setupEM and
-EMStudio only offer the choice and show the result. Users who do only EM simulation must not see any of it: no
-new stackup files or folders, no new settings in EM models, nothing in the EM documentation.
+The method and its device data therefore live in gds2palace, which all three routes already use. gds2palace also
+builds the coarse model itself, so that no script writer has to. setupEM and EMStudio only offer the choice and
+show the result. Users who do only EM simulation must not see any of it: no new stackup files or folders, no new
+settings in EM models, nothing in the EM documentation.
 
 Out of scope for now: several chips in one model, resistors and MOSFETs, transient runs.
 
@@ -29,6 +33,8 @@ section "Results so far that affect new work". The code is in `testcase_tools.py
 1. **Footprint instead of heat bars.** In the coarse model each transistor's heat bars are replaced by one
    rectangle: the pcell's `TRANS` shape (GDS 26/0), as a heat source on the stackup layer `Activ` (not
    `HEAT_TRANSISTOR`: that is 40 nm on STI oxide outside the drawn `Activ`). The transistor's power goes into it.
+   Nothing else changes: the emitter windows on `EMITTER_CONTACT` and all other shapes of the transistor stay, as
+   in the validated models.
 2. **Correction per transistor.** The device's temperature rise is the footprint's mean rise plus `P · R_corr`:
 
    ```text
@@ -49,7 +55,8 @@ section "Results so far that affect new work". The code is in `testcase_tools.py
 The code is about 120 lines (`_rect_pair_integral`, `halfspace_rth`, `footprint_rth`, `r_corr`, `device_rise`,
 `kirchhoff_rise`, `stackup_table`, `table_value`) and needs only `math`, `numpy` and `xml.etree`.
 
-Accuracy to state in the tools' documentation:
+Results of the test cases. They go into the guides as results of these named cases, with a link to the study, not
+as the accuracy of the tool, and not into any tool message (decision 9):
 
 | Case | Error of the device temperature |
 | --- | --- |
@@ -63,6 +70,11 @@ Accuracy to state in the tools' documentation:
 The constants are fitted to gds2palace meshes and to the IHP SG13G2 stackup whose silicon follows the table
 `Si_vs_T_IHP` (83 W/(m K) at 300 K). They don't transfer to another stackup or mesher without a new fit.
 
+Fit conditions (they go into the device data file): gds2palace 0.13.2 with commit ec40eca, the mesh growth around
+heat sources `THERMAL_MESH_GROWTH = 0.3`, `merge_polygon_size` 2 with `fill_factor_correction`, `meshsize_max` 100,
+substrate 750 µm. A later change to gds2palace's meshing around heat sources shifts the mesh factor without any
+error, so it needs the guard of work package 4.
+
 ## Technology dependence
 
 Everything validated so far is for IHP SG13G2 with one stackup. Other technologies will follow and need their own
@@ -72,9 +84,9 @@ follows comes from a data set per technology.
 | Item | SG13G2 value | Generic or per technology |
 | --- | --- | --- |
 | Half-space formula, Kirchhoff transform, `R_corr` = `Rth_device` − footprint term | | generic (code) |
-| Footprint shape of a device | `TRANS` 26/0 rectangle; fallback bars' box grown to ≥ 5 µm | per technology (klayout_em_export `tech/<name>.py`) |
-| Stackup layer of a footprint | `Activ` | per technology |
-| Stackup layer of the detailed heat shapes | `HEAT_TRANSISTOR` | per technology (exists: `heat_targets`) |
+| Footprint shape of a device | `TRANS` 26/0 rectangle; fallback bars' box grown to ≥ 5 µm | per technology (klayout_em_export `tech/<name>.py`), written into the thermal map |
+| Stackup layer of a footprint | `Activ` | per technology (klayout_em_export tech module), written into the thermal map |
+| Stackup layer of the detailed heat shapes | `HEAT_TRANSISTOR` | per technology (exists: `heat_targets` in the klayout_em_export tech module) |
 | Which devices have a coarse model | npn13G2, npn13G2L, npn13G2V | per technology (device data) |
 | `Rth_device` per device type and size, mean and peak | 9594 · Nx^−0.846, 10593 · Nx^−0.842 (npn13G2) | per technology (device data), fitted on one stackup |
 | Substrate conductivity at the reference and its k(T) table | 83 W/(m K), `Si_vs_T_IHP` | read from the model's stackup for the Kirchhoff transform; the device data names the table it was fitted with |
@@ -102,6 +114,8 @@ Rules that follow:
   device type and size (`Rth_device`), a set of footprints at several `h` (mesh factor), a sweep of power and
   backside temperature (share). Whether the half-space form of the footprint term holds must be checked again where
   the substrate differs (e.g. SOI, a thin or layered substrate): it is validated for bulk silicon only.
+- Each device entry of the data file names the correction model it uses (`halfspace_footprint` today). A later
+  device class with other physics (resistors: the heat is in the oxide) then adds a model, not a new file format.
 - No SG13G2 device or layer names in generic code of any tool (gds2palace, setupEM, EMStudio, klayout_em_export),
   only in klayout_em_export's `tech/ihp_sg13.py` and in the device data file.
 
@@ -111,49 +125,75 @@ The pipeline splits into parts that live in different places:
 
 | Part | Where | Used by |
 | --- | --- | --- |
-| Footprint geometry in the export | klayout_em_export (tech module), thermal map key `footprints` | all routes |
-| Model uses footprints instead of heat bars | the script writer: setupThermal, EMStudio's thermal table, a hand-written script (helper in gds2palace) | per route |
+| Footprint rectangle of each device | klayout_em_export (tech module), key `footprint` in the device's entry of the thermal map | all routes |
+| Coarse model: footprints instead of heat shapes | gds2palace, when the model is built, from the setting `device_heat_sources` and the thermal map | all routes |
+| Device identity, method and mesh size per heat source | gds2palace: `thermal_sources.json` in the run folder, written when the model is built | all routes |
 | Temperature per heat source after the solve | gds2palace: written by every thermal run | all routes |
 | `R_corr` and Kirchhoff transform per device, device data | gds2palace, hidden thermal layer | all routes |
-| Results command and CSV | gds2palace (`python -m ...`) | command line; setupEM and EMStudio call it |
-| Choice detailed/coarse, device table | setupThermal, EMStudio | GUIs |
+| Results command and CSV | gds2palace (`python -m gds2palace.util_thermal_devices <run folder>`) | command line; setupEM and EMStudio call it |
+| The setting, the device table | setupThermal (combo box, table), EMStudio (settings grid, log) | GUIs |
+
+What goes into the GDS and what into the thermal map (decision 7): the GDS holds what is physically there and what
+a person places or has to see (stackup layers, the detailed heat shapes, hand-drawn markers and boundaries). The
+map holds what belongs to a device and follows from a rule (identity, parameters, the footprint rectangle).
+gds2palace builds such derived shapes itself. Model scripts get no shape lines: setupEM writes the script from its
+GUI state and EMStudio patches it by regex, so shape lines would have no home in either GUI.
 
 Keeping it out of sight of EM users:
 
-- The device data lives inside the gds2palace package (e.g. `gds2palace/thermal_data/ihp_sg13.json`), not in
-  `XML_stackup/` and not next to the stackups: the stackup choice looks as it does today.
-- The module (`gds2palace/thermal_devices.py`) and the results command are documented only in the thermal guide
+- The device data lives inside the gds2palace package (`workflow/gds2palace/thermal_data/ihp_sg13.json`, so that
+  a wheel and a checkout find it the same way), not in `XML_stackup/` and not next to the stackups: the stackup
+  choice looks as it does today.
+- The module (`workflow/gds2palace/util_thermal_devices.py`, not re-exported by the package, like
+  `util_thermal_map`) is documented only in the thermal guide
   (`more_examples/thermal_simulation_using_Elmer/Elmer_Thermal_Workflow.md`), not in the EM user guide or AGENTS.md's
   EM sections.
-- Only thermal runs write the new files, into their own run folder. EM models get no new settings.
+- The setting `device_heat_sources` is read only by `create_elmer_thermal`. Only thermal runs write the new files,
+  into their own run folder. EM models get no new settings.
 
 ## Choosing between detailed and coarse models
 
 The user chooses when the model is set up, not at export time, so that one export serves both and a model can be
 switched without going back to KLayout.
 
-- **Export writes both.** Per device: the detailed heat shapes on its marker layer (as today) and the footprint on
-  a second marker layer. The footprints go under a separate key `footprints` in the thermal map, not into `sources`
-  and not as source rows in the `.tsimcfg`: there they would show up as missing or ambiguous devices in gds2palace's
-  `apply_powers` and as extra devices in today's temperature table. The `.tsimcfg` written by the export stays
-  detailed. Devices without a footprint rule have none.
-- **setupThermal** has one setting, "Device heat sources": `detailed` (default, today's behaviour) or `coarse`
-  (footprints, with correction), stored in the `.tsimcfg`. `coarse` is offered only when the thermal map has
-  footprints and a device data file exists for its technology.
-- **EMStudio**: the same choice when its thermal table is filled from a thermal map (work package 4).
-- **A hand-written script**: a gds2palace helper turns the thermal map into heat-source rows, detailed or
-  footprints, with the powers by device name (as `util_thermal_map` does today for powers).
-- **Per device** as a later step: keep single devices detailed in a coarse model (the device under study fine, the
-  rest of the chip coarse). The physics allows it; it has not been validated in the study repo, so validate before
-  offering it.
-- **Guidance next to the choice:** detailed needs about 0.03 µm at the heat shapes (0.125 µm is 6–11 % too cool)
-  and suits single devices and cells up to a few hundred µm; coarse needs 2 µm and suits chips. Propose 2 µm for
-  coarse, and warn at detailed sources meshed coarser than about 0.06 µm. The results record the choice per device
-  in the CSV (`method`).
-- Open point for work package 1: whether the emitter windows on `EMITTER_CONTACT` must be absent in a coarse
-  model. They are drawn on a stackup layer, so they can't be switched by a source row. If the validated coarse
-  models had none, coarse mode must leave that layer out (or the export puts them on a marker layer that only
-  detailed mode maps).
+- **One setting, in gds2palace:** `settings['device_heat_sources'] = 'detailed'` (default, today's behaviour) or
+  `'coarse'` (footprints, with correction).
+- **The heat source rows don't change with the mode.** The thermal table (setupThermal, EMStudio) and the
+  `add_heatsource` lines of a script always name the devices' own marker layers with their powers, as the export
+  writes them. So everything that joins by the device's layer keeps working in both modes: Load powers
+  (`util_thermal_map.apply_to_tsimcfg`), the re-export in KLayout (it carries the powers by `sources[].layer`), the
+  "(missing in layout)" hints, the device table.
+- **What gds2palace does with `coarse`:** for each heat source whose layer has a `footprint` in the thermal map,
+  it replaces the polygons of that layer by the footprint rectangle and takes the target layer from the footprint
+  (`Activ` for SG13G2), before it builds the source boxes (`add_thermal_sources` uses the bounding box of each
+  polygon, so the model is the same as the validated ones; work package 0 proves it). The body keeps its name
+  `source_<layer>`. All other shapes stay, the emitter windows included.
+- **Checks when the model is built**, as errors: the thermal map is missing (the message names the path); a
+  device's heat shapes in the GDS don't lie inside its footprint (stale or wrong map; the test `trans_footprints`
+  uses in the study); two footprints overlap or touch (never validated). Reported, not errors: devices without a
+  footprint, or with a footprint cut by the region box, stay detailed.
+- **Finding the map** (decision 13): `<gds stem>_thermalmap.json` next to the GDS, the convention setupEM already
+  uses in three places. `read_gds` stores the file name and its `mirror`, `offset_x`, `offset_y` on the polygon
+  object it returns, which reaches `create_elmer_thermal` through `settings['allpolygons']`; so no route needs a
+  new line. `settings['thermal_map']` overrides the path. The stored transform is kept for the later "several
+  chips" step (decision 7); for now a map with a GDS read with an offset or mirror is refused with a message.
+- **setupThermal:** a combo box "Device heat sources", stored like any other setting (setupEM writes every saved
+  value into the script as `settings[...]`, which is the mechanism here). `coarse` is offered only when the
+  thermal map has footprints and a device data file exists for its technology. Older `.tsimcfg` files without it
+  are `detailed`.
+- **EMStudio:** its settings grid shows every setting found in the script, so the line works without any EMStudio
+  change; a line in `keywords/elmer_thermal.csv` adds the tooltip and the "Add setting" entry (work package 7).
+- **A hand-written script:** the one line.
+- **Per device** as a later step: a second setting that lists devices kept detailed in a coarse model (the device
+  under study fine, the rest of the chip coarse). The swap is per source, so nothing else changes. The study has
+  this only with unheated detailed resistors next to a footprint (the PA models); a heated detailed device next to
+  a heated footprint must be validated before it is offered.
+- **Default** (decision 10): `detailed`, also for new models. No automatic switch and no hint by region size.
+- **Guidance next to the choice** (no study figures in GUI text): detailed needs a fine mesh at the heat shapes,
+  whose size the user checks by a convergence run, and suits single devices and cells; coarse needs `h` ≤ 2 µm at
+  the footprints (the range of the fitted data) and suits chips. Propose 2 µm for coarse. No warning with a mesh
+  size limit for detailed sources: the study measured such a limit for npn13G2 only, so a number in the tool would
+  be a guess (decision 10). The results record the choice per device in the CSV (`method`).
 
 ## What exists in the tools today
 
@@ -162,193 +202,315 @@ Code survey of 2026-12-08. Repos on this machine:
 | Repo | Path | Relevant code |
 | --- | --- | --- |
 | klayout_em_export 0.6.1 | `D:\github-claude\klayout_em_export` | `python/klayout_em_export/thermal.py` (`heat_sources`, `export_thermal`, `write_tsimcfg`, thermal map `MAP_FORMAT = 1`), `tech/ihp_sg13.py` (`heat_area`, `heat_targets`, `emitter_contacts`), `tools/em_cli.py` (`export_thermal`) |
-| gds2palace 0.13.3 | `D:\github-claude\gds2palace_ihp_sg13g2` | `workflow/gds2palace/util_thermal_map.py`, `util_elmer.py` (`write_elmer_thermal_file`), `util_simulation_setup.py` (`create_elmer_thermal`), `scripts/thermal_summary.py` |
+| gds2palace 0.13.3 | `D:\github-claude\gds2palace_ihp_sg13g2` | `workflow/gds2palace/util_thermal_map.py`, `util_elmer.py` (`write_elmer_thermal_file`), `util_simulation_setup.py` (`create_elmer_thermal`, `add_thermal_sources`), `scripts/thermal_summary.py` |
 | setupEM 0.22.1 | `D:\github-claude\setupEM` | `src/setupEM/thermal_results.py` (`source_temperatures`, `device_temperatures`, CSV), `setupThermal.py` (GUI), `script_writer.py` |
-| EMStudio | `D:\github\EMStudio` (IHP-GmbH; `main` = GitHub 0e78504) | `src/elmerThermalUi.cpp`, `scripts/elmer_thermal_model.py`, `src/runPalace.cpp`, `scripts/field_io.py` |
+| EMStudio | `D:\github\EMStudio` (IHP-GmbH; `main` = GitHub 0e78504) | `src/elmerThermalUi.cpp`, `scripts/elmer_thermal_model.py`, `keywords/elmer_thermal.csv`, `src/runPalace.cpp`, `scripts/field_io.py` |
 | thermal_simulation_IHP | `D:\github\thermal_simulation_IHP` | `testcase_tools.py`: `trans_footprints`, `halfspace_rth`, `footprint_rth`, `r_corr`, `rth_npn13G2`, `kirchhoff_rise`, `device_rise`, `stackup_table` |
 
 - **Dependencies:** setupEM, EMStudio and gds2palace_mcp use gds2palace; gds2palace uses none of them.
   klayout_em_export uses neither (it starts setupThermal as a program). setupEM installs only with its whole GUI
   stack (PySide6, pyvista, ...), so code in setupEM can't be the base for the other routes.
-- **klayout_em_export** writes one marker layer per device (202, 203, …) with the PDK's heat shapes, a `.tsimcfg`
-  (`application: setupThermal`, `data_format 1.0`) and `<name>_thermalmap.json` (`format 1`; per source `layer`,
-  `device`, `pcell`, `params`, `bbox_um`, `area_um2`, `heat_area_from`, `target_layer`, `instance`, `lvs_name`, ...).
-  The export drops layer 26/0. Nothing uses `TRANS` today.
+- **klayout_em_export** writes one marker layer per device (202, 203, …; no upper limit, stackup numbers skipped)
+  with the PDK's heat shapes, a `.tsimcfg` (`application: setupThermal`, `data_format 1.0`) and
+  `<name>_thermalmap.json` (`format 1`, top-level `technology`; per source `layer`, `device`, `pcell`, `params`,
+  `bbox_um`, `area_um2`, `heat_area_from`, `target_layer`, `cut_by_region`, `instance`, `lvs_name`, ...). `params`
+  are strings with units and differ between pcells and static cells (`'0.9u'`, `'0.90u'`). The export drops layer
+  26/0. Nothing uses `TRANS` today. The emitter windows go onto the stackup layer `EMITTER_CONTACT` (322), not onto
+  a marker layer. `tests/test_thermal.py` fixes the source layers (line 90) and refuses any other layer in 201..299
+  (line 101); `panel.py` repeats the export's layer count.
 - **gds2palace** already reads the sidecars: `util_thermal_map.py` (standard library only) reads the thermal map
-  (refuses a newer `format`), matches a power list to devices and writes the powers into a `.tsimcfg`
-  (`python -m gds2palace.util_thermal_map`). A thermal model names its Elmer bodies `source_<layer>` and
-  `constanttemp_<layer>`; `write_elmer_thermal_file` writes `thermal_results.dat` (min/max temperature, SaveScalars),
-  `thermal_heatflow.dat` (heat flow per boundary) and `thermal_results*.vtu`. `thermal_summary` prints min/max,
-  input power and heat flow per boundary; nothing per heat source.
+  (refuses a newer `format`, ignores unknown keys), matches a power list to devices and writes the powers into a
+  `.tsimcfg` (`python -m gds2palace.util_thermal_map`). A thermal model names its Elmer bodies `source_<layer>`
+  (one body per source layer) and `constanttemp_<layer>`; `write_elmer_thermal_file` writes `thermal_results.dat`
+  (min/max temperature, SaveScalars), `thermal_heatflow.dat` (heat flow per boundary) and `thermal_results*.vtu`.
+  `thermal_summary` prints min/max, input power and heat flow per boundary; nothing per heat source.
+  - The model script reads the GDS itself; `create_elmer_thermal` gets the polygons, not the file name. Shapes can
+    be added by code (`all_polygons_list.add_rectangle`, `add_polygon`; used in tests only).
+  - A thermal run folder holds no record of the GDS, the stackup, the map or the powers (the EM path has
+    `port_information.json`).
+  - An Elmer model stops at 999 volume groups, heat sources and stackup layers together.
+  - `scripts/` is not a package: `gds2palace.scripts.*` exists only in an installed wheel (a hand-kept list in
+    `pyproject.toml`), not in a checkout, and `thermal_summary.py` is standard library only on purpose.
+  - AGENTS.md and CHANGES tell users to put heat sources on `HEAT_TRANSISTOR`, not on `Activ`.
 - **setupEM**: `thermal_results.py` is Qt-free. `source_temperatures` gives the volume-weighted mean and the
   hottest node of each `source_*` body from `mesh/mesh.names` and the VTU (meshio); `device_temperatures` joins
   them with the map and the `.tsimcfg` powers; `python -m setupEM.thermal_results <model>.tsimcfg` writes
   `<model>_temperatures.csv` (columns `instance, device, pcell, layer, power_W, T_mean_K, T_max_K, dT_mean_K,
   dT_max_K`). The study repo reads these columns; they must keep their meaning. `script_writer.thermal_script_text`
-  is Qt-free but has no command line. `read_thermal_map` and the heat-flow reader exist in both setupEM and
-  gds2palace.
+  is Qt-free but has no command line; it writes every saved value into the script as `settings[...]`.
+  `read_thermal_map` and the heat-flow reader exist in both setupEM and gds2palace, and the two map readers differ
+  (gds2palace raises and refuses a newer format; setupEM returns `None` for any problem).
+  - `source_temperatures` reads the single newest `thermal_results*.vtu`. With MPI Elmer writes one per partition,
+    so from the code the device table then covers one partition only. Not run yet: check it in work package 0.
+  - A `.tsimcfg` loses unknown keys inside a `thermal[]` row on every save, and `data_format` is never checked.
 - **EMStudio** runs gds2palace Elmer thermal models from a script template (`scripts/elmer_thermal_model.py`) and a
   thermal objects table (type, power or temperature, source layer, target layer; `src/elmerThermalUi.cpp`). When
-  the table is written back into the script, each `add_heatsource` keeps only `power`, `source_layernum` and
-  `target_layername`: device information must not live in extra arguments of these calls. It reads no `.tsimcfg`
-  or thermal map (it writes `.simcfg` for its own EM export; a `.simcfg` import with a GUI-free reader and a
-  command line, PR #53, was closed unmerged). Thermal results are field views of the VTU only. Its thermal keywords
-  lack `refined_cellsize_override`, `stacked_edge_refinement` and `mesh_random_seed`.
+  the table is written back into the script (on load and on every Save and Run), each `heatsource` keeps only
+  `power`, `source_layernum` and `target_layername`: device information must not live in extra arguments of these
+  calls. Its settings grid shows every setting found in the script; a keyword needs one line in a CSV file
+  (`heat_flux_output` was added that way, commit 77b6999). It reads no `.tsimcfg` or thermal map (it writes
+  `.simcfg` for its own EM export; a `.simcfg` import, PR #53, was closed unmerged after the maintainer disliked
+  it). Thermal results are field views of the VTU only; there is no table or CSV view, and the Results page is
+  hidden for thermal. Its thermal keywords lack `refined_cellsize_override`, `stacked_edge_refinement` and
+  `mesh_random_seed`. Its thermal template reads `purposelist=[0]`, the export writes purposes 0 and 20. One
+  maintainer pushes to `main` daily; there are no releases.
 - No document describes the sidecar formats (`.tsimcfg`, `_thermalmap.json`) for all their readers.
 
 ## Work packages
 
 Do them in this order. Each ends with tests and can be merged on its own.
 
-### 1. klayout_em_export: footprint export
+### 0. Checks before coding, and the sidecar specification
 
-- The export writes the footprint of each device next to its detailed heat shapes. No mode switch in KLayout.
-  - Technology interface, optional per technology module: `footprint_area(layout, device)` returning (Region, how)
-    or nothing, and `FOOTPRINT_TARGET`. For `tech/ihp_sg13.py`: the device's `TRANS` (26/0) rectangle on `Activ`;
-    fallback without `TRANS`: the heat shapes' bounding box grown to at least 5 µm in x and y (up to 4.4 % off on
-    long emitter rows: report it in the export result). A technology without the function exports as today.
-  - Footprints go on their own marker layers, after the detailed ones; the `.tsimcfg` stays detailed.
-  - Emitter windows: check `npn13G2_coarse_model/build_models.py` (`footprint_layouts`, `TARGET`) for what the
-    validated coarse models did, and do the same.
-- Thermal map: a new top-level list `footprints`, one entry per footprint: `layer`, the device it belongs to (same
-  `device`/`instance` as in `sources`), `footprint_um` `[x1, y1, x2, y2]`, `target_layer`, `footprint_from`
-  (`shape` or `bbox`). `sources` stays unchanged, so today's readers keep working; `MAP_FORMAT` stays 1 if they
-  ignore the new key (check gds2palace `util_thermal_map` and setupEM `thermal_results`). Update `MAP_NOTE`.
-- `em_cli.py` (`export_thermal`): the result lists the devices with and without a footprint.
+Three checks, about half a day. They decide the design; if one fails, come back to the user.
+
+1. **Footprint from coordinates.** Build npn13G2 Nx = 4 at h = 2 µm from the detailed export, with the `TRANS`
+   rectangle put in by code in place of the heat shapes. It must give the footprint temperature of the study's
+   `trans` model.
+2. **Temperature per body from Elmer.** SaveScalars per `source_*` body, volume-weighted mean and maximum, with 1
+   and 4 MPI processes, against setupEM's `source_temperatures`. The same runs show whether setupEM's VTU reader
+   misses partitions with MPI. If it does, tell the user: that is a bug in released setupEM.
+   Result for the VTU part (2026-12-08, npn13G2V 5 µm Nx = 8, h = 0.031 µm, 150k nodes): it does. With MPI,
+   `source_temperatures` reads the newest partition file only (mean rise +4.3 % with 4 ranks, −8.3 % with 8). Read
+   the pieces listed in the run's `.pvtu` (an index without data) instead: then all rank counts match serial within
+   0.03 %. Still to check: SaveScalars per body.
+3. **EMStudio.** A thermal script with `settings['device_heat_sources'] = 'coarse'` through load, Save and Run in
+   the unmodified EMStudio: the line must survive.
+
+Then the specification, before any code, as a section of the gds2palace thermal guide:
+
+- `.tsimcfg`, `_thermalmap.json` (with `footprint`), `thermal_sources.json`, `thermal_sources.dat`, the device
+  data file, the CSV. For each: who writes it, who reads it, its `format` number.
+- One rule for all: readers ignore unknown keys; a writer raises `format` only when an old reader would compute
+  something wrong.
+- One example thermal map with footprints as a test fixture in klayout_em_export (the export must produce it) and
+  the same file in gds2palace (the reader and the coarse model must accept it), kept identical by the existing
+  `tests/test_sibling_copies.py`.
+
+### 1. gds2palace: the method and the device data
+
+No dependency on the other packages.
+
+- **`workflow/gds2palace/util_thermal_devices.py`**: port from `testcase_tools.py` without changing the numerics:
+  `_rect_pair_integral`, `halfspace_rth`, `footprint_rth`, `r_corr`, `stackup_table`, `table_value`,
+  `kirchhoff_rise`, `device_rise`. Generic: no technology value in code. Not re-exported by the package.
+- **Device data** `workflow/gds2palace/thermal_data/<technology>.json` (package data, not in `XML_stackup/`;
+  add it to `pyproject.toml` and `tests/test_package_data.py`), found by the thermal map's `technology` (no check
+  of the model's stackup). It has a `format` number, every item of the table in "Technology dependence", the fit
+  conditions, and for each pcell: the correction model (`halfspace_footprint`), the `Rth_device` rule (mean and
+  peak), its range of validity, the silicon share, the reference conditions (298 K, 0.01 mW per emitter), the mesh
+  factor (0.956, 0.272), k = 83 and the silicon table's name. Give the source of every value (test case and commit
+  of `thermal_simulation_IHP`). One rule type: `power_law` in Nx, with one (a, p) per device, or one per emitter
+  length for devices with a length parameter (interpolated in the length).
+  - npn13G2: the power law above, Nx = 1–10.
+  - npn13G2L and npn13G2V (decision 11): fine models exist only for a few sizes
+    (`testcases/npn_vs_PDK/npn13G2L_V_vs_PDK`: npn13G2L 2.5 µm Nx = 1, 2, 4 and 1.0 µm Nx = 1; npn13G2V 5 µm
+    Nx = 1, 2, 4, 8 and 1.0, 2.5 µm Nx = 1). Done on 2026-12-08: `testcases/npn_vs_PDK/npn13G2L_V_Rth_grid` has
+    fine models of the whole pcell range (layout rules 6.1.1: npn13G2L 1.0–2.5 µm, Nx 1–4; npn13G2V 1.0–5.0 µm,
+    Nx 1–8; lengths in 0.5 µm steps; 88 cells). Enter them as a power law in Nx per emitter length, as for
+    npn13G2 (`power_laws.csv` of that test case: a and p, mean and peak; the cells within 0.6 % mean, 1.6 % peak),
+    interpolated between grid lengths with log(a) and p linear over log(length) (left-out test across 1 µm: within
+    0.9 % mean, 1.6 % peak). The rule type is then `power_law` with a length table of (a, p); no `table` of cells.
+    Outside the PDK range: no correction (decision 11). Do not use the PDK's Rth formula for npn13G2V (37 % below to
+    57 % above simulation).
+  - Device parameters come from the map as strings with units: parse them in one place
+    (`util_thermal_map.parse_power` already reads `0.9u`).
+- Tests (no Elmer run): the study repo commits `<model>_temperatures.csv` for every model. Take the footprint
+  temperatures of a few coarse models as fixtures (npn13G2 Nx = 1, 4, 10 at h = 1 and 2 µm; one heated case from
+  `npn13G2_Rth_vs_T_and_P` at 125 °C) and check the device temperature against the fine models' converged values.
+  Expected: within 0.8 % at 298 K, 1 % (mean) and 3 % (peak) heated.
+
+### 2. Study repo uses the ported functions
+
+The proof of the port, so it comes right after it.
+
+- `thermal_simulation_IHP/testcase_tools.py` imports the ported functions from `gds2palace.util_thermal_devices`
+  and keeps thin wrappers under the old names; raise the gds2palace minimum there, in `check_setup.py` and
+  `SETUP.md`.
+- `make_figures.py` of `npn13G2_coarse_model` must print the same results table as before.
+- Add a model with many heated footprints (a few tens of npn13G2 from the open PDK) to `npn13G2_coarse_model`:
+  the largest validated model has 6 heated transistors, and the chip is the goal.
+
+### 3. klayout_em_export: the footprint in the thermal map
+
+- No new layers and no mode switch in KLayout. The exported GDS and `.tsimcfg` stay as they are.
+- Technology interface, optional per technology module: `footprint_area(layout, device)` returning (Region, how)
+  or nothing, and `FOOTPRINT_TARGET`. For `tech/ihp_sg13.py`: the device's `TRANS` (26/0) rectangle on `Activ`;
+  fallback without `TRANS`: the heat shapes' bounding box grown to at least 5 µm in x and y. A technology without
+  the function exports as today.
+- Thermal map: each entry of `sources` gets an optional key
+  `"footprint": {"rect_um": [x1, y1, x2, y2], "target_layer": "Activ", "from": "shape" | "bbox"}`, and
+  `"cut_by_region": true` inside it when the region box cut the footprint. `MAP_FORMAT` stays 1 (both readers
+  ignore unknown keys). Update `MAP_NOTE`.
+- The export result (`em_cli.py` `export_thermal`, and the report in the panel) lists: devices with and without a
+  footprint, footprints from the fallback, footprints that overlap or touch, footprints cut by the region, and the
+  number of heat sources (gds2palace's limit is 999 volume groups per model).
 - Tests: `tests/test_thermal.py`, `tests/test_cli.py`. The footprint of an exported `npn13G2` Nx = 4 must give the
   same rectangle as `testcase_tools.trans_footprints` in the study repo. The generic technology (`tech/generic.py`)
-  must export unchanged.
+  must export unchanged. The shared fixture of work package 0.
 
-### 2. gds2palace: temperatures per heat source and device temperatures
+### 4. gds2palace: coarse models, run-folder files and the results command
 
 Hidden thermal layer: nothing changes for EM models.
 
-- **Temperature per heat source in every thermal run.** First check whether Elmer can compute it: SaveScalars
-  operators per body, restricted to the `source_*` bodies, giving the volume-weighted mean and the maximum per
-  body, also with several MPI processes. If yes, `write_elmer_thermal_file` adds them and every run writes
-  `thermal_sources.dat` (+ `.names`), whatever GUI or script started it. If not, move setupEM's
-  `source_temperatures` (VTU via meshio) into gds2palace, with meshio as an optional install for thermal users.
-  Either way the result must equal setupEM's `source_temperatures` on the committed models. (This is only about the
-  numbers for the device table; the 3D display keeps reading the VTU as today.)
-- **`thermal_sources.json` in the run folder**, written when the model is built: per heat source the body name,
-  source layer, target layer, power, bounding box and the mesh size used there (`refined_cellsize` or its
-  `refined_cellsize_override`). Post-processing then needs nothing but the run folder, and no GUI has to pass the
-  mesh size on.
-- **`gds2palace/thermal_devices.py`**: port from `testcase_tools.py` without changing the numerics:
-  `_rect_pair_integral`, `halfspace_rth`, `footprint_rth`, `r_corr`, `stackup_table`, `table_value`,
-  `kirchhoff_rise`, `device_rise`. Generic: no technology value in code.
-- **Device data** `gds2palace/thermal_data/<technology>.json` (package data, not in `XML_stackup/`), found by the
-  thermal map's `technology` (no check of the model's stackup), with every item of the table in "Technology
-  dependence" and, for each pcell, the `Rth_device` rule (mean and peak), its range of validity, the silicon
-  share, the reference conditions (298 K, 0.01 mW per emitter), the mesh factor (0.956, 0.272), k = 83 and the
-  silicon table's name. Give the source of every value (test case and commit of `thermal_simulation_IHP`).
-  - npn13G2: the power law above, Nx = 1–10.
-  - npn13G2L and npn13G2V: values exist only for a few sizes (`testcases/npn_vs_PDK/npn13G2L_V_vs_PDK`, and the
-    `npn13G2_coarse_model` results for 2.5 µm and 5 µm emitters). Enter them as a table keyed by Nx and emitter
-    length. Outside the table: no correction, and say so. Do not use the PDK's Rth formula for npn13G2V (37 %
-    below to 57 % above simulation).
-- **Results command**: `python -m gds2palace.scripts.thermal_summary <run folder> [--map <name>_thermalmap.json]
-  --csv` writes `<model>_temperatures.csv`: setupEM's columns (same meaning), and for a footprint with device data
-  `T_device_mean_K`, `T_device_max_K`, `dT_device_mean_K`, `dT_device_max_K`, `R_corr_mean_K_per_W`,
-  `R_corr_max_K_per_W` and `method` (`fine`, `not corrected`, `footprint`, `footprint, no device data`,
-  `footprint, unheated`). The device identity comes from the map's `footprints` and `sources`; without a map, from
-  a small device list by layer (JSON or CSV). The substrate table is read from the model's stackup.
-- **Warnings** in the output and as CSV comment lines, not as errors: `h` > 2 µm at a footprint; footprint from the fallback (`footprint_from` = `bbox`); device outside the
-  range of its data; always one line on the wiring error (5–7 % too hot when metal is wired onto the transistor).
-- **Helper for scripts**: from a thermal map, the heat-source rows (detailed or footprints) with powers by device
-  name, for hand-written scripts and for EMStudio.
+- **The setting `device_heat_sources`** and the swap, as described in "Choosing between detailed and coarse
+  models", with its checks. The map reader is `util_thermal_map.read_thermal_map` (give it UTF-8).
+- **`thermal_sources.json` in the run folder**, written when the model is built, with a `format` number: the
+  stackup file, the thermal map used (if any), the lowest boundary temperature, and per heat source the body name,
+  source layer, target layer, power, method (`detailed` or `coarse`), footprint W and L, the mesh size used there
+  (`refined_cellsize` or its `refined_cellsize_override`), and from the map `instance`, `device`, `pcell`,
+  `params`, `technology` and where the footprint came from. Post-processing then needs nothing but the run folder,
+  and no GUI has to pass anything on. Keyed by device and instance, the layer is one more field: this keeps the
+  door open for a later step away from one layer per device.
+- **Temperature per heat source in every thermal run**, by the way work package 0 found: `write_elmer_thermal_file`
+  adds SaveScalars per `source_*` body and every run writes `thermal_sources.dat` (+ `.names`); or, if Elmer can't,
+  setupEM's `source_temperatures` (VTU via meshio) moves into gds2palace, reads all partitions, and meshio becomes
+  an optional install for thermal users. Either way the result must equal setupEM's `source_temperatures` on the
+  committed models. (This is only about the numbers for the device table; the 3D display keeps reading the VTU.)
+- **Results command**: `python -m gds2palace.util_thermal_devices <run folder> [--csv <path>]`, and the same as a
+  function that returns the rows (setupEM calls it; later the way back to the circuit simulator does). It writes
+  `<model>_temperatures.csv` into the run folder unless a path is given: setupEM's columns (same meaning), and for
+  a coarse device `T_device_mean_K`, `T_device_max_K`, `dT_device_mean_K`, `dT_device_max_K`,
+  `R_corr_mean_K_per_W`, `R_corr_max_K_per_W`. Two more columns for all rows: `method` (`detailed` or `coarse`) and
+  `note` (empty, or the reason why a value is missing or uncertain, without commas: `no device data`, `outside the
+  data range`, `unheated`, `footprint from bounding box`, `detailed source in a coarse model`). A coarse device
+  without data keeps its footprint temperature in `T_mean_K`/`T_max_K` (the body's temperature, as for every row)
+  and leaves all `T_device_*`, `dT_device_*` and `R_corr_*` columns empty: an uncorrected footprint temperature is
+  too cool and must never appear as a device temperature (decision 11). The peak columns of an unheated device stay
+  empty. The substrate table is read from the model's stackup. A hand-made model
+  without a KLayout export uses a hand-written thermal map; there is no second device list format.
+- **Messages** in the output and as CSV comment lines, not as errors, and without figures the tool didn't compute
+  for this model (decision 9): `h` > 2 µm at a footprint; footprint from the fallback; device without data or
+  outside the range of its data; detailed sources in a coarse model (their temperature depends on the mesh); and
+  always one line that metal connected to a transistor is not part of the correction and that the result is then
+  on the hot side, with a pointer to the thermal guide (decision 12).
+- **Finding the map** as in decision 13: `read_gds` stores the file name and transform on the returned object
+  (a few attribute assignments, nothing else changes). It is one of the shared functions of the two GDS readers:
+  add the same lines to the openEMS copy and run `tests/test_sibling_copies.py`.
+- **Guard for the mesh factor**: one test with the marker `elmer` (it exists): the Nx = 4 footprint model at
+  h = 2 µm against its stored device temperature. Run it before a release that touched the meshing around heat
+  sources. A comment at `THERMAL_MESH_GROWTH` and a line in AGENTS.md name the refit (`build_models.py --part
+  calibration`, `run_models.py`, `make_figures.py` in the study repo).
 - **One reader each**: `read_thermal_map` and the heat-flow reader in gds2palace; setupEM uses them.
-- **Sidecar spec**: a short section in the thermal guide describing `.tsimcfg`, `_thermalmap.json` (with
-  `footprints`) and the run-folder files (`thermal_sources.dat`, `thermal_sources.json`, the CSV), for setupEM,
-  EMStudio and klayout_em_export.
-- Tests (no Elmer run needed for the method): the study repo commits `<model>_temperatures.csv` for every model.
-  Take the footprint temperatures of a few coarse models as fixtures (npn13G2 Nx = 1, 4, 10 at h = 1 and 2 µm; one
-  heated case from `npn13G2_Rth_vs_T_and_P` at 125 °C) and check the device temperature against the fine models'
-  converged values. Expected: within 0.8 % at 298 K, 1 % (mean) and 3 % (peak) heated. With Elmer: the per-source
-  temperatures of one small thermal model against setupEM's `source_temperatures`.
+- Tests: the swap on the shared fixture (boxes, target, body names, each check); `thermal_sources.json`; the
+  results command on a stored run folder; with Elmer, the per-source temperatures of one small thermal model
+  against setupEM's `source_temperatures`.
 
-### 3. setupEM: the choice and the table (thin)
+### 5. setupEM: the choice and the table (thin)
 
-- The setting "Device heat sources" (`detailed` / `coarse`) in setupThermal and in the `.tsimcfg`
-  (`script_writer.thermal_script_text` picks the layers and targets from the map's `sources` or `footprints`, with
-  the gds2palace helper). Older `.tsimcfg` files without it are `detailed`.
-- `setupEM.thermal_results` and the GUI table (`_append_device_temperatures`) call gds2palace's results code. The
-  CLI `python -m setupEM.thermal_results <model>.tsimcfg` and the CSV stay as they are, plus the device columns.
+- The combo box "Device heat sources" (`detailed` / `coarse`) in setupThermal, offered as described above. The
+  thermal table and `script_writer.thermal_script_text` don't change: the setting reaches the script like every
+  other saved value.
+- `setupEM.thermal_results` and the GUI table (`_append_device_temperatures`) call gds2palace's results function.
+  The CLI `python -m setupEM.thermal_results <model>.tsimcfg` and the CSV (name, place, columns) stay as they are,
+  plus the new columns.
 - Raise setupEM's minimum gds2palace version.
-- Tests (`tests/test_thermal_results.py`): the same fixtures as work package 2, through setupEM.
+- Tests (`tests/test_thermal_results.py`): the same fixtures as work package 1, through setupEM; the golden
+  scripts get the setting line.
 
-### 4. EMStudio: the same choice and table
-
-A pull request to IHP-GmbH/EMStudio, only when the user asks.
-
-- After a thermal run, run the gds2palace results command in the run folder and show the device table (next to
-  the field view), with the CSV path.
-- Fill the thermal table from a thermal map: detailed or footprint sources, powers by device name (gds2palace
-  helper). A `.tsimcfg` import (thermal counterpart of the closed `.simcfg` import, PR #53) is the alternative.
-- Thermal keywords: `refined_cellsize_override`, `stacked_edge_refinement`, `mesh_random_seed`.
-- Tests in EMStudio's Qt and Python golden tests: a thermal model script from a thermal map with footprints, and
-  the device table from a stored run folder.
-
-### 5. End-to-end check, per route
+### 6. End-to-end check, per route
 
 With the released packages:
 
 - **gds2palace script:** export `npn13G2` Nx = 4 and the 6-transistor row of `npn13G2_coarse_model` through
-  `em_cli.py`, write the model with the helper (footprints), mesh at 2 µm, solve, run the results command.
+  `em_cli.py`, write the model script with the setting, mesh at 2 µm, solve, run the results command.
 - **setupThermal:** the same exports, "Device heat sources" = `coarse`, run, device table.
-- **EMStudio:** the same exports through its thermal table, run, device table.
+- **EMStudio, unmodified:** the same exports, the heat sources entered in its thermal table, the setting added in
+  the settings grid, run, the results command in the run folder. This shows whether the template's
+  `purposelist=[0]` (the export writes purposes 0 and 20) changes the result.
 
-Each must match that test case's tables within 0.8 %. Repeat one route for the PA cut-out (`models/mpa60/` of
-`npn13G2_coarse_model`): expected +5.3 % (mean), +6.3 % (peak) against the fine model. This layout is a partner
-design: it stays on this machine, nothing of it goes into a repo, a test fixture or an issue.
+Each must match that test case's tables within 0.8 %. Repeat one route for the many-transistor model of work
+package 2 and for the PA cut-out (`models/mpa60_cutout/` of `npn13G2_coarse_model`): expected +5.3 % (mean),
++6.3 % (peak) against the fine model. The PA is a partner design. Its cut-out is committed in the study repo; the
+whole chip (`models/mpa60/`, +5.9 % and +6.9 %) stays on this machine. Nothing of either goes into the tool repos,
+a test fixture, an issue or a pull request (decision 14).
 
-### 6. Study repo uses the tools
+### 7. EMStudio: keywords and the results call
 
-- `thermal_simulation_IHP/testcase_tools.py` imports the ported functions from `gds2palace.thermal_devices` and
-  keeps thin wrappers under the old names; raise the gds2palace minimum there, in `check_setup.py` and `SETUP.md`.
-- `make_figures.py` of `npn13G2_coarse_model` must print the same results table as before.
+A pull request to IHP-GmbH/EMStudio, only when the user asks. The route already works without it (work
+package 6), so the pull request is small and nothing waits for it.
 
-### 7. Documentation
+- `keywords/elmer_thermal.csv`: `device_heat_sources`, and the missing `refined_cellsize_override`,
+  `stacked_edge_refinement`, `mesh_random_seed`.
+- After a thermal run, one asynchronous call of the results command in the run folder (the interpreter of
+  `resolveElmerPythonLaunch`, not the field viewer's), its text appended to the simulation log, with the CSV
+  path. Gated by `gds2palaceVersion`, as `supportsConductorModel` does. No new source file, so the build lists
+  stay untouched.
+- Test in `tst_elmer` with the existing solver stubs.
+- Not in this plan: filling the thermal table from a file (the same kind of feature as the closed PR #53). If it
+  is wanted later, EMStudio reads rows that a gds2palace command prints as JSON (as it reads `field_io.py
+  --list`), so that the map's format is never parsed in C++.
 
-- gds2palace thermal guide: coarse device models, the results command, the device data and the sidecar spec. Not
-  in the EM user guide.
+### 8. Documentation
+
+- gds2palace thermal guide: coarse device models, the setting, the results command, the device data and the
+  sidecar specification. Why footprints sit on `Activ` while detailed sources belong on `HEAT_TRANSISTOR`. Not in
+  the EM user guide.
 - setupEM `doc/setupEM_userguide.md`, section "setupThermal": detailed or coarse device heat sources and when to
-  use which, the mesh size rule (h ≤ 2 µm), the accuracy table above, what is not covered.
-- klayout_em_export reference: the footprints in the export and the thermal map.
-- EMStudio README (with work package 4).
+  use which, the mesh size rule (h ≤ 2 µm), the results of the test cases (named, with a link to the study), what
+  is not covered.
+- klayout_em_export reference: the footprint in the thermal map, the new lines of the export report.
+- EMStudio README (with work package 7).
 - A short guide "device data for a new technology": the recipe and the file format.
 - Change logs and version bumps as each repo does them.
 
 ## Decisions
 
-Settled with the user on 2026-12-08:
+Settled with the user on 2026-12-08; 6 to 9 after the review of the same day, 10 to 14 (the former open points)
+after that:
 
 1. **The method and its device data live in gds2palace**, hidden from EM users (package-internal data, thermal
    guide only), not in setupEM: all three routes use gds2palace, and setupEM can't be installed without its GUI.
 2. **Temperature per heat source**: from Elmer itself if it can compute the volume-weighted mean per body, else
    setupEM's VTU reader moves into gds2palace.
-3. **Device information in sidecar files**, not in model script arguments: the map's `footprints` and the run
-   folder's `thermal_sources.json`. This survives any script writer, EMStudio's included.
+3. **Device information in sidecar files**, not in model script arguments: the thermal map and the run folder's
+   `thermal_sources.json`. This survives any script writer, EMStudio's included.
 4. **EMStudio gets its own work package** (pull request only when the user asks).
 5. **Device data is chosen by the technology alone** (the thermal map's `technology`), and the model's stackup is
    not checked against it: no stackup property check, no technology tag in the stackup files.
+6. **gds2palace builds the coarse model**, from the one setting `device_heat_sources`. The heat source rows of
+   every script and GUI stay the devices' own layers in both modes. Before: each script writer was to swap the
+   layers, which meant three implementations (one in C++) and rows that no longer matched the map's devices.
+7. **Derived shapes only come from the map.** The footprint is a rectangle in the device's map entry, and
+   gds2palace builds it. The detailed heat shapes and hand-drawn markers stay in the GDS. No second set of marker
+   layers. The price: the map's coordinates don't follow a GDS that is read with an offset or mirrored (several
+   chips in one model, out of scope); the same transform must then be applied to the map.
+8. **EMStudio stays minimal**: the route works with the unmodified EMStudio; the pull request is keyword lines and
+   one results call. No table import in this plan.
+9. **No accuracy figure in a tool message** unless the tool computed it for this model, and the guides give the
+   study's figures as results of the named test cases (the user's rule of 2026-11-08).
+10. **Default `detailed`**, for old and new models; no automatic switch, no hint by region size. No warning with a
+    mesh size limit for detailed sources: the study measured one for npn13G2 only, and the user does not want a
+    guessed number in the tools.
+11. **Missing device data: run the fine models first.** The missing npn13G2L and npn13G2V sizes get fine models in
+    the study repo before the device data is written (work package 1). Where data is still missing, the device
+    columns stay empty with a note; the uncorrected footprint temperature never appears as a device temperature.
+12. **Wiring error accepted and documented**: on the hot side; the tool prints a fixed line without figures, the
+    guides give the PA results as a named case. No `R_corr` with wiring in this plan.
+13. **Finding the map: both.** `read_gds` stores the GDS file name and its transform on the returned object, and
+    the map is found next to the GDS; `settings['thermal_map']` overrides it. No route needs a new line, EMStudio
+    included.
+14. **Partner design (60 GHz PA):** nothing of it (geometry, model files, images, device lists or names) in the
+    tool repos, their test fixtures, issues or pull requests. `mpa60_nowiring` counts as PA material. The cut-out
+    stays committed in the private study repo. Public guides may name it as a 60 GHz PA layout, with its results.
 
-Still to decide before coding:
-
-1. **Default of "Device heat sources":** `detailed` (proposed), or `coarse` for regions above a size.
-2. **Devices without data** (npn13G2L and npn13G2V sizes outside the table): report the uncorrected footprint
-   temperature with a warning (proposed), or run the missing fine models first. One fine model per size takes
-   minutes; the recipe is in `npn13G2_coarse_model`.
-3. **Wiring error:** accept 5–7 % too hot and document it (proposed), or work out an `R_corr` from the transistor
-   with its wiring (cut it to 2 % in `npn13G2_mounting`; no general rule yet).
+15. **The npn13G2L and npn13G2V fine models cover the whole pcell range** (done: `npn13G2L_V_Rth_grid`). Study runs
+    with many models go to hpz2 with `run_models.py --lanes 16`, one core per model, not one model on many MPI
+    ranks (meshing is half the time and uses one core).
 
 ## Known limits to carry into the tools
 
-- Resistors and MOSFETs: no method. They keep fine heat shapes; in a coarse mesh their temperature comes out too
-  low. The CSV must mark them (`method` = `fine` is only true if the mesh there is fine: say `not corrected` when
-  `h` at that source is above about 0.06 µm).
+- Resistors and MOSFETs: no method. They keep their detailed heat shapes; in a coarse mesh their temperature comes
+  out too low. The CSV marks every detailed source in a coarse model (`note` = `detailed source in a coarse model`),
+  without a mesh size limit (decision 10).
 - An unheated transistor: mean within 1–10 %, peak not usable.
 - A pillar or bump connected to the emitters: 3–7 % too hot, with assumed geometry.
+- Footprints that overlap or touch: not validated (smallest gap in the study 0.9 µm). The export reports them,
+  gds2palace refuses them.
+- A footprint cut by the region box: no correction (its W and L are wrong); the device stays detailed.
+- About 950 heat sources per model: gds2palace stops an Elmer model at 999 volume groups, heat sources and stackup
+  layers together.
+- Several chips in one model: the map's coordinates and layer numbers need each chip's offset (decision 7).
 - Whole tape-out layouts: fill the repeated ground-plane openings first (gds2palace MCP `measure_holes`,
   `simplify_layout`), use gds2palace 0.13.3 or newer. gds2palace newer than 0.13.3 retries other random seeds on
   zero-volume elements (issue #134); with 0.13.3, set `stacked_edge_refinement` to 2 if the mesh has zero-volume
@@ -360,10 +522,13 @@ Still to decide before coding:
 - Read `D:\github-claude\CLAUDE.md` and each repo's `AGENTS.md` / `CLAUDE.md` first. `origin` is the fork
   (`volkermuehlhaus-claude`); push only there. Pull requests to `upstream` only when the user asks, each time.
   EMStudio is the exception: `origin` is IHP-GmbH, `fork` is volkermuehlhaus-claude; push only to `fork`.
-- setupEM `main` is 2 commits ahead of `origin/main`, klayout_em_export 19 (state 2026-12-08): check with the
-  user before building on them.
+- setupEM `main` is 2 commits ahead of `origin/main`, klayout_em_export 19 (state 2026-12-08), and the working
+  copies of gds2palace and setupEM were on feature branches that day (`zero-volume-seed-retry`,
+  `stackup-preview-decimals`): run `git status -sb` in each repo and check with the user before building on them.
 - Work on a branch per work package; commit and push only when the user asks.
 - Tools are installed in editable mode in `D:\venv\palace`; Elmer 26.2 is on the PATH. Setup check:
   `python check_setup.py` in `thermal_simulation_IHP`.
 - Never read or search inside OneDrive folders or scan `C:\Users\volker` recursively.
 - In `thermal_simulation_IHP`, model folders are generated: change `build_models.py`, not the generated files.
+- Hand copies across repos (stackup reader, the shared functions of the two GDS readers, bundled stackups): run
+  `python -m pytest tests/test_sibling_copies.py` in gds2palace after touching one.
