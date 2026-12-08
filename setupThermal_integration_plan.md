@@ -435,6 +435,26 @@ Hidden thermal layer: nothing changes for EM models.
   results command on a stored run folder; with Elmer, the per-source temperatures of one small thermal model
   against setupEM's `source_temperatures`.
 
+Done on 2026-12-08, not yet committed (branch `coarse-thermal` of gds2palace; the `read_gds` lines also in
+gds2openEMS, new branch `coarse-thermal` from upstream main, both its copies). `util_thermal_devices.plan_sources`
+does the swap and its checks (no map, mirror/offset/layer offset, map of another cell, shapes outside the footprint,
+footprints that overlap or touch: errors; not in the map, no footprint, cut, footprint layer not in the stackup:
+stays detailed, listed); `create_model` builds a copy of the thermal objects, the user's stay unchanged.
+`thermal_sources.json` also holds `footprint_rect_um`, a `note` per source and the substrate k(T) table as the
+model's stackup has it (variables resolved), so the results command needs no stackup. The 999-group limit already
+stops with a message in gds2palace. Checks:
+- array30 mixed, rebuilt from a new export through the setting: footprint temperatures equal the study's hand-built
+  `trans` model exactly (0.0 K); `R_corr` from the device data within 0.9 % of the study's converged values (the
+  power-law and mesh-factor residuals). Against `array.csv` the device rise is 4-6 % higher: that table corrects
+  against the fine model at 0.0625 um, the device data against the converged one.
+- npn13G2 Nx = 4 at h = 2 um: footprint 655.7 K/W (study 655.67), device 2969 K/W against 2981.5 converged.
+- `thermal_sources.dat` equals setupEM's `source_temperatures` to 1e-9 on both models.
+- Tests `tests/test_coarse_thermal.py` (29, two with marker `elmer`, which solve the Nx = 4 model in 2 s and compare
+  with the stored run `tests/data/thermal_run_npn13G2_Nx4`); `test_elmer_thermal_output.py` updated for the new
+  solver. gds2palace 384 passed, `-m elmer` 2 passed; gds2openEMS 160 passed; setupEM 478 passed. On hpz2 (WP4
+  applied as a patch to `coarse-thermal`): 382 passed, `-m elmer` 2 passed; the 2 sibling-copy failures there come
+  from its klayout_em_export (main) and gds2openEMS (other branch, local changes) checkouts.
+
 ### 5. setupEM: the choice and the table (thin)
 
 - The combo box "Device heat sources" (`detailed` / `coarse`) in setupThermal, offered as described above. The
