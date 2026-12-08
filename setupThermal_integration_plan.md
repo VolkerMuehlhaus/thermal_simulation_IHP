@@ -350,7 +350,7 @@ The proof of the port, so it comes right after it.
 - Add a model with many heated footprints (a few tens of npn13G2 from the open PDK) to `npn13G2_coarse_model`:
   the largest validated model has 6 heated transistors, and the chip is the goal.
 
-Done on 2026-12-08. `testcase_tools` calls `gds2palace.util_thermal_devices` (branch `thermal-devices`, rebased on
+Done on 2026-12-08. `testcase_tools` calls `gds2palace.util_thermal_devices` (branch `coarse-thermal`, rebased on
 main after PR #135); `check_setup.py` and `SETUP.md` ask for a gds2palace with that module. The four `make_figures.py`
 that use the formulas (`npn13G2_coarse_model`, `npn13G2_Rth_vs_T_and_P`, `npn13G2_mounting`, `npn13G2L_V_vs_PDK`)
 print the same as before, line for line, and write the same CSVs. New part `array` of `npn13G2_coarse_model`: 30
@@ -375,6 +375,18 @@ transistor with much less power than its neighbours comes out too low, down to -
 - Tests: `tests/test_thermal.py`, `tests/test_cli.py`. The footprint of an exported `npn13G2` Nx = 4 must give the
   same rectangle as `testcase_tools.trans_footprints` in the study repo. The generic technology (`tech/generic.py`)
   must export unchanged. The shared fixture of work package 0.
+
+Done on 2026-12-08, branch `coarse-thermal` of klayout_em_export (from upstream main ae8b3f5). The technology
+function is `footprint_area(layout, device, heat)` (the heat area is passed for the fallback), with `TRANS_LAYER`,
+`FOOTPRINT_PCELLS` (the three npn), `FOOTPRINT_TARGET` and `FOOTPRINT_MINIMUM` in `tech/ihp_sg13.py`. The result's
+`footprints` (`thermal.footprint_summary`): with, without, from_bbox, cut, touching; the panel and the export dialog
+show it in the heat sources' tooltip only (detailed stays the default). New test `tests/test_thermal_footprint.py`:
+the exported map of an npn13G2 Nx = 4 equals the shared fixture (now with the new `MAP_NOTE`, the same file in
+gds2palace's `tests/data`, registered in its `tests/test_sibling_copies.py`), GDS and `.tsimcfg` unchanged, npn13G2L
+and V, resistor without, fallback, cut, touching, generic. The CLI export of the study's npn13G2V 5 um Nx = 8,
+npn13G2L 2.5 um Nx = 4 and array30 gives the same 32 rectangles as `testcase_tools.trans_footprints`. All batch
+tests: 45 ok, 1 failed (the old `test_density` case), 1 skipped. No limit warning at 999 heat sources: the count is
+in the result, and the limit is gds2palace's (work package 4).
 
 ### 4. gds2palace: coarse models, run-folder files and the results command
 

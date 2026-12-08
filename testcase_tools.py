@@ -27,7 +27,7 @@ import shutil
 LAYOUT = "layout"
 MODELS = "models"
 SETUPEM_MINIMUM = (0, 22, 0)    # relative paths in a .tsimcfg from its folder (setupEM issue #75)
-GDS2PALACE_THERMAL_DEVICES = "gds2palace with util_thermal_devices (after 0.13.3; until released: branch thermal-devices)"
+GDS2PALACE_THERMAL_DEVICES = "gds2palace with util_thermal_devices (after 0.13.3; until released: branch coarse-thermal of the fork)"
 
 
 def _version_tuple(text):
