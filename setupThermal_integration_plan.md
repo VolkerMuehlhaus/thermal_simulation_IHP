@@ -273,7 +273,26 @@ Three checks, about half a day. They decide the design; if one fails, come back 
    Result for the VTU part (2026-12-08, npn13G2V 5 µm Nx = 8, h = 0.031 µm, 150k nodes): it does. With MPI,
    `source_temperatures` reads the newest partition file only (mean rise +4.3 % with 4 ranks, −8.3 % with 8). Read
    the pieces listed in the run's `.pvtu` (an index without data) instead: then all rank counts match serial within
-   0.03 %. Still to check: SaveScalars per body.
+   0.03 %.
+   Result for SaveScalars (2026-12-08, `row6_all_trans_h2`, six sources): Elmer can. One mask per `source_*` body,
+   `body int mean` and `body max`, `Parallel Reduce`: serial equal to setupEM's `source_temperatures` (0.0000 %),
+   4 ranks equal to the merged partitions; serial against 4 ranks 0.005 % (the parallel solve). `body int mean`
+   reduces integral and volume before dividing (Elmer source, SaveScalars.F90). With MPI the max columns' names end
+   in `: mpi_max`. So decision 2 takes the Elmer way: `thermal_sources.dat`, no VTU reader, no meshio.
+   Result of check 1 (2026-12-08): passed. The detailed export of npn13G2 Nx = 4 with the heat bars replaced in code
+   after `read_gds` by the `TRANS` rectangle (`allpolygons.polygons` filtered, `add_rectangle`) gives a mesh byte
+   for byte identical to the study's `trans` model at h = 2 µm, and the same temperatures to all digits.
+   Result of check 3 (2026-12-08): passed. EMStudio `main` 0e78504 built on hpz2 (Qt 5), a local test in
+   `tst_elmer` (not for the repo): the setupThermal-written script with `settings['device_heat_sources'] = 'coarse'`
+   through load, Save, a grid change, a thermal row added and removed, the setting changed in the grid and back,
+   and reload. The line stays, once, and the grid shows it as a text property. Run saves the same way first and then
+   runs the file; the saved script meshes and solves. Two older tests of the suite fail there because no Palace is
+   configured (`fdump_neverWrittenAsBoolAfterToolSwitch`, `toolSwitch_warnsOnlyForUserChoiceWithOpenModel`).
+   Specification and fixture: gds2palace branch `thermal-sidecar-spec` (worktree `D:\github-claude\gds2palace_spec`,
+   from upstream main fad8e20): `more_examples/thermal_simulation_using_Elmer/thermal_model_files.md` (its own file
+   next to the thermal guide, because most of it describes files that don't exist yet) and
+   `tests/data/thermalmap_footprints.json`. The klayout_em_export copy and the sibling-copy entry come with work
+   package 3, when the export can write the footprint.
 3. **EMStudio.** A thermal script with `settings['device_heat_sources'] = 'coarse'` through load, Save and Run in
    the unmodified EMStudio: the line must survive.
 
