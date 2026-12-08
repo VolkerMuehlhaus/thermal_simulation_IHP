@@ -491,7 +491,8 @@ stays). The rule is measured, not guessed (`testcases/resistors/Rth_vs_PDK`, `bu
 nodes per resistor) and ships as `detailed_mesh` (pcells rhigh, rppd, rsil; `width_fraction` 0.125) in
 `thermal_data/ihp_sg13.json`; gds2palace `heat_shape_widths` (narrowest side of the heat shapes in the export's
 GDS) and `detailed_mesh_sizes`. Not checked yet: many such resistors in one large layout (the 60 GHz PA), part of
-work package 6. Tests: setupEM 483 passed, gds2palace 388 passed.
+work package 6. Tests: setupEM 483 passed, gds2palace 388 passed. Commits: setupEM dc39b62 (branch
+`coarse-thermal`, pushed to the fork), gds2palace cbdc25b, this repo 8330b74.
 
 ### 6. End-to-end check, per route
 
