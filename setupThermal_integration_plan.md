@@ -529,8 +529,8 @@ routes` (fresh exports, footprints in the map; models in `models/routes/`), `rou
   (152,227 nodes, about 17,000 more than with the resistors at 2 µm; first 3D mesh failed, seed 2 passed);
   setupThermal gives the resistors these mesh sizes itself, and its script and table match.
 - Found on the way: the study's PA must be the file on P: (`D:/Palace_testcases/klayout_export/` has a copy with
-  filled openings); `fill_ground_holes` of gds2palace_mcp 0.11.3 no longer finds the Metal2 openings of the chip
-  export that it filled on 2026-12-07 (not followed up).
+  filled openings); `fill_ground_holes` found no Metal2 opening in the raw chip export: gds_prepare_for_EM
+  1.10.0 dropped KLayout's keyhole polygon of the mesh (fixed on gds_prepare_for_EM branch `keyhole-ground-holes`).
 
 ### 7. EMStudio: keywords and the results call
 

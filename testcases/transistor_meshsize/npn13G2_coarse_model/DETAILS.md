@@ -566,10 +566,13 @@ Tools: gds2palace, setupEM and klayout_em_export on their `coarse-thermal` branc
 layout (Metal2 175,654 µm² against 109,521 µm²). Set `MPA60_GDS` to the one on P:. With it, the route's fresh exports
 are identical to the study's (`gds_diff.py`: no differences, the whole chip and the cut-out).
 
-The chip layout with filled openings (`layout/thermal_mpa60_filled.gds`) is from 2026-12-07. `fill_ground_holes` of
-the current gds2palace_mcp (0.11.3 with gds_prepare_for_EM 1.10) no longer finds the 748 repeated openings in Metal2
-of the same export; it fills only Metal3's 993. So `layout/thermal_mpa60_route_filled.gds` is that older file, with
-the thermal map of the route export. The two exports are identical, and their maps differ only by the footprint.
+The chip layout with filled openings (`layout/thermal_mpa60_filled.gds`) is from 2026-12-07.
+`fill_ground_holes` on the raw export finds no opening in Metal2. KLayout writes Metal2's ground mesh as one keyhole
+polygon (3874 points), and gds_prepare_for_EM 1.10.0 dropped such a polygon when it measured the openings (fixed on
+the branch `keyhole-ground-holes`: 853 openings filled, Metal2 175,626 µm²). On 2026-12-07 the fill ran on
+`thermal_mpa60_trans.gds`, which the footprint step had broken into 151 valid pieces, and filled most of the
+openings (Metal2 169,870 µm²). So `layout/thermal_mpa60_route_filled.gds` is that older file, with the thermal map of
+the route export. The two exports are identical, and their maps differ only by the footprint.
 
 ## What we learn
 
