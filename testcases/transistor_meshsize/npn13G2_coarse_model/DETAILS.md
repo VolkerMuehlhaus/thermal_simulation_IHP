@@ -421,9 +421,32 @@ seed. With it, the chip with filled openings meshes and solves, same model and s
 | the 200 µm cut-out with the chip's wiring | 573 | 1511 |
 | the whole chip (0.7 × 0.75 mm), openings filled | 392 | 1329 |
 
-The cut-out's adiabatic sides at 100 µm make the transistor 180 K/W warmer than it is in the chip. There is no fine
-model of the whole chip to compare with; from the cut-out, expect the 1329 K/W to be 5 % to 6 % too high because of
-the wiring on the transistor.
+The cut-out's adiabatic sides at 100 µm make the transistor 180 K/W warmer than it is in the chip.
+
+**The fine reference of the whole chip.** The same layout with the transistor's ten heat bars in place of the
+footprint (`mpa60_filled_fine_h<h>`, 0.1 mW), at h = 0.125, 0.0625 and 0.03125 µm. Rth in K/W, mean / peak:
+
+| h at the heat bars | 200 µm cut-out | Whole chip | Difference |
+| --- | ---: | ---: | ---: |
+| 0.125 µm | 1338 / 1493 | 1160 / 1313 | −178 / −180 |
+| 0.0625 µm | 1385 / 1543 | 1207 / 1365 | −178 / −178 |
+| 0.03125 µm | 1409 / 1560 | 1231 / 1380 | −178 / −180 |
+| converged | 1434 / 1568 | 1256 / 1390 | |
+| `TRANS` footprint, h = 2 µm | 573 | 392 | −181 |
+| footprint + `R_corr` (formula) | 1511 / 1667 | 1329 / 1486 | |
+| error of the method | +5.3 % / +6.3 % | +5.9 % / +6.9 % | |
+
+- The far part is right on the full layout: from the cut-out to the whole chip the fine model changes by −178 K/W
+  and the coarse footprint by −181 K/W (0.2 % of Rth).
+- The error is the wiring error of the cut-out, unchanged: 74 K/W too hot on the chip, 77 K/W in the cut-out. In
+  percent it is larger only because the chip's Rth is lower. With `R_corr` from the isolated transistor's fine
+  models instead of the formula it is +5.6 % / +6.8 %.
+- The converged value of the chip is its own extrapolation (1256 K/W); the cut-out's converged value plus the
+  difference at the same mesh size gives 1255 K/W.
+- Meshing: 157,000 to 178,000 nodes and about 400 s per model. The model at h = 0.125 µm failed at first, with 5
+  zero-volume elements in the oxide at another 45° structure (near x = 202, y = 625 µm): gmsh reported a finished
+  mesh, so gds2palace's retry with another random seed did not start. With `stacked_edge_refinement` 2 µm instead of
+  5 µm it meshed (393,000 nodes, 644 s).
 
 ## What we learn
 
@@ -467,9 +490,10 @@ the wiring on the transistor.
 - Meshing at h = 5 µm: a footprint that also removes the transistor's small front-end shapes under it (contacts,
   Metal1) would give gmsh nothing small to mesh around. The emitter contacts carry some heat upward, so this needs
   its own `R_corr` and a check.
-- A whole chip against a fine reference. The coarse model of the 60 GHz PA's whole chip now meshes and solves; a
-  fine model of the same chip (heat bars, openings filled) is not made yet. So far the check on a real design used
-  a 200 µm cut-out, coarse and fine.
+- A whole chip against a fine reference is done for one transistor of the 60 GHz PA (see above). Not done: several
+  transistors heated at once on a whole chip, and a second design.
+- gds2palace retries the 3D mesh with another random seed only when gmsh reports a failure, not when the mesh has
+  zero-volume elements. One fine whole-chip model needed a finer `stacked_edge_refinement` because of that.
 - Wiring on the transistor: `R_corr` from a fine model of the transistor with its typical wiring (e.g. a fine
   cut-out per transistor type) would remove the 5 % to 6.5 % of the 60 GHz PA. Whether the error stays on the safe
   side for every kind of wiring is not checked.
@@ -544,7 +568,10 @@ from `--part mpa60`, which needs the design: set the environment variable `MPA60
 the whole-chip layouts (`layout/thermal_mpa60*`) stay out of git (`.gitignore`); leave `models/mpa60` out of step 3.
 The whole chip with filled openings (`layout/thermal_mpa60_trans_filled.gds`, models `mpa60_filled_trans_h2` and
 `mpa60_filled_max25_trans_h2`) was made by hand: `simplify_layout` with `fill_ground_holes` on
-`layout/thermal_mpa60_trans.gds`, then the same model settings. It is local too.
+`layout/thermal_mpa60_trans.gds`, then the same model settings. It is local too. Its fine reference
+(`layout/thermal_mpa60_filled.gds`, models `mpa60_filled_fine_h<h>`) is that layout with the footprint replaced by the
+heat bars of `layout/thermal_mpa60.gds`, and the settings of `mpa60_fine_h<h>` at 0.1 mW; the model at h = 0.125 µm
+has `stacked_edge_refinement` 2.
 
 What the files are:
 

@@ -105,7 +105,7 @@ testcases/<group>/<testcase>/
   needs a margin like `TRANS`: the bars' box grown to ≥ 5 µm (fallback without `TRANS`) is off by up to 4.4 % on
   long emitter rows. Heated transistors within 0.8 %; an unheated transistor next to a heated one within 1–10 %
   (mean), its peak not at all. In a real layout (60 GHz PA, 200 µm cut-out) metal wired onto the transistor makes
-  the method 5–6.5 % too hot (safe side); without that wiring within 0.6 %. Use h ≤ 2 µm (at 5 µm some models fail to mesh). Don't use a factor
+  the method 5–6.5 % too hot (safe side); without that wiring within 0.6 %. On the PA's whole chip against a fine model of the whole chip: +5.9 % (mean), +6.9 % (peak), the same wiring error in K/W; the far part is right within 0.2 %. Use h ≤ 2 µm (at 5 µm some models fail to mesh). Don't use a factor
   `Rth_fine / Rth_coarse` (multiplies the neighbours' heat), and don't put a footprint on `HEAT_TRANSISTOR` (40 nm on
   STI oxide outside the drawn `Activ`).
 - Mounting (`testcases/transistor_meshsize/npn13G2_mounting`): `R_corr` is unchanged (within 0.2 %) for silicon
@@ -122,7 +122,7 @@ testcases/<group>/<testcase>/
   60 GHz PA still didn't mesh with gds2palace 0.13.2: metal edges of several layers on one line (45°) leave
   zero-volume elements in a coarse mesh, and a finer `meshsize_max` made it worse. Use gds2palace 0.13.3 or newer
   (`stacked_edge_refinement`, retry with another random seed): the filled chip meshes and solves in 7 minutes
-  (135k nodes; measured with commit ec40eca, the merge of that fix, which 0.13.3 contains). Whether it fails depends even on the polygon order, so check a fix over several orders. Reproducer
+  (135k nodes; measured with commit ec40eca, the merge of that fix, which 0.13.3 contains). The seed retry starts only when gmsh reports a failure, not on zero-volume elements in a finished mesh: then set `stacked_edge_refinement` to 2 (default 5 µm). Whether it fails depends even on the polygon order, so check a fix over several orders. Reproducer
   and issues: `testcases/tool_issues/chip_mesh_slivers`.
 
 ## Stackup thermal data

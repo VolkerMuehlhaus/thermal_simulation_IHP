@@ -96,7 +96,9 @@ Not covered, not tested:
 - Thinned dies, die attach and cooling from the top: [`../npn13G2_mounting`](../npn13G2_mounting/README.md).
   `R_corr` holds, except with metal or a pillar wired onto the emitters.
 - MOSFETs and resistors.
-- A whole chip against a fine reference model. So far only the two dense spots and the 200 µm cut-out above.
+- Several heated transistors on a whole chip against a fine reference model. Done for one: the 60 GHz PA's
+  Nx = 10 on the whole chip (0.7 × 0.75 mm) is 5.9 % too hot (mean), the same wiring error as in the 200 µm
+  cut-out; the step from cut-out to chip is right within 0.2 % (DETAILS.md).
 - Transients.
 
 ## Don't
