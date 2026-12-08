@@ -82,6 +82,7 @@ meshes and result fields, to keep the repo small.
 | [`run_models.py`](run_models.py) | Meshes, solves and reads out model folders (see below). |
 | [`testcase_tools.py`](testcase_tools.py) | The folder layout above, for the scripts of the test cases: `write_model` writes a model folder, `temperatures_csv` and `result_vtu` find the results. It requires setupEM 0.22.0 or newer. |
 | [`tools_env.py`](tools_env.py) | Finds the tools outside this repo (IHP-Open-PDK, klayout_em_export, KLayout) from environment variables, see [SETUP.md](SETUP.md). |
+| [`resistors/Rth_vs_PDK`](testcases/resistors/Rth_vs_PDK/README.md) | How do rhigh, rppd and rsil compare with the PDK's thermal model, alone and with wiring, and what does a field oxide of 1.4 W/(m K) (1.1 above) change? | The new oxide values lower Rth by 7 % to 21 %. Resistors of 1 × 4 and 4 × 4 µm are then 1.2 to 1.5 times the PDK value (before 1.4 to 1.9), those of 0.5 × 0.5 and 1 × 1 µm 0.4 to 0.9 times. Metal1 strips on the terminals take 11 % to 32 % off. |
 
 ### run_models.py
 

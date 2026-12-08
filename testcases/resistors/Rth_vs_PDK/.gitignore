@@ -1,0 +1,7 @@
+# Meshes and result fields stay out of git: gmsh .msh, the ElmerGrid mesh folders and the .vtu files (which hold
+# the mesh again). Together they are nearly all of the models' size. The temperatures (<model>_temperatures.csv),
+# which the figures and tables are made from, are committed.
+# python ../../../run_models.py models/*/* makes meshes and fields again.
+models/**/elmer_model/*/*.msh
+models/**/elmer_model/*/mesh/
+models/**/elmer_model/*/*.vtu
