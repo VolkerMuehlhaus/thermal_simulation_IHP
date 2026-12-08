@@ -467,6 +467,32 @@ stops with a message in gds2palace. Checks:
 - Tests (`tests/test_thermal_results.py`): the same fixtures as work package 1, through setupEM; the golden
   scripts get the setting line.
 
+Done on 2026-12-08: setupEM branch `coarse-thermal` (new, from upstream main 32ed21d; the
+working copy was on `stackup-preview-decimals`, PR #79, left as is). Mesh tab: "Device heat sources" between the
+mesh size and the maximum size, hidden without a gds2palace that has `util_thermal_devices.plan_sources`; `coarse`
+enabled only with a map with footprints and device data for its technology (a grey note says what is missing; a
+model that already has `coarse` keeps it); choosing `coarse` sets the mesh size at heat sources to 2 um if larger;
+always saved, so the golden thermal scripts get `settings['device_heat_sources'] = 'detailed'`.
+`thermal_results.device_results` calls gds2palace's results function when the run folder has `thermal_sources.json`
+and `.dat` (MPI-correct), else the old `.vtu` reader (rows get `method` `detailed`); `device_temperatures` keeps its
+signature. CSV: the old columns in their old positions, the new ones after them (gds2palace's `COLUMNS` reordered
+the same way), messages as comments; the log table gets Method, Device T mean/max and Note only when a row is
+coarse. `read_thermal_map` uses gds2palace's reader. `temperatures_from_tsimcfg` now also returns the messages.
+User's guide (Mesh tab, Temperature per device) and CHANGES ("next version"). The stored coarse run is a sibling copy
+in `tests/fixtures/thermal_run_npn13G2_Nx4` (registered in gds2palace's `test_sibling_copies.py`). The minimum
+gds2palace version is raised at the release (no version exists yet; the code detects the feature). Tests: setupEM
+482 passed (laptop), 463 passed (hpz2); gds2palace sibling copies 31 passed.
+
+Added the same day, after a coarse run of the St_Core cascode on hpz2 left its resistors 25 to 35 K too cold at
+2 um: resistors stay detailed in a coarse model, and choosing `coarse` gives each resistor of the map a mesh of an
+eighth of its body width (`source_<layer>` in `refined_cellsize_override`; a value the user set for that source
+stays). The rule is measured, not guessed (`testcases/resistors/Rth_vs_PDK`, `build_models.py --coarse`,
+`coarse_mesh.py`: at w/8 2 to 6 % low for every size, at 2 um 19 to 46 % low, cost about 2,000 to 5,000 mesh
+nodes per resistor) and ships as `detailed_mesh` (pcells rhigh, rppd, rsil; `width_fraction` 0.125) in
+`thermal_data/ihp_sg13.json`; gds2palace `heat_shape_widths` (narrowest side of the heat shapes in the export's
+GDS) and `detailed_mesh_sizes`. Not checked yet: many such resistors in one large layout (the 60 GHz PA), part of
+work package 6. Tests: setupEM 483 passed, gds2palace 388 passed.
+
 ### 6. End-to-end check, per route
 
 With the released packages:

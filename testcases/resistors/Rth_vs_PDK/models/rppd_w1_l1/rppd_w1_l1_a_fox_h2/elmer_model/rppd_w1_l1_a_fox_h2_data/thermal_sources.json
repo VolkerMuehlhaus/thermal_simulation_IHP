@@ -1,0 +1,30 @@
+{
+ "format": 1,
+ "gds2palace": "0.13.3",
+ "stackup": "../../../../../SG13G2_FEM_200um_fox.xml",
+ "gds": "../../thermal_rppd_w1_l1.gds",
+ "thermal_map": "../../thermal_rppd_w1_l1_thermalmap.json",
+ "technology": "ihp_sg13",
+ "device_heat_sources": "detailed",
+ "reference_temperature_K": 298.0,
+ "substrate_table": null,
+ "sources": [
+  {
+   "body": "source_202",
+   "layer": 202,
+   "target_layer": "HEAT_RESISTOR",
+   "power_W": 1e-05,
+   "method": "detailed",
+   "mesh_size_um": 2.0,
+   "device": "rppd@0,0",
+   "instance": null,
+   "pcell": "rppd",
+   "params": {
+    "model": "res_rppd",
+    "w": "1u",
+    "l": "1u",
+    "b": "0"
+   }
+  }
+ ]
+}

@@ -95,6 +95,32 @@ The values here are 2 to 10 % lower. The set-up differs in four points, which we
 - It used 10 mW (a rise of up to 1400 K in the model) and a 300 K backside; here 0.01 mW and 298 K.
 - It used an older gds2palace and drew the heads by hand; here the thermal export draws them.
 
+### How coarse the mesh at a resistor can be
+
+A coarse thermal model of a whole chip has a 2 µm mesh at its heat sources. Transistors get their footprint there
+(`testcases/transistor_meshsize/npn13G2_coarse_model`); resistors have no such model and keep their heat shape. How
+fine must the mesh at a resistor be? The same 72 `fox` models were run again with 2, 1, 0.5 and 0.25 µm at the body
+(`build_models.py --coarse`, `coarse_mesh.py`, `coarse_mesh.csv`). Rth from the mean temperature, against the value
+for h → 0; the range covers rhigh, rppd and rsil, alone, with strips and with cooled terminals:
+
+| h at the body (µm) | 0.5 × 0.5 | 1 × 1 | 1 × 4 | 4 × 4 |
+| --- | ---: | ---: | ---: | ---: |
+| 2 | −46 to −35 % | −41 to −37 % | −43 to −35 % | −24 to −19 % |
+| 1 | −39 to −33 % | −36 to −27 % | −25 to −23 % | −12 to −10 % |
+| 0.5 | −31 to −24 % | −20 to −17 % | −15 to −14 % | −6 to −5 % |
+| 0.25 | −16 to −12 % | −11 to −9 % | −9 % | −4 to −3 % |
+| 0.125 | −8 to −5 % | −6 to −3 % | −4 to −3 % | −2 to −1 % |
+| 0.0625 | −5 to −2 % | −4 to −1 % | −2 to −1 % | −1 to −0.1 % |
+
+- The error depends on the mesh size relative to the body width w, not on the wiring: at a mesh size of w/8 every
+  size is 2 to 6 % low (with `ox1`, where the fine runs have it: 2 to 4 %), at w/4 5 to 12 % low. The variants
+  differ by about 2 points from 0.25 µm down, by up to about 10 points at 1 to 2 µm.
+- Cost, mesh nodes added to the model (about 4,000 at 2 µm) by one resistor with strips: 0.5 × 0.5 µm +2,200 at w/4
+  and +3,400 at w/8; 1 × 4 µm +2,700 and +5,400; 4 × 4 µm +800 and +2,100. A fixed 0.0625 µm would add 37,000 for
+  the 4 × 4 µm resistor.
+- gds2palace takes h = w/8 for resistors that stay detailed in a coarse model (device data `detailed_mesh`), and
+  setupThermal enters it when coarse is chosen. Not checked: many such resistors in one large layout.
+
 ## What we learn
 
 1. With 1.4 W/(m K) in the field oxide and 1.1 W/(m K) above, the simulated Rth of the larger resistors comes
@@ -104,7 +130,9 @@ The values here are 2 to 10 % lower. The set-up differs in four points, which we
    strips, and a higher oxide conductivity moves it further down.
 3. For small resistors the terminals carry much of the heat (Rth −30 % with strips), so their Rth depends on the
    wiring and is not a property of the resistor alone. For 4 × 4 µm the wiring still takes 15 %.
-4. Still no measurement decides: IHP's measured values and the geometry of the test structures are not available
+4. A resistor in a coarse model needs a mesh of an eighth of its width at its body: then Rth is 2 to 6 % low
+   for every size. At 2 µm it is 19 to 46 % low.
+5. Still no measurement decides: IHP's measured values and the geometry of the test structures are not available
    here.
 
 ## Open questions
@@ -139,6 +167,12 @@ python ../../../run_models.py "models/*/*"
 
 # 4. Figure (img/) and results.csv; prints the table
 python make_figures.py
+
+# 5. The coarse mesh sizes (fox only, 144 models, under a minute on hpz2 with 16 lanes), then coarse_mesh.csv.
+#    The node counts in coarse_mesh.csv need the meshes, so run coarse_mesh.py where the models were meshed.
+python build_models.py --coarse
+python ../../../run_models.py --lanes 16 "models/*/*_fox_h[0-9]" "models/*/*_fox_h0.[25]*"
+python coarse_mesh.py
 ```
 
 Meshes and result fields (`.msh`, `mesh/`, `.vtu`) stay out of git (`.gitignore`); they are 5 GB. The model
@@ -158,5 +192,6 @@ What the files are:
 | `build_models.py` | the thermal exports (`layout/thermal_<cell>.gds`), the layouts with the terminal markers (`..._term.gds`), the settings of this test case, the model folders |
 | `models/<device>/<model>/` | one model: script, `.tsimcfg`, layout copy, `<model>_temperatures.csv`, `elmer_model/` (Elmer input and scalar results; mesh and `.vtu` after a run) |
 | `make_figures.py`, `img/` | the figure and the table |
+| `coarse_mesh.py`, `coarse_mesh.csv` | how coarse the mesh at a resistor can be: error per mesh size, mesh nodes |
 | `results.csv` | every resistor, variant and stackup: Rth mean at the three mesh sizes, Rth mean and peak extrapolated, the PDK value |
 | `earlier_study/` | README and result table of the November 2026 study (SiO2 1.0 W/(m K)), copied from the simulation server |

@@ -1,0 +1,40 @@
+{
+    "application": "setupThermal",
+    "data_format": "1.0",
+    "saved_values": {
+        "unit": 1e-06,
+        "purpose": [
+            0,
+            20
+        ],
+        "cellname": "rhigh_w1_l1_strips",
+        "preprocess_gds": true,
+        "merge_polygon_size": 2.0,
+        "fill_factor_correction": true,
+        "margin": 0.0,
+        "meshsize_max": 100.0,
+        "variable_overrides": {
+            "total_thickness": 750
+        },
+        "iterative": true,
+        "refined_cellsize": 2.0,
+        "GdsFile": "thermal_rhigh_w1_l1_strips.gds",
+        "SubstrateFile": "../../../SG13G2_FEM_200um_fox.xml",
+        "sim_path": "",
+        "model_basename": "rhigh_w1_l1_s_fox_h2"
+    },
+    "thermal": [
+        {
+            "source_layernum": 202,
+            "target_layername": "HEAT_RESISTOR",
+            "type": "source",
+            "power": 1e-05
+        },
+        {
+            "source_layernum": 201,
+            "target_layername": "BACKSIDEGND",
+            "type": "constanttemp",
+            "temp": 298.0
+        }
+    ]
+}

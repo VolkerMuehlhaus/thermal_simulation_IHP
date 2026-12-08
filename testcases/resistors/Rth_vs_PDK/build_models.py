@@ -38,6 +38,7 @@ TYPES = ("rhigh", "rppd", "rsil")
 SIZES = ((0.5, 0.5), (1.0, 1.0), (1.0, 4.0), (4.0, 4.0))      # w, l in um
 VARIANTS = ("a", "s", "t")
 H_FINE = (0.125, 0.0625, 0.03125)            # um, extrapolated from these three
+H_COARSE = (2.0, 1.0, 0.5, 0.25)             # um, --coarse: how far a resistor's mesh can be coarsened (fox only)
 POWER = 1e-5                                 # W: small, so that the silicon's k(T) plays no part
 T_BACKSIDE = 298.0                           # K
 METAL1 = 8                                   # GDS layer of Metal1
@@ -85,8 +86,12 @@ if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser(description="Build the models of the resistor check")
     parser.add_argument("--export", action="store_true", help="make the thermal exports again (KLayout, PDK)")
+    parser.add_argument("--coarse", action="store_true",
+                        help="only the models with the coarse mesh sizes H_COARSE, stackup fox")
+    args = parser.parse_args()
     devices = [device_name(pcell, w, l) for pcell in TYPES for w, l in SIZES]
-    if parser.parse_args().export:
+    stackups, sizes = (("fox",), H_COARSE) if args.coarse else (tuple(STACKUPS), H_FINE)
+    if args.export:
         for device in devices:
             for cell in (device, device + "_strips"):
                 result = testcase_tools.export_thermal(os.path.join(LAYOUT, cell + ".gds"), cell, STACKUPS["fox"],
@@ -97,8 +102,8 @@ if __name__ == "__main__":
     for device in devices:
         for variant in VARIANTS:
             gds = thermal_gds(device, variant)
-            for stackup in STACKUPS:
-                for h in H_FINE:
+            for stackup in stackups:
+                for h in sizes:
                     config, _ = testcase_tools.thermalmap_config(gds, T_BACKSIDE)
                     source, = [r for r in config["thermal"] if r["type"] == "source"]
                     source["power"] = POWER
