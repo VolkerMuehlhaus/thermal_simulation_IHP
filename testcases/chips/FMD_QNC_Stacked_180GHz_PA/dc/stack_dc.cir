@@ -1,0 +1,43 @@
+* One stage of FMD_QNC_Stacked_180GHz_PA at DC: four levels of two npn13G2 Nx=10 in parallel,
+* bases biased through rppd w=3u l=12u from 1 / 2.6 / 4.2 / 5.8 V, VCC 6.4 V (schematic Stacked_180GHz_PA.sch).
+* Assumed DC paths: emitter of level 1 to ground, collector of level k to emitter of level k+1, collector of level 4
+* to VCC (lines and chokes are shorts at DC, the MIM capacitors open).
+.lib /foss/pdks/ihp-sg13g2/libs.tech/ngspice/models/cornerHBT.lib hbt_typ
+.lib /foss/pdks/ihp-sg13g2/libs.tech/ngspice/models/cornerRES.lib res_typ
+.temp 27
+Vcc vcc 0 6.4
+Vb1 vb1 0 1.0
+Vb2 vb2 0 2.6
+Vb3 vb3 0 4.2
+Vb4 vb4 0 5.8
+Xr1 vb1 b1 0 rppd w=3u l=12u m=1
+Xr2 vb2 b2 0 rppd w=3u l=12u m=1
+Xr3 vb3 b3 0 rppd w=3u l=12u m=1
+Xr4 vb4 b4 0 rppd w=3u l=12u m=1
+Ve1 e1 0 0
+Xq1a c1 b1 e1 0 npn13G2 Nx=10
+Xq1b c1 b1 e1 0 npn13G2 Nx=10
+Vl1 c1 e2 0
+Xq2a c2 b2 e2 0 npn13G2 Nx=10
+Xq2b c2 b2 e2 0 npn13G2 Nx=10
+Vl2 c2 e3 0
+Xq3a c3 b3 e3 0 npn13G2 Nx=10
+Xq3b c3 b3 e3 0 npn13G2 Nx=10
+Vl3 c3 e4 0
+Xq4a c4 b4 e4 0 npn13G2 Nx=10
+Xq4b c4 b4 e4 0 npn13G2 Nx=10
+Vc4 vcc c4 0
+.control
+pre_osdi /foss/pdks/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi
+op
+let ib1=-i(vb1) 
+let ib2=-i(vb2)
+let ib3=-i(vb3)
+let ib4=-i(vb4)
+let icc=-i(vcc)
+print v(b1) v(b2) v(b3) v(b4) v(e2) v(e3) v(e4)
+print i(ve1) i(vl1) i(vl2) i(vl3) i(vc4) icc ib1 ib2 ib3 ib4
+let pstage = 6.4*icc + 1.0*ib1 + 2.6*ib2 + 4.2*ib3 + 5.8*ib4
+print pstage
+.endc
+.end
