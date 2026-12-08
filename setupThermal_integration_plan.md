@@ -71,8 +71,8 @@ The constants are fitted to gds2palace meshes and to the IHP SG13G2 stackup whos
 `Si_vs_T_IHP` (83 W/(m K) at 300 K). They don't transfer to another stackup or mesher without a new fit.
 
 Fit conditions (they go into the device data file): gds2palace 0.13.2 with commit ec40eca, the mesh growth around
-heat sources `THERMAL_MESH_GROWTH = 0.3`, `merge_polygon_size` 2 with `fill_factor_correction`, `meshsize_max` 100,
-substrate 750 µm. A later change to gds2palace's meshing around heat sources shifts the mesh factor without any
+heat sources `THERMAL_MESH_GROWTH = 0.3`, `merge_polygon_size` 2 with `fill_factor_correction`, `meshsize_max` 100, stackup variable
+`total_thickness` 750 µm, region 1 mm. A later change to gds2palace's meshing around heat sources shifts the mesh factor without any
 error, so it needs the guard of work package 4.
 
 ## Technology dependence
