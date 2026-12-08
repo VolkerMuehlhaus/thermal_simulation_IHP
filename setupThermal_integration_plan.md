@@ -435,7 +435,7 @@ Hidden thermal layer: nothing changes for EM models.
   results command on a stored run folder; with Elmer, the per-source temperatures of one small thermal model
   against setupEM's `source_temperatures`.
 
-Done on 2026-12-08, not yet committed (branch `coarse-thermal` of gds2palace; the `read_gds` lines also in
+Done on 2026-12-08, commit 2e96101 on branch `coarse-thermal` of gds2palace (2397ecb in gds2openEMS; the `read_gds` lines also in
 gds2openEMS, new branch `coarse-thermal` from upstream main, both its copies). `util_thermal_devices.plan_sources`
 does the swap and its checks (no map, mirror/offset/layer offset, map of another cell, shapes outside the footprint,
 footprints that overlap or touch: errors; not in the map, no footprint, cut, footprint layer not in the stackup:
