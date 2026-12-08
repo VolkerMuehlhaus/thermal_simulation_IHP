@@ -81,7 +81,9 @@ extrapolated to 0). These are the layouts:
   The 5 µm fallback footprint does this for npn13G2V and misses by up to 4.4 %. Use `TRANS` where the PDK draws it.
 - **The mesh factor belongs to this setup:** gds2palace's mesh and the SG13G2 stackup used here. Another mesher
   setting or stackup needs a new fit, from a few footprint models.
-- **h = 5 µm** works where it meshes, but some models fail to mesh at that size. Use h ≤ 2 µm.
+- **h = 5 µm** is less accurate, and two `TRANS` models (Nx = 4 and 9) didn't mesh at that size with gds2palace
+  0.13.3. Newer gds2palace meshes them with another random seed, but their `R_corr` at 5 µm is not computed. Use
+  h ≤ 2 µm.
 - **A whole tape-out layout needs preparation**, for reasons that have nothing to do with the transistors. Fill the
   repeated ground-plane openings first (`fill_ground_holes`, changes the result by 0.1 %), and use gds2palace 0.13.3
   or newer, which has the fix for stacked metal edges (measured with its commit ec40eca). With both, the 60 GHz PA's chip meshes and solves in

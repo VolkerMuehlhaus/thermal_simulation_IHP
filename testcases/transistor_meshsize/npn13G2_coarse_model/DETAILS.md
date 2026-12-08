@@ -116,7 +116,10 @@ Nx = 3 on it grows with the transistor.
 **Meshing.** Two of the 28 `TRANS` models failed in gmsh, both at h = 5 µm: Nx = 4 and Nx = 9. The failing elements
 have zero volume and sit in the oxide next to the transistor's own small shapes, at the top of the contacts, where a
 5 µm mesh must fit around features of 0.1 to 0.6 µm. The same can happen in a chip model at h = 5 µm. All 5 µm
-footprint models meshed.
+footprint models meshed. That was gds2palace 0.13.3, which stopped on zero-volume elements. Newer gds2palace (issue
+134, PR 135) meshes 3D again with another random seed then: both models had 4 zero-volume elements at the first
+seed and meshed with seed 2 (mesh only; they are not solved, so the tables still have no value for them). The other
+16 models at h = 5 µm meshed at the first seed, as before.
 
 ### R_corr by calculation
 
@@ -428,7 +431,7 @@ footprint (`mpa60_filled_fine_h<h>`, 0.1 mW), at h = 0.125, 0.0625 and 0.03125 �
 
 | h at the heat bars | 200 µm cut-out | Whole chip | Difference |
 | --- | ---: | ---: | ---: |
-| 0.125 µm | 1338 / 1493 | 1160 / 1313 | −178 / −180 |
+| 0.125 µm | 1338 / 1493 | 1160 / 1308 | −178 / −185 |
 | 0.0625 µm | 1385 / 1543 | 1207 / 1365 | −178 / −178 |
 | 0.03125 µm | 1409 / 1560 | 1231 / 1380 | −178 / −180 |
 | converged | 1434 / 1568 | 1256 / 1390 | |
@@ -441,12 +444,17 @@ footprint (`mpa60_filled_fine_h<h>`, 0.1 mW), at h = 0.125, 0.0625 and 0.03125 �
 - The error is the wiring error of the cut-out, unchanged: 74 K/W too hot on the chip, 77 K/W in the cut-out. In
   percent it is larger only because the chip's Rth is lower. With `R_corr` from the isolated transistor's fine
   models instead of the formula it is +5.6 % / +6.8 %.
-- The converged value of the chip is its own extrapolation (1256 K/W); the cut-out's converged value plus the
-  difference at the same mesh size gives 1255 K/W.
-- Meshing: 157,000 to 178,000 nodes and about 400 s per model. The model at h = 0.125 µm failed at first, with 5
-  zero-volume elements in the oxide at another 45° structure (near x = 202, y = 625 µm): gmsh reported a finished
-  mesh, so gds2palace's retry with another random seed did not start. With `stacked_edge_refinement` 2 µm instead of
-  5 µm it meshed (393,000 nodes, 644 s).
+- The converged mean of the chip is its own extrapolation (1256 K/W); the cut-out's converged value plus the
+  difference at the same mesh size gives 1255 K/W. The converged peak is the cut-out's (1568 K/W) plus the
+  difference at the two finer meshes (−178 / −180 K/W): 1390 K/W. The chip's own extrapolation of the peak gives
+  1385 K/W (+7.3 % instead of +6.9 %), but it is unsteady: at h = 0.125 µm the peak moved by 0.4 % with the mesh
+  far away from the transistor (see the next point), the mean by 0.03 %.
+- Meshing: 147,000 to 178,000 nodes and about 400 s per model. The model at h = 0.125 µm had 5 zero-volume
+  elements in the oxide at another 45° structure (near x = 202, y = 625 µm) at the first 3D mesh. gmsh reported a
+  finished mesh, and gds2palace 0.13.3 retried another random seed only after a failed mesh, so at first it needed
+  `stacked_edge_refinement` 2 µm instead of 5 µm (393,000 nodes, 644 s, Rth 1160 / 1313 K/W). gds2palace newer than
+  0.13.3 (issue 134, PR 135) retries on zero-volume elements too: with the default 5 µm, seed 2 meshed it (147,000
+  nodes, 9 min for mesh and solve). The table has this run; the mean changed by 0.03 %, the peak by 0.4 %.
 
 ## What we learn
 
@@ -467,7 +475,9 @@ footprint (`mpa60_filled_fine_h<h>`, 0.1 mW), at h = 0.125, 0.0625 and 0.03125 �
    is 31 % to 39 % too low.
 7. A factor F instead of `R_corr` fails next to heated neighbours: up to 53 % too warm for heated transistors
    (h = 2 µm), 2.5 to 10 times the temperature rise of unheated ones.
-8. At h = 5 µm, two of seven transistor sizes didn't mesh with `TRANS`. Use h ≤ 2 µm, or check the mesh.
+8. At h = 5 µm, two of seven transistor sizes didn't mesh with `TRANS` in gds2palace 0.13.3; newer gds2palace
+   meshes them with another random seed. Their `R_corr` at 5 µm is still not computed, and h = 5 µm is less
+   accurate (the interpolation over Nx, the unheated neighbours). Use h ≤ 2 µm.
 9. `R_corr` needs no table: it is the transistor's own Rth minus the footprint's half-space Rth times a mesh factor
    that is linear in h / √(W·L). With `TRANS` this is within 0.5 % of the table (mean), and within 0.8 % for npn13G2L and
    npn13G2V, which were not in the fit. Only the transistor's own Rth needs a fine model (or a measurement): the
@@ -487,13 +497,12 @@ footprint (`mpa60_filled_fine_h<h>`, 0.1 mW), at h = 0.125, 0.0625 and 0.03125 �
 
 - The peak of unheated transistors: a temperature at the end of the footprint facing the heat (not the hottest
   node) might work. It would need a rule and a check.
-- Meshing at h = 5 µm: a footprint that also removes the transistor's small front-end shapes under it (contacts,
-  Metal1) would give gmsh nothing small to mesh around. The emitter contacts carry some heat upward, so this needs
-  its own `R_corr` and a check.
+- Meshing at h = 5 µm: the retry with another random seed (gds2palace newer than 0.13.3) meshed both failing models;
+  whether it always does is not known. A footprint that also removes the transistor's small front-end shapes under
+  it (contacts, Metal1) would give gmsh nothing small to mesh around. The emitter contacts carry some heat upward, so
+  this needs its own `R_corr` and a check.
 - A whole chip against a fine reference is done for one transistor of the 60 GHz PA (see above). Not done: several
   transistors heated at once on a whole chip, and a second design.
-- gds2palace retries the 3D mesh with another random seed only when gmsh reports a failure, not when the mesh has
-  zero-volume elements. One fine whole-chip model needed a finer `stacked_edge_refinement` because of that.
 - Wiring on the transistor: `R_corr` from a fine model of the transistor with its typical wiring (e.g. a fine
   cut-out per transistor type) would remove the 5 % to 6.5 % of the 60 GHz PA. Whether the error stays on the safe
   side for every kind of wiring is not checked.
@@ -571,7 +580,7 @@ The whole chip with filled openings (`layout/thermal_mpa60_trans_filled.gds`, mo
 `layout/thermal_mpa60_trans.gds`, then the same model settings. It is local too. Its fine reference
 (`layout/thermal_mpa60_filled.gds`, models `mpa60_filled_fine_h<h>`) is that layout with the footprint replaced by the
 heat bars of `layout/thermal_mpa60.gds`, and the settings of `mpa60_fine_h<h>` at 0.1 mW; the model at h = 0.125 µm
-has `stacked_edge_refinement` 2.
+needs gds2palace newer than 0.13.3 (retry on zero-volume elements, issue 134), or `stacked_edge_refinement` 2.
 
 What the files are:
 

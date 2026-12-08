@@ -234,8 +234,8 @@ Do them in this order. Each ends with tests and can be merged on its own.
 - An unheated transistor: mean within 1–10 %, peak not usable.
 - A pillar or bump connected to the emitters: 3–7 % too hot, with assumed geometry.
 - Whole tape-out layouts: fill the repeated ground-plane openings first (gds2palace MCP `measure_holes`,
-  `simplify_layout`), use gds2palace 0.13.3 or newer, and see gds2palace issue #134 (set
-  `stacked_edge_refinement` to 2 if the mesh has zero-volume elements).
+  `simplify_layout`), use gds2palace 0.13.3 or newer. gds2palace newer than 0.13.3 retries other random seeds on zero-volume elements
+  (issue #134); with 0.13.3, set `stacked_edge_refinement` to 2 if the mesh has zero-volume elements.
 - Don't scale by `Rth_fine / Rth_coarse`: that multiplies the neighbours' heat too.
 
 ## Rules for the agent
