@@ -36,6 +36,13 @@ for module, pip_name in (("gds2palace", "gds2palace"), ("setupEM", "setupEM"), (
             except RuntimeError as e:
                 report(False, module, f"{m.__version__}, too old", str(e))
             continue
+        if module == "gds2palace":
+            try:
+                importlib.import_module("gds2palace.util_thermal_devices")
+            except ImportError:
+                report(False, module, f"{m.__version__}, without util_thermal_devices",
+                       testcase_tools.GDS2PALACE_THERMAL_DEVICES)
+                continue
         report(True, module, getattr(m, "__version__", ""))
     except Exception as e:      # noqa: BLE001 - any import problem counts
         report(False, module, f"cannot import ({e.__class__.__name__})", f"pip install {pip_name}",

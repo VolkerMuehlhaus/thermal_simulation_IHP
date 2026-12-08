@@ -27,6 +27,7 @@ import shutil
 LAYOUT = "layout"
 MODELS = "models"
 SETUPEM_MINIMUM = (0, 22, 0)    # relative paths in a .tsimcfg from its folder (setupEM issue #75)
+GDS2PALACE_THERMAL_DEVICES = "gds2palace with util_thermal_devices (after 0.13.3; until released: branch thermal-devices)"
 
 
 def _version_tuple(text):
@@ -214,47 +215,36 @@ SILICON_SHARE = 0.89             # npn13G2: R_corr follows k(T)^0.89 (298-398 K,
 #                                  kirchhoff_rise; fitted in npn13G2_Rth_vs_T_and_P
 
 
-def _rect_pair_integral(a, b):
-    """Integral over rectangle a and over rectangle b (x1, y1, x2, y2 in um) of 1 / |r - r'|, in um^3 (exact)."""
-    import math
-
-    def g(x, y):         # d^4 g / dx^2 dy^2 = 1 / sqrt(x^2 + y^2)
-        x, y = abs(x), abs(y)
-        r = math.hypot(x, y)
-        if r == 0.0:
-            return 0.0
-        return (0.5 * x * x * y * math.asinh(y / x) if x else 0.0) + \
-               (0.5 * x * y * y * math.asinh(x / y) if y else 0.0) - r ** 3 / 6
-
-    xs = ((a[2] - b[0], 1), (a[0] - b[2], 1), (a[0] - b[0], -1), (a[2] - b[2], -1))
-    ys = ((a[3] - b[1], 1), (a[1] - b[3], 1), (a[1] - b[1], -1), (a[3] - b[3], -1))
-    return sum(sx * sy * g(dx, dy) for dx, sx in xs for dy, sy in ys)
+# The formulas live in gds2palace.util_thermal_devices (gds2palace with that module: GDS2PALACE_THERMAL_DEVICES). The
+# wrappers below keep the names and arguments the test cases use, with this study's constants above; gds2palace's
+# thermal_data/ihp_sg13.json holds the same values for the tools.
+def _thermal_devices():
+    try:
+        from gds2palace import util_thermal_devices
+    except ImportError:
+        raise RuntimeError(f"gds2palace without util_thermal_devices: needs {GDS2PALACE_THERMAL_DEVICES}") from None
+    return util_thermal_devices
 
 
 def halfspace_rth(rects, k=K_SILICON):
     """Rth in K/W from the mean temperature of rectangles (x1, y1, x2, y2) in um, heated with one uniform heat flux, on
-    the surface of a half-space of conductivity k in W/(m K) with an adiabatic top: <1/|r - r'|> / (2 pi k), exact.
-    One rectangle W x L gives psi(L/W) / (k sqrt(W L)), psi = 0.4732 for a square (Yovanovich's spreading resistance
-    of a rectangle with uniform flux)."""
-    import math
-    area = sum((r[2] - r[0]) * (r[3] - r[1]) for r in rects)
-    total = sum(_rect_pair_integral(a, b) for a in rects for b in rects)
-    return total / area ** 2 / (2 * math.pi * k * 1e-6)
+    the surface of a half-space of conductivity k in W/(m K) with an adiabatic top, exact
+    (gds2palace.util_thermal_devices.halfspace_rth)."""
+    return _thermal_devices().halfspace_rth(rects, k)
 
 
 def footprint_rth(w, l, h, k=K_SILICON):
     """Rth in K/W of a W x L um footprint on Activ, alone in a coarse gds2palace model with refined_cellsize h um (mean
     temperature of the footprint), at 298 K and small power: the half-space value times the mesh factor
     FOOTPRINT_MESH."""
-    a, b = FOOTPRINT_MESH
-    return halfspace_rth([(0.0, 0.0, w, l)], k) * (a - b * h / (w * l) ** 0.5)
+    return _thermal_devices().footprint_rth(w, l, h, k, FOOTPRINT_MESH)
 
 
 def r_corr(rth_device, w, l, h):
     """R_corr in K/W at 298 K and small power: rth_device (the transistor's own Rth from its mean or peak temperature,
     fine model at small power) minus footprint_rth(w, l, h). At small power and 298 K, add power * R_corr to the
     footprint's mean temperature rise in a coarse model; otherwise use device_rise."""
-    return rth_device - footprint_rth(w, l, h)
+    return _thermal_devices().r_corr(rth_device, w, l, h, K_SILICON, FOOTPRINT_MESH)
 
 
 def rth_npn13G2(nx, kind="mean"):
@@ -269,7 +259,7 @@ def device_rise(rise_footprint, t_footprint, power, r_corr_ref, table, share=SIL
     and backside temperature with the silicon's k(T): rise_footprint, the mean rise of its footprint in K, plus
     kirchhoff_rise of power (W) * r_corr_ref (K/W, R_corr at 298 K and small power: r_corr) from the
     footprint's temperature t_footprint (K). table: the silicon's conductivity (stackup_table)."""
-    return rise_footprint + kirchhoff_rise(power * r_corr_ref, t_footprint, table, T_REF, share)
+    return _thermal_devices().device_rise(rise_footprint, t_footprint, power, r_corr_ref, table, T_REF, share)
 
 
 def thermalmap_config(thermal_gds, t_backside):
@@ -291,18 +281,15 @@ def thermalmap_config(thermal_gds, t_backside):
 
 def stackup_table(stackup, name):
     """(temperatures in K, values) of the table name in the <Tables> of a stackup XML, e.g. Si_vs_T_IHP."""
-    import xml.etree.ElementTree as ET
-    for table in ET.parse(stackup).getroot().iter("Table"):
-        if table.get("Name") == name:
-            points = sorted((float(p.get("Temperature")), float(p.get("Value"))) for p in table.iter("Point"))
-            return [p[0] for p in points], [p[1] for p in points]
-    raise RuntimeError(f"{stackup}: no table {name}")
+    try:
+        return _thermal_devices().stackup_table(stackup, name)
+    except ValueError as e:
+        raise RuntimeError(str(e)) from None
 
 
 def table_value(table, t):
     """The table (temperatures, values) at t, linear between its points and constant outside them."""
-    import numpy as np
-    return float(np.interp(t, table[0], table[1]))
+    return _thermal_devices().table_value(table, t)
 
 
 def kirchhoff_rise(rise_ref, t_base, table, t_ref=T_REF, share=1.0):
@@ -310,27 +297,11 @@ def kirchhoff_rise(rise_ref, t_base, table, t_ref=T_REF, share=1.0):
     (temperatures, values; stackup_table), from the rise rise_ref that the same power gives at small power with
     the surroundings at t_ref (Kirchhoff transform): the rise d with
         integral of k(T) from t_base to t_base + d  =  k(t_ref) * rise_ref.
-    Exact if all the heat flows through that material from a surface at t_base. With rise_ref = P * Rth: the rise
-    of a device over a backside at t_base. With rise_ref = P * R_corr: the device over its footprint at t_base in
-    a coarse model (testcases/transistor_meshsize/npn13G2_Rth_vs_T_and_P).
-    share < 1 uses k(T)^share instead of k(T): for a device whose heat also flows through materials of constant
-    conductivity (contacts, metal, oxide), so that its Rth follows the silicon less than in full. For the npn13G2:
-    SILICON_SHARE, fitted in that test case."""
-    import numpy as np
-    target = table_value(table, t_ref) ** share * rise_ref
-
-    def integral(d):
-        t = np.linspace(t_base, t_base + d, 400)
-        k = np.interp(t, table[0], table[1]) ** share
-        return float(np.sum((k[1:] + k[:-1]) * np.diff(t)) / 2)
-
-    lo, hi = 0.0, max(rise_ref, 1e-12)
-    while integral(hi) < target:
-        hi *= 2
-    for _ in range(60):
-        mid = (lo + hi) / 2
-        lo, hi = (mid, hi) if integral(mid) < target else (lo, mid)
-    return (lo + hi) / 2
+    With rise_ref = P * Rth: the rise of a device over a backside at t_base. With rise_ref = P * R_corr: the device
+    over its footprint at t_base in a coarse model (testcases/transistor_meshsize/npn13G2_Rth_vs_T_and_P).
+    share < 1 uses k(T)^share instead of k(T) (SILICON_SHARE for the npn13G2). See
+    gds2palace.util_thermal_devices.kirchhoff_rise."""
+    return _thermal_devices().kirchhoff_rise(rise_ref, t_base, table, t_ref, share)
 
 
 def thermal_objects(rows):

@@ -1,0 +1,625 @@
+
+Check Keywords "warn"
+
+Header
+Mesh DB "mesh" "."
+End
+
+Simulation
+Coordinate Mapping(3) = Integer 1 2 3
+Simulation Type = Steady state
+Steady State Max Iterations = 1
+Coordinate System = String "Cartesian"
+Coordinate Scaling = Real 1e-6
+Use Mesh Names = Logical True
+Mesh Levels = 1
+Post File = ../thermal_results.vtu
+End
+
+
+Equation 1
+Name = "ThermalPhysics"
+Active Solvers(3) = 1 2 3
+End
+
+Solver 1
+Equation = Heat Equation
+Procedure = "HeatSolve" "HeatSolver"
+Variable = Temperature
+Calculate Loads = Logical True
+Linear System Solver = Iterative
+Linear System Iterative Method = BiCGStabl
+Linear System Max Iterations = 10000
+Linear System Convergence Tolerance = 1.0e-10
+Linear System Preconditioning = ILU3
+Nonlinear System Max Iterations = 50
+Nonlinear System Convergence Tolerance = 1.0e-6
+Steady State Convergence Tolerance = 1.0e-5
+End
+
+Solver 2
+  Equation = SaveScalars
+  Procedure = "SaveData" "SaveScalars"
+
+  Filename = "../thermal_results.dat"
+  Parallel Reduce = Logical True
+
+  Variable 1 = Temperature
+  Operator 1 = min
+  Operator 2 = max
+End
+
+Solver 3
+  Equation = SaveHeatFlow
+  Procedure = "SaveData" "SaveScalars"
+  Filename = "../thermal_heatflow.dat"
+  Parallel Reduce = Logical True
+  Variable 1 = Temperature Loads
+  Operator 1 = boundary sum
+  Mask Name 1 = String "heatflow_constanttemp_201"
+End
+
+Material 1
+   Name = string "Activ"
+   Density = Real 1.0
+   Heat Conductivity = Variable Temperature
+    Real
+      295.00 85.00
+      298.15 83.01
+      313.15 77.75
+      328.15 73.05
+      343.15 68.82
+      358.15 65.01
+      373.15 61.55
+      388.15 58.40
+      403.15 55.52
+      418.15 52.88
+      433.15 50.45
+      448.15 48.21
+      463.15 46.14
+      478.15 44.22
+      493.15 42.44
+    End
+End
+
+Material 2
+   Name = string "Cont_x0.90"
+   Density = Real 1.0
+   Heat Conductivity = 157.45953478995864
+End
+
+Material 3
+   Name = string "Cont"
+   Density = Real 1.0
+   Heat Conductivity = 174.0
+End
+
+Material 4
+   Name = string "Metal1"
+   Density = Real 1.0
+   Heat Conductivity = 237.0
+End
+
+Material 5
+   Name = string "Via1_x0.34"
+   Density = Real 1.0
+   Heat Conductivity = 58.980281690140735
+End
+
+Material 6
+   Name = string "Metal2"
+   Density = Real 1.0
+   Heat Conductivity = 237.0
+End
+
+Material 7
+   Name = string "AIR"
+   Density = Real 1.0
+   Heat Conductivity = 0.026
+End
+
+Material 8
+   Name = string "Passive"
+   Density = Real 1.0
+   Heat Conductivity = 0.5
+End
+
+Material 9
+   Name = string "SiO2"
+   Density = Real 1.0
+   Heat Conductivity = 1.0
+End
+
+Material 10
+   Name = string "EPI"
+   Density = Real 1.0
+   Heat Conductivity = Variable Temperature
+    Real
+      295.00 85.00
+      298.15 83.01
+      313.15 77.75
+      328.15 73.05
+      343.15 68.82
+      358.15 65.01
+      373.15 61.55
+      388.15 58.40
+      403.15 55.52
+      418.15 52.88
+      433.15 50.45
+      448.15 48.21
+      463.15 46.14
+      478.15 44.22
+      493.15 42.44
+    End
+End
+
+Material 11
+   Name = string "Substrate"
+   Density = Real 1.0
+   Heat Conductivity = Variable Temperature
+    Real
+      295.00 85.00
+      298.15 83.01
+      313.15 77.75
+      328.15 73.05
+      343.15 68.82
+      358.15 65.01
+      373.15 61.55
+      388.15 58.40
+      403.15 55.52
+      418.15 52.88
+      433.15 50.45
+      448.15 48.21
+      463.15 46.14
+      478.15 44.22
+      493.15 42.44
+    End
+End
+
+Body 1
+   Equation = Integer 1
+   Name = "Activ"
+   Material = 1
+   Initial Condition = 1
+End
+
+Body 2
+   Equation = Integer 1
+   Name = "Cont_x0.90"
+   Material = 2
+   Initial Condition = 1
+End
+
+Body 3
+   Equation = Integer 1
+   Name = "EMITTER_CONTACT_x1.00"
+   Material = 3
+   Initial Condition = 1
+End
+
+Body 4
+   Equation = Integer 1
+   Name = "Metal1"
+   Material = 4
+   Initial Condition = 1
+End
+
+Body 5
+   Equation = Integer 1
+   Name = "Via1_x0.34"
+   Material = 5
+   Initial Condition = 1
+End
+
+Body 6
+   Equation = Integer 1
+   Name = "Metal2"
+   Material = 6
+   Initial Condition = 1
+End
+
+Body 7
+   Equation = Integer 1
+   Name = "AIR"
+   Material = 7
+   Initial Condition = 1
+End
+
+Body 8
+   Equation = Integer 1
+   Name = "Passive"
+   Material = 8
+   Initial Condition = 1
+End
+
+Body 9
+   Equation = Integer 1
+   Name = "SiO2"
+   Material = 9
+   Initial Condition = 1
+End
+
+Body 10
+   Equation = Integer 1
+   Name = "EPI"
+   Material = 10
+   Initial Condition = 1
+End
+
+Body 11
+   Equation = Integer 1
+   Name = "Substrate"
+   Material = 11
+   Initial Condition = 1
+End
+
+Body 12
+   Equation = Integer 1
+   Name = "source_202"
+   Material = 1
+   Body Force = 1
+   Initial Condition = 1
+End
+
+Body 13
+   Equation = Integer 1
+   Name = "source_203"
+   Material = 1
+   Body Force = 2
+   Initial Condition = 1
+End
+
+Body 14
+   Equation = Integer 1
+   Name = "source_204"
+   Material = 1
+   Body Force = 3
+   Initial Condition = 1
+End
+
+Body 15
+   Equation = Integer 1
+   Name = "source_205"
+   Material = 1
+   Body Force = 4
+   Initial Condition = 1
+End
+
+Body 16
+   Equation = Integer 1
+   Name = "source_206"
+   Material = 1
+   Body Force = 5
+   Initial Condition = 1
+End
+
+Body 17
+   Equation = Integer 1
+   Name = "source_207"
+   Material = 1
+   Body Force = 6
+   Initial Condition = 1
+End
+
+Body 18
+   Equation = Integer 1
+   Name = "source_208"
+   Material = 1
+   Body Force = 7
+   Initial Condition = 1
+End
+
+Body 19
+   Equation = Integer 1
+   Name = "source_209"
+   Material = 1
+   Body Force = 8
+   Initial Condition = 1
+End
+
+Body 20
+   Equation = Integer 1
+   Name = "source_210"
+   Material = 1
+   Body Force = 9
+   Initial Condition = 1
+End
+
+Body 21
+   Equation = Integer 1
+   Name = "source_211"
+   Material = 1
+   Body Force = 10
+   Initial Condition = 1
+End
+
+Body 22
+   Equation = Integer 1
+   Name = "source_212"
+   Material = 1
+   Body Force = 11
+   Initial Condition = 1
+End
+
+Body 23
+   Equation = Integer 1
+   Name = "source_213"
+   Material = 1
+   Body Force = 12
+   Initial Condition = 1
+End
+
+Body 24
+   Equation = Integer 1
+   Name = "source_214"
+   Material = 1
+   Body Force = 13
+   Initial Condition = 1
+End
+
+Body 25
+   Equation = Integer 1
+   Name = "source_215"
+   Material = 1
+   Body Force = 14
+   Initial Condition = 1
+End
+
+Body 26
+   Equation = Integer 1
+   Name = "source_216"
+   Material = 1
+   Body Force = 15
+   Initial Condition = 1
+End
+
+Body 27
+   Equation = Integer 1
+   Name = "source_217"
+   Material = 1
+   Body Force = 16
+   Initial Condition = 1
+End
+
+Body 28
+   Equation = Integer 1
+   Name = "source_218"
+   Material = 1
+   Body Force = 17
+   Initial Condition = 1
+End
+
+Body 29
+   Equation = Integer 1
+   Name = "source_219"
+   Material = 1
+   Body Force = 18
+   Initial Condition = 1
+End
+
+Body 30
+   Equation = Integer 1
+   Name = "source_220"
+   Material = 1
+   Body Force = 19
+   Initial Condition = 1
+End
+
+Body 31
+   Equation = Integer 1
+   Name = "source_221"
+   Material = 1
+   Body Force = 20
+   Initial Condition = 1
+End
+
+Body 32
+   Equation = Integer 1
+   Name = "source_222"
+   Material = 1
+   Body Force = 21
+   Initial Condition = 1
+End
+
+Body 33
+   Equation = Integer 1
+   Name = "source_223"
+   Material = 1
+   Body Force = 22
+   Initial Condition = 1
+End
+
+Body 34
+   Equation = Integer 1
+   Name = "source_224"
+   Material = 1
+   Body Force = 23
+   Initial Condition = 1
+End
+
+Body 35
+   Equation = Integer 1
+   Name = "source_225"
+   Material = 1
+   Body Force = 24
+   Initial Condition = 1
+End
+
+Body 36
+   Equation = Integer 1
+   Name = "source_226"
+   Material = 1
+   Body Force = 25
+   Initial Condition = 1
+End
+
+Body 37
+   Equation = Integer 1
+   Name = "source_227"
+   Material = 1
+   Body Force = 26
+   Initial Condition = 1
+End
+
+Body 38
+   Equation = Integer 1
+   Name = "source_228"
+   Material = 1
+   Body Force = 27
+   Initial Condition = 1
+End
+
+Body 39
+   Equation = Integer 1
+   Name = "source_229"
+   Material = 1
+   Body Force = 28
+   Initial Condition = 1
+End
+
+Body 40
+   Equation = Integer 1
+   Name = "source_230"
+   Material = 1
+   Body Force = 29
+   Initial Condition = 1
+End
+
+Body 41
+   Equation = Integer 1
+   Name = "source_231"
+   Material = 1
+   Body Force = 30
+   Initial Condition = 1
+End
+
+Initial Condition 1
+   Temperature = Real 298.000000
+End
+
+Body Force 1
+   Volumetric Heat Source = -distribute 2.500000e-06
+End
+
+Body Force 2
+   Volumetric Heat Source = -distribute 2.000000e-05
+End
+
+Body Force 3
+   Volumetric Heat Source = -distribute 8.000000e-05
+End
+
+Body Force 4
+   Volumetric Heat Source = -distribute 3.000000e-05
+End
+
+Body Force 5
+   Volumetric Heat Source = -distribute 1.200000e-04
+End
+
+Body Force 6
+   Volumetric Heat Source = -distribute 5.000000e-06
+End
+
+Body Force 7
+   Volumetric Heat Source = -distribute 4.000000e-05
+End
+
+Body Force 8
+   Volumetric Heat Source = -distribute 1.200000e-04
+End
+
+Body Force 9
+   Volumetric Heat Source = -distribute 4.000000e-05
+End
+
+Body Force 10
+   Volumetric Heat Source = -distribute 1.500000e-04
+End
+
+Body Force 11
+   Volumetric Heat Source = -distribute 1.000000e-05
+End
+
+Body Force 12
+   Volumetric Heat Source = -distribute 6.000000e-05
+End
+
+Body Force 13
+   Volumetric Heat Source = -distribute 1.600000e-04
+End
+
+Body Force 14
+   Volumetric Heat Source = -distribute 5.000000e-05
+End
+
+Body Force 15
+   Volumetric Heat Source = -distribute 1.500000e-05
+End
+
+Body Force 16
+   Volumetric Heat Source = -distribute 1.500000e-05
+End
+
+Body Force 17
+   Volumetric Heat Source = -distribute 8.000000e-05
+End
+
+Body Force 18
+   Volumetric Heat Source = -distribute 2.000000e-04
+End
+
+Body Force 19
+   Volumetric Heat Source = -distribute 5.000000e-06
+End
+
+Body Force 20
+   Volumetric Heat Source = -distribute 3.000000e-05
+End
+
+Body Force 21
+   Volumetric Heat Source = -distribute 2.000000e-05
+End
+
+Body Force 22
+   Volumetric Heat Source = -distribute 1.000000e-04
+End
+
+Body Force 23
+   Volumetric Heat Source = -distribute 2.000000e-05
+End
+
+Body Force 24
+   Volumetric Heat Source = -distribute 1.000000e-05
+End
+
+Body Force 25
+   Volumetric Heat Source = -distribute 6.000000e-05
+End
+
+Body Force 26
+   Volumetric Heat Source = -distribute 2.500000e-05
+End
+
+Body Force 27
+   Volumetric Heat Source = -distribute 1.000000e-05
+End
+
+Body Force 28
+   Volumetric Heat Source = -distribute 4.000000e-05
+End
+
+Body Force 29
+   Volumetric Heat Source = -distribute 2.000000e-05
+End
+
+Body Force 30
+   Volumetric Heat Source = -distribute 9.000000e-05
+End
+
+Boundary Condition 1
+   Name = "constanttemp_201"
+   Temperature = Real 298.000000
+   heatflow_constanttemp_201 = Logical True
+End
+

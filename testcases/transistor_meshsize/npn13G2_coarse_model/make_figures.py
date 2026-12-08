@@ -35,7 +35,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "..", ".."))     # repo root: testca
 import testcase_tools  # noqa: E402
 from build_models import (NX_LIST, NX_BARS, H_FINE, H_FOOTPRINT, H_BARS, FOOTPRINTS, CLUSTERS,  # noqa: E402
                           CASES, H_CLUSTER_FINE, LAYOUT, CHECK_DEVICES, MPA60, CUTOUT_GDS, NOWIRING_GDS,
-                          devices)
+                          devices, ARRAY, ARRAY_CASES, ARRAY_RUNS, array_sources)
 
 NX_INTERPOLATED = (2, 6, 9)       # sizes whose R_corr is also estimated from the others (interpolation)
 IMG = os.path.join(HERE, "img")
@@ -170,6 +170,100 @@ def write_validation(rows):
         for r in rows:
             w.writerow({k: (f"{v:.5g}" if isinstance(v, float) else v) for k, v in r.items()})
     return path
+
+
+def array_rows(cal):
+    """Per transistor of the array, case and footprint mesh: fine (heat bars, 0.0625 um) against footprint + P * R_corr
+    (R_corr of the single transistor of that Nx at 0.0625 um, as in the validation)."""
+    corr = {(r["variant"], r["nx"], r["h_um"]): r for r in cal}
+    nx_of = dict(array_sources(os.path.join(LAYOUT, f"thermal_{ARRAY}.gds")))
+    fine_h = next(h for v, h in ARRAY_RUNS if v == "fine")
+
+    def temperatures(case, variant, h):
+        p = csv_path(HERE, ARRAY, f"{ARRAY}_{case}_{variant}_h{h:g}")
+        return None if p is None else {int(r["layer"]): r for r in testcase_tools.read_temperatures(p)}
+
+    rows = []
+    for case in ARRAY_CASES:
+        ref = temperatures(case, "fine", fine_h)
+        if ref is None:
+            continue
+        for variant, h in ARRAY_RUNS:
+            got = temperatures(case, variant, h) if variant != "fine" else None
+            if got is None:
+                continue
+            for i, (layer, nx) in enumerate(nx_of.items()):
+                c = corr.get((variant, nx, h))
+                power = ref[layer]["power_W"]
+                row = {"case": case, "device": i + 1, "layer": layer, "nx": nx, "power_W": power, "variant": variant,
+                       "h_um": h, "dT_fine_mean": ref[layer]["dT_mean_K"], "dT_fine_peak": ref[layer]["dT_max_K"],
+                       "dT_footprint": got[layer]["dT_mean_K"]}
+                if c is not None:
+                    for kind, key in (("mean", "dT_mean_K"), ("peak", "dT_max_K")):
+                        add = row["dT_footprint"] + power * c[f"r_corr_{kind}_0.0625"]
+                        row[f"dT_add_{kind}"] = add
+                        row[f"err_add_{kind}_pct"] = 100 * (add / ref[layer][key] - 1)
+                rows.append(row)
+    return rows
+
+
+def write_array(rows):
+    keys = ["case", "device", "layer", "nx", "power_W", "variant", "h_um", "dT_fine_mean", "dT_fine_peak",
+            "dT_footprint", "dT_add_mean", "err_add_mean_pct", "dT_add_peak", "err_add_peak_pct"]
+    path = os.path.join(HERE, "array.csv")
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        f.write("# array30: 30 npn13G2, Nx = 1, 2, 4, 6, 8, 10 mixed, 6 columns at 26 um, 5 rows at 10 um. case all: "
+                "every transistor 0.01 mW per emitter; mixed: 0.25 to 2 times that. device: number in the thermal "
+                "map.\n")
+        f.write("# fine: heat bars, 0.0625 um. trans: TRANS footprints on Activ; add = dT_footprint + P * R_corr "
+                "(R_corr against the single transistor at 0.0625 um); err in % of the fine model. dT in K.\n")
+        w = csv.DictWriter(f, fieldnames=keys)
+        w.writeheader()
+        for r in rows:
+            w.writerow({k: (f"{v:.5g}" if isinstance(v, float) else v) for k, v in r.items()})
+    return path
+
+
+def fig_array(rows):
+    """Error of footprint + P * R_corr per transistor of the array, against Nx, for both cases."""
+    fig, axes = plt.subplots(1, len(ARRAY_CASES), figsize=(11, 4), sharey=True)
+    colors = {1.0: "#2370cd", 2.0: "#6a4ce2"}
+    for ax, case in zip(axes, ARRAY_CASES):
+        for variant, h in ARRAY_RUNS:
+            sel = [r for r in rows if (r["case"], r["variant"], r["h_um"]) == (case, variant, h)
+                   and "err_add_mean_pct" in r]
+            if not sel:
+                continue
+            shift = -0.15 if h == 1.0 else 0.15
+            ax.scatter([r["nx"] + shift for r in sel], [r["err_add_mean_pct"] for r in sel], color=colors[h], s=22,
+                       label=f"mean, h = {h:g} µm")
+            ax.scatter([r["nx"] + shift for r in sel], [r["err_add_peak_pct"] for r in sel], facecolors="none",
+                       edgecolors=colors[h], s=22, label=f"peak, h = {h:g} µm")
+        ax.axhline(0, color=TEXT2, lw=0.8)
+        ax.set_xticks(sorted({r["nx"] for r in rows}))
+        ax.set_xlabel("Nx of the transistor")
+        ax.set_title("all at 0.01 mW per emitter" if case == "all" else "mixed powers (0.25 to 2 times)", fontsize=10)
+        style(ax)
+    axes[0].set_ylabel("error of footprint + P · R_corr (%)")
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="lower center", ncol=4, frameon=False, fontsize=9)
+    fig.suptitle("30 transistors in one model: each transistor against the fine model", fontsize=11)
+    fig.tight_layout(rect=(0, 0.08, 1, 1))
+    fig.savefig(os.path.join(IMG, "array_error.png"), dpi=150)
+    plt.close(fig)
+
+
+def array_summary(rows):
+    print("\nArray (30 transistors): error of dT_footprint + P * R_corr vs fine, worst over the transistors")
+    for case in ARRAY_CASES:
+        for variant, h in ARRAY_RUNS:
+            sel = [r for r in rows if (r["case"], r["variant"], r["h_um"]) == (case, variant, h)
+                   and "err_add_mean_pct" in r]
+            if sel:
+                m = [r["err_add_mean_pct"] for r in sel]
+                p = [r["err_add_peak_pct"] for r in sel]
+                print(f"  {case:5s} {variant} h{h:g}: mean {min(m):+.2f} to {max(m):+.2f} %, peak {min(p):+.2f} to "
+                      f"{max(p):+.2f} % ({len(sel)} transistors)")
 
 
 def style(ax, grid_axis="y"):
@@ -943,6 +1037,11 @@ if __name__ == "__main__":
                   f"(isolated {r['rth_mean_fine_isolated']:.0f}); err formula {r['err_mean_formula_pct']:+.2f} % / "
                   f"table {r['err_mean_table_pct']:+.2f} % (mean), {r['err_peak_formula_pct']:+.2f} % / "
                   f"{r['err_peak_table_pct']:+.2f} % (peak)")
+    arr = array_rows(cal)
+    if arr:
+        print("written:", write_array(arr))
+        fig_array(arr)
+        array_summary(arr)
     form = formula_rows()
     print("written:", write_formula(form))
     if form:

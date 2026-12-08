@@ -64,12 +64,16 @@ extrapolated to 0). These are the layouts:
 | (b), (c) The same on devices not in the fit: npn13G2L (emitter 0.07 × 2.5 µm, Nx = 1 to 4) and npn13G2V (0.12 × 5 µm, Nx = 1 to 8) | with `TRANS` within 0.5 % (npn13G2L) and 0.8 % (npn13G2V); with the 5 µm fallback footprint within 1.7 % and 4.4 % |
 | (d) A real design: the npn13G2 Nx = 10 of a 60 GHz PA, in a 200 µm cut-out with all its wiring | 5 % to 6.5 % too hot (mean 5.3 % to 5.6 %, peak 6.3 % to 6.5 %). With only the pcell's own metal in the same cut-out: within 0.6 %. |
 | (e), (f) Heated transistors in the densest spots of two real designs (a row of six Nx = 1 at 11 µm pitch, two Nx = 10 end to end) | within 0.6 % of the fine model at h = 2 µm and 0.8 % at h = 5 µm, mean and peak (with `R_corr` from the fine models; the formula adds up to 0.5 %) |
+| (g) 30 heated transistors in one model (Nx = 1 to 10 mixed, 26 × 10 µm pitch), all at the same power per emitter or each at 0.25 to 2 times that | within 0.5 % (mean) at h = 1 and 2 µm; peak within 0.7 %, except for transistors with much less power than their neighbours: down to −3.6 % at a quarter of the power |
 | Mesh sizes | h = 0.5 to 5 µm |
 
 ## Limits
 
 - **Transistors that are off, next to a heated one.** Their mean temperature is off by 1 % to 10 %, depending on
   how close the footprints are. Their peak temperature can't be read from a footprint at all.
+- **Transistors with much less power than their neighbours.** Their mean is right, but their peak comes out too low:
+  by 3.6 % for an Nx = 10 at a quarter of its neighbours' power per emitter, 1 % at half. Their hottest emitter
+  is warmed mostly by the neighbours, unevenly along the footprint, and the footprint's mean doesn't show that.
 - **Wiring on the transistor.** `R_corr` comes from the transistor with only its own metal. In a real layout,
   wide metal wired onto the emitters carries part of their heat away, and that cools the heat bars more than the
   footprint. In the 60 GHz PA (Metal1 to Metal3 over most of the transistor), this made the method 5 % to 6.5 % too hot.

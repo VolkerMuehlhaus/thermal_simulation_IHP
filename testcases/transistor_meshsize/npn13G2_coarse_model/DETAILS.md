@@ -44,8 +44,13 @@ The contacts and Metal1 above the transistor stay in every model.
   are heated (0.01 mW each), or only the third.
 - **pair**: two Nx = 10 end to end, as in the PA. Their heat bars are 5.6 µm apart, their `TRANS` rectangles 0.9 µm,
   and they share their collector ring. Either both are heated (0.1 mW each), or only the left one.
+- **array30**: 30 transistors in one model, Nx = 1, 2, 4, 6, 8 and 10 mixed: 6 columns at 26 µm pitch and 5 rows at
+  10 µm, each row shifted by one size. The `TRANS` rectangles are 4.45 to 21 µm apart in x and 4.7 µm in y. Either
+  all are heated at 0.01 mW per emitter, or each at 0.25, 1, 2, 0.5 or 1.5 times that, in turn through the thermal
+  map ("mixed"). It is the step towards a chip: the largest model before had six heated transistors.
 
-Each case is modelled as fine (heat bars, 0.0625 µm), trans and fp5 (h = 2 and 5 µm). Here `R_corr` is taken against
+Each case is modelled as fine (heat bars, 0.0625 µm), trans and fp5 (h = 2 and 5 µm); array30 as fine and trans
+(h = 1 and 2 µm). Here `R_corr` is taken against
 the single transistor's fine model at 0.0625 µm, so that the fine model's own mesh error cancels.
 
 **A real design**: the npn13G2 Nx = 10 of a 60 GHz PA, in a 200 µm cut-out with all its wiring, and the same
@@ -254,6 +259,28 @@ these transistors) gives the right temperature for a transistor alone. Next to h
 their heat: with all six of the row heated, each comes out 37 % to 53 % too warm at h = 2 µm (up to 66 % at
 h = 5 µm). The unheated transistors get 2.5 to 10 times their fine temperature rise at h = 2 µm (+148 % to +879 %), up
 to 12 times at h = 5 µm.
+
+### Thirty transistors in one model
+
+![Error of coarse model plus R_corr against the fine model, for each of the 30 transistors of array30](img/array_error.png)
+
+Each point is one transistor of array30, against the fine model: filled for the mean, open for the peak, blue for
+h = 1 µm and violet for h = 2 µm. The fine model has 360,000 nodes, the coarse ones 67,000 (h = 1 µm) and 32,000
+(h = 2 µm).
+
+- **All at the same power per emitter**: every transistor within 0.5 % (mean) and 0.7 % (peak), at both mesh
+  sizes. That is as good as the single transistors and the row of six.
+- **Mixed powers**: the mean stays within 0.5 %. The peak too, for transistors with at least their neighbours' power
+  per emitter (within 0.4 %). Transistors with less come out too low: down to −1.0 % at half the power, and −3.5 %
+  (h = 2 µm) to −3.6 % (h = 1 µm) for the Nx = 10 at a quarter of the power, at the edge of the array with its hotter neighbours all on one side
+(in the row next to it).
+  The reason is probably the same as for the unheated transistor of the pair: such a transistor's hottest emitter is
+  warmed mostly by its neighbours, and more at one end than at the other. The footprint's mean doesn't show that. In
+  temperature it is little here: 3 mK on 93 mK.
+- The coarse mesh size doesn't matter: h = 1 and 2 µm differ by at most 0.2 points.
+
+`array.csv` has every transistor. The array models ran with gds2palace 0.13.3 plus the seed retry of issue 134
+(commit 58f45e4), and with the formulas from `gds2palace.util_thermal_devices` (via `testcase_tools`).
 
 ### How the footprint's shape changes the heat between neighbours
 
@@ -492,6 +519,9 @@ footprint (`mpa60_filled_fine_h<h>`, 0.1 mW), at h = 0.125, 0.0625 and 0.03125 �
     of the ground planes first (`fill_ground_holes`; changes the result by 0.1 %). Metal edges of several layers on
     one line (45° structures) left zero-volume elements in a coarse mesh with gds2palace 0.13.2; with its fix for
     stacked edges (commit ec40eca) the 60 GHz PA's chip meshes and solves in 7 minutes.
+13. Thirty heated transistors of mixed size in one model come out as right as one: within 0.5 % (mean). The peak of
+    a transistor with much less power than its neighbours is too low, by up to 3.6 % at a quarter of their power:
+    a milder form of point 6.
 
 ## Open questions
 
@@ -549,15 +579,15 @@ The tools used here: gds2palace 0.13.2 with the change for stacked conductor edg
 # 1. Make the transistor and cluster layouts from the PDK pcell (KLayout batch mode)
 klayout_app -zz -nc -rx -r make_cells.py
 
-# 2. Thermal exports, footprint layouts and the 216 model folders
-#    (or a part: --part calibration, validation, npn13G2L, npn13G2V or mpa60_cutout)
+# 2. Thermal exports, footprint layouts and the 222 model folders
+#    (or a part: --part calibration, validation, array, npn13G2L, npn13G2V or mpa60_cutout)
 python build_models.py
 
 # 3. Mesh, solve and write <model>_temperatures.csv (3 models fail, see above; run_models.py goes on and lists
 #    them at the end). About 30 minutes.
 python ../../../run_models.py models/*/*
 
-# 4. Figures (img/), corrections.csv, validation.csv, formula.csv and mpa60.csv
+# 4. Figures (img/), corrections.csv, validation.csv, array.csv, formula.csv and mpa60.csv
 python make_figures.py
 
 # 5. The half-space estimate (numpy only, about a minute)
@@ -566,7 +596,8 @@ python halfspace_estimate.py
 
 The model names are `npn13G2_Nx<N>_<variant>_h<h>` (variant fine, trans, fp5 or bars) in `models/Nx<N>/`, and
 `<cluster>_<case>_<variant>_h<h>` (cluster row6 or pair, case all or one, variant fine, trans or fp5) in
-`models/<cluster>/`, and `<cell>_<variant>_h<h>` (cell `npn13G2L_le2.5_Nx<N>` or `npn13G2V_le5_Nx<N>`, variant
+`models/<cluster>/`, and `array30_<case>_<variant>_h<h>` (case all or mixed, variant fine or trans) in
+`models/array30/`, and `<cell>_<variant>_h<h>` (cell `npn13G2L_le2.5_Nx<N>` or `npn13G2V_le5_Nx<N>`, variant
 fine, trans or fp5) in `models/<cell>/`, and `<cutout>_<variant>_h<h>` (cutout mpa60_cutout or mpa60_nowiring,
 variant fine or trans) in `models/<cutout>/`.
 
@@ -589,7 +620,7 @@ What the files are:
 | `README.md` | the summary: the method, its assumptions and what it covers |
 | `DETAILS.md` | this file |
 | `SG13G2_FEM_200um.xml` | the stackup, a copy from gds2palace (see below) |
-| `make_cells.py` | makes `layout/npn13G2_Nx<N>.gds`, `layout/row6.gds`, `layout/pair.gds` `layout/npn13G2L_le2.5_Nx<N>.gds` and `layout/npn13G2V_le5_Nx<N>.gds` from the PDK pcells |
+| `make_cells.py` | makes `layout/npn13G2_Nx<N>.gds`, `layout/row6.gds`, `layout/pair.gds`, `layout/array30.gds`, `layout/npn13G2L_le2.5_Nx<N>.gds` and `layout/npn13G2V_le5_Nx<N>.gds` from the PDK pcells |
 | `build_models.py` | thermal exports, footprint layouts, the settings of this test case, the model folders |
 | `layout/thermal_<cell>.gds` | the exported layout: heat bars on layers 202 and up (one per transistor), region outline on 201 |
 | `layout/thermal_<cell>_trans.gds`, `_fp5.gds` | the same with each transistor's heat bars replaced by its footprint |
@@ -602,9 +633,10 @@ What the files are:
 | `mpa60.csv` | the 60 GHz PA: footprint, `R_corr`, footprint + `R_corr` and the fine model, per h, with and without the wiring |
 | `corrections.csv` | Rth_coarse, `R_corr` and F of both footprints, against the converged fine value and the one at 0.0625 µm |
 | `validation.csv` | every transistor of the validation: fine, footprint, footprint + `P · R_corr`, F · footprint, errors |
+| `array.csv` | every transistor of array30: fine, footprint, footprint + `P · R_corr`, errors |
 | `formula.csv` | `R_corr` by calculation against the FEM models, npn13G2, npn13G2L and npn13G2V, every footprint, Nx and h |
 | `halfspace_estimate.py` | the half-space estimate of the coupling between neighbours |
-| `../../../testcase_tools.py` | `r_corr`, `footprint_rth`, `halfspace_rth` and `rth_npn13G2`: `R_corr` by calculation |
+| `../../../testcase_tools.py` | `r_corr`, `footprint_rth`, `halfspace_rth` and `rth_npn13G2`: `R_corr` by calculation (the formulas themselves are in `gds2palace.util_thermal_devices`) |
 
 Details of the setup that are not mentioned above:
 

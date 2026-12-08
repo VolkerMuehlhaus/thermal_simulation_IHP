@@ -16,6 +16,11 @@ Validation, several transistors per model, in models/<cluster>/:
   variants fine (h = 0.0625 um), trans and fp5 (h = 2 and 5 um)
   Model name: <cluster>_<case>_<variant>_h<h>.
 
+Many transistors (part array), in models/array30/: 30 npn13G2 with Nx = 1, 2, 4, 6, 8, 10 mixed, 6 columns at 26 um
+and 5 rows at 10 um pitch (make_cells.py). Case "all": each 0.01 mW per emitter; case "mixed": each its own power,
+0.25 to 2 times that (ARRAY_FACTORS, by the device's place in the map). Variants fine (h = 0.0625 um) and trans
+(h = 1 and 2 um). Model name: array30_<case>_<variant>_h<h>.
+
 Check of the R_corr formula (testcase_tools.r_corr) on devices it was not fitted to (CHECK_DEVICES), in
 models/<cell>/ for each layout/<cell>.gds:
   npn13G2L, emitter 0.07 x 2.5 um, Nx = 1, 2, 4: cells npn13G2L_le2.5_Nx<N>
@@ -43,7 +48,7 @@ with fill factor correction. The power is 0.01 mW per emitter, not the 1 mW used
 14 K, and the silicon's k(T) then adds 2-3 % to Rth (../npn13G2_Rth_vs_T_and_P). With 0.01 mW the values belong to
 the transistor alone, at 298 K.
 
-Run with the palace venv:  python build_models.py [--part calibration validation npn13G2L npn13G2V mpa60
+Run with the palace venv:  python build_models.py [--part calibration validation array npn13G2L npn13G2V mpa60
                                                  mpa60_cutout]
 Needs KLayout with the klayout_em_export package and PDK_ROOT (see SETUP.md in the repo root), and setupEM 0.22.0
 or newer. make_cells.py (KLayout) makes the layouts.
@@ -71,6 +76,10 @@ CLUSTERS = {"row6": {"nx": 1, "heated_one": 2}, "pair": {"nx": 10, "heated_one":
 CASES = ("all", "one")
 H_CLUSTER_FINE = 0.0625
 H_CLUSTER = (2.0, 5.0)
+ARRAY = "array30"                            # see make_cells.py
+ARRAY_CASES = ("all", "mixed")
+ARRAY_FACTORS = (0.25, 1.0, 2.0, 0.5, 1.5)   # case mixed: power of the i-th source of the map, times POWER_PER_EMITTER
+ARRAY_RUNS = (("fine", 0.0625), ("trans", 1.0), ("trans", 2.0))
 CHECK_DEVICES = {                            # part: (cell prefix, Nx), see make_cells.py
     "npn13G2L": ("npn13G2L_le2.5", (1, 2, 4)),
     "npn13G2V": ("npn13G2V_le5", (1, 2, 4, 8)),
@@ -180,6 +189,28 @@ def build_cluster(name):
                   for i, (layer, nx) in enumerate(devs)}
         for variant, h in runs:
             write(name, f"{name}_{case}_{variant}_h{h:g}", config, gds[variant], h, TARGET[variant], powers)
+
+
+def array_sources(thermal_gds):
+    """The heat sources of an export in the order of its map: [(layer, nx), ...]."""
+    with open(os.path.splitext(thermal_gds)[0] + "_thermalmap.json", encoding="utf-8") as f:
+        return [(s["layer"], int(s["params"]["Nx"])) for s in json.load(f)["sources"]]
+
+
+def array_powers(case, sources):
+    """{layer: W} of the array in case all or mixed."""
+    return {layer: nx * POWER_PER_EMITTER * (1.0 if case == "all" else ARRAY_FACTORS[i % len(ARRAY_FACTORS)])
+            for i, (layer, nx) in enumerate(sources)}
+
+
+def build_array():
+    result, config = export(ARRAY)
+    sources = array_sources(result["gds"])
+    gds = footprint_layouts(ARRAY, result, [layer for layer, _ in sources])
+    for case in ARRAY_CASES:
+        for variant, h in ARRAY_RUNS:
+            write(ARRAY, f"{ARRAY}_{case}_{variant}_h{h:g}", config, gds[variant], h, TARGET[variant],
+                  array_powers(case, sources))
 
 
 def write_cutout(thermal_gds, center, size, out):
@@ -338,7 +369,7 @@ def build_mpa60_cutout():
 if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser(description="Build the npn13G2 coarse-model models")
-    parts = ["calibration", "validation"] + list(CHECK_DEVICES) + ["mpa60", "mpa60_cutout"]
+    parts = ["calibration", "validation", "array"] + list(CHECK_DEVICES) + ["mpa60", "mpa60_cutout"]
     parser.add_argument("--part", nargs="+", choices=parts, default=[p for p in parts if p != "mpa60"],
                         help="default: all parts but mpa60, which needs the design (MPA60_GDS)")
     args = parser.parse_args()
@@ -348,6 +379,8 @@ if __name__ == "__main__":
     if "validation" in args.part:
         for name in CLUSTERS:
             build_cluster(name)
+    if "array" in args.part:
+        build_array()
     for part, (prefix, nxs) in CHECK_DEVICES.items():
         if part in args.part:
             for nx in nxs:

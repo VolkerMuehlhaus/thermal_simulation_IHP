@@ -16,7 +16,7 @@ and how to tell the scripts where they are. It works the same on Windows and Lin
 
 | Tool | Where to get it | Version used here |
 | --- | --- | --- |
-| Python packages | PyPI: `gds2palace`, `setupEM`, `gds-viewer`, `pyvista`, `meshio` (and `gds2palace-mcp` for Claude Code) | Python 3.13, gds2palace 0.13.3 or later (the test cases ran on 0.13.2; whole tape-out layouts need 0.13.3), setupEM 0.22.0 or later |
+| Python packages | PyPI: `gds2palace`, `setupEM`, `gds-viewer`, `pyvista`, `meshio` (and `gds2palace-mcp` for Claude Code) | Python 3.13, gds2palace after 0.13.3, with `util_thermal_devices` (the R_corr formulas; until released, branch `thermal-devices` of the fork; the test cases ran on 0.13.2; whole tape-out layouts need 0.13.3), setupEM 0.22.0 or later |
 | KLayout | <https://www.klayout.de> | 0.30.12 |
 | IHP-Open-PDK | <https://github.com/IHP-GmbH/IHP-Open-PDK>, branch `dev` | commit 0d4bb622 |
 | klayout_em_export | KLayout's package manager, or <https://github.com/VolkerMuehlhaus/klayout_em_export> | commit ae8b3f5 |

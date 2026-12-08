@@ -350,6 +350,14 @@ The proof of the port, so it comes right after it.
 - Add a model with many heated footprints (a few tens of npn13G2 from the open PDK) to `npn13G2_coarse_model`:
   the largest validated model has 6 heated transistors, and the chip is the goal.
 
+Done on 2026-12-08. `testcase_tools` calls `gds2palace.util_thermal_devices` (branch `thermal-devices`, rebased on
+main after PR #135); `check_setup.py` and `SETUP.md` ask for a gds2palace with that module. The four `make_figures.py`
+that use the formulas (`npn13G2_coarse_model`, `npn13G2_Rth_vs_T_and_P`, `npn13G2_mounting`, `npn13G2L_V_vs_PDK`)
+print the same as before, line for line, and write the same CSVs. New part `array` of `npn13G2_coarse_model`: 30
+npn13G2 (Nx = 1 to 10 mixed, 26 x 10 um pitch), fine (360k nodes) and `TRANS` at h = 1 and 2 um. Same power per
+emitter: within 0.5 % (mean) and 0.7 % (peak). Mixed powers (0.25 to 2 times): mean within 0.5 %; the peak of a
+transistor with much less power than its neighbours comes out too low, down to -3.6 % at a quarter (new limit below).
+
 ### 3. klayout_em_export: the footprint in the thermal map
 
 - No new layers and no mode switch in KLayout. The exported GDS and `.tsimcfg` stay as they are.
@@ -523,6 +531,8 @@ after that:
   out too low. The CSV marks every detailed source in a coarse model (`note` = `detailed source in a coarse model`),
   without a mesh size limit (decision 10).
 - An unheated transistor: mean within 1–10 %, peak not usable.
+- A transistor with much less power than its neighbours: mean right, peak too low (−3.6 % at a quarter of their power
+  per emitter, `npn13G2_coarse_model` array30). The guides name it; no tool message with a figure.
 - A pillar or bump connected to the emitters: 3–7 % too hot, with assumed geometry.
 - Footprints that overlap or touch: not validated (smallest gap in the study 0.9 µm). The export reports them,
   gds2palace refuses them.
