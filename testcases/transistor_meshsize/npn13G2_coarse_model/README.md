@@ -60,7 +60,7 @@ extrapolated to 0). These are the layouts:
 
 | Check | Result |
 | --- | --- |
-| (a) The formula for `R_corr` against fine models: npn13G2 alone, Nx = 1 to 10 (the fit) | within 0.5 % (mean) and 0.9 % (peak) of the device temperature |
+| (a) The formula for `R_corr` against fine models: npn13G2 alone, Nx = 1 to 10 (the fit) | within 0.6 % (mean) and 0.9 % (peak) of the device temperature |
 | (b), (c) The same on devices not in the fit: npn13G2L (emitter 0.07 × 2.5 µm, Nx = 1 to 4) and npn13G2V (0.12 × 5 µm, Nx = 1 to 8) | with `TRANS` within 0.5 % (npn13G2L) and 0.8 % (npn13G2V); with the 5 µm fallback footprint within 1.7 % and 4.4 % |
 | (d) A real design: the npn13G2 Nx = 10 of a 60 GHz PA, in a 200 µm cut-out with all its wiring | 5 % to 6.5 % too hot (mean 5.3 % to 5.6 %, peak 6.3 % to 6.5 %). With only the pcell's own metal in the same cut-out: within 0.6 %. |
 | (e), (f) Heated transistors in the densest spots of two real designs (a row of six Nx = 1 at 11 µm pitch, two Nx = 10 end to end) | within 0.6 % of the fine model at h = 2 µm and 0.8 % at h = 5 µm, mean and peak (with `R_corr` from the fine models; the formula adds up to 0.5 %) |
@@ -82,8 +82,7 @@ extrapolated to 0). These are the layouts:
 - **The mesh factor belongs to this setup:** gds2palace's mesh and the SG13G2 stackup used here. Another mesher
   setting or stackup needs a new fit, from a few footprint models.
 - **h = 5 µm** is less accurate, and two `TRANS` models (Nx = 4 and 9) didn't mesh at that size with gds2palace
-  0.13.3. Newer gds2palace meshes them with another random seed, but their `R_corr` at 5 µm is not computed. Use
-  h ≤ 2 µm.
+  0.13.3; newer gds2palace meshes them with another random seed. Use h ≤ 2 µm.
 - **A whole tape-out layout needs preparation**, for reasons that have nothing to do with the transistors. Fill the
   repeated ground-plane openings first (`fill_ground_holes`, changes the result by 0.1 %), and use gds2palace 0.13.3
   or newer, which has the fix for stacked metal edges (measured with its commit ec40eca). With both, the 60 GHz PA's chip meshes and solves in

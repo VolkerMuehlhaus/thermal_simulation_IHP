@@ -105,7 +105,7 @@ testcases/<group>/<testcase>/
   needs a margin like `TRANS`: the bars' box grown to ≥ 5 µm (fallback without `TRANS`) is off by up to 4.4 % on
   long emitter rows. Heated transistors within 0.8 %; an unheated transistor next to a heated one within 1–10 %
   (mean), its peak not at all. In a real layout (60 GHz PA, 200 µm cut-out) metal wired onto the transistor makes
-  the method 5–6.5 % too hot (safe side); without that wiring within 0.6 %. On the PA's whole chip against a fine model of the whole chip: +5.9 % (mean), +6.9 % (peak), the same wiring error in K/W; the far part is right within 0.2 %. Use h ≤ 2 µm (at 5 µm two models failed to mesh with gds2palace 0.13.3; newer versions mesh them by another random seed, but their `R_corr` at 5 µm is not computed). Don't use a factor
+  the method 5–6.5 % too hot (safe side); without that wiring within 0.6 %. On the PA's whole chip against a fine model of the whole chip: +5.9 % (mean), +6.9 % (peak), the same wiring error in K/W; the far part is right within 0.2 %. Use h ≤ 2 µm (less accurate at 5 µm; two models there failed to mesh with gds2palace 0.13.3, newer versions mesh them by another random seed). Don't use a factor
   `Rth_fine / Rth_coarse` (multiplies the neighbours' heat), and don't put a footprint on `HEAT_TRANSISTOR` (40 nm on
   STI oxide outside the drawn `Activ`).
 - Mounting (`testcases/transistor_meshsize/npn13G2_mounting`): `R_corr` is unchanged (within 0.2 %) for silicon

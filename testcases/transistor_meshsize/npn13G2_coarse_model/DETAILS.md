@@ -81,13 +81,13 @@ rises by 1.2 % to 2.4 % up to h = 2 µm and by 3 % to 7 % up to h = 5 µm. Take 
 | ---: | ---: | ---: | ---: | ---: | ---: |
 | 1 | 9591 / 10627 | 8551 / 9587 | 8582 / 9618 | 8650 / 9686 | 8802 / 9837 |
 | 2 | 5325 / 5861 | 4436 / 4972 | 4461 / 4997 | 4509 / 5045 | 4641 / 5177 |
-| 4 | 2982 / 3309 | 2280 / 2607 | 2294 / 2621 | 2326 / 2653 | — |
+| 4 | 2982 / 3309 | 2280 / 2607 | 2294 / 2621 | 2326 / 2653 | 2404 / 2731 |
 | 6 | 2108 / 2351 | 1520 / 1763 | 1530 / 1773 | 1553 / 1796 | 1610 / 1854 |
 | 8 | 1650 / 1837 | 1140 / 1327 | 1148 / 1335 | 1164 / 1351 | 1220 / 1407 |
-| 9 | 1495 / 1659 | 1016 / 1180 | 1023 / 1187 | 1039 / 1203 | — |
+| 9 | 1495 / 1659 | 1016 / 1180 | 1023 / 1187 | 1039 / 1203 | 1089 / 1253 |
 | 10 | 1364 / 1522 | 912 / 1070 | 918 / 1076 | 934 / 1092 | 969 / 1128 |
 
-— : the model didn't mesh (see below).
+Nx = 4 and 9 at h = 5 µm mesh only with gds2palace newer than 0.13.3 (see Meshing below).
 
 `R_corr` for the fallback, the 5 µm footprint, at the mesh sizes of a chip model:
 
@@ -109,7 +109,7 @@ converged fine model and against the one at 0.0625 µm.
 
 **Sizes in between.** For the `TRANS` footprint, `R_corr` follows a smooth line over Nx in log-log scale.
 Interpolated in log-log from Nx = 1, 4, 8 and 10, it gives the computed values of Nx = 2, 6 and 9 within 0.5 % at
-h ≤ 2 µm. At h = 5 µm the worst is −1.8 % (Nx = 2), because Nx = 4 is missing there. The 5 µm footprint
+h ≤ 2 µm. At h = 5 µm the worst is −0.9 % (Nx = 2). The 5 µm footprint
 interpolates less well for Nx = 2 (−2.8 % to −3.4 %): for Nx = 1 and 2 it is the same 5 × 5 µm square, and only from
 Nx = 3 on it grows with the transistor.
 
@@ -118,8 +118,8 @@ have zero volume and sit in the oxide next to the transistor's own small shapes,
 5 µm mesh must fit around features of 0.1 to 0.6 µm. The same can happen in a chip model at h = 5 µm. All 5 µm
 footprint models meshed. That was gds2palace 0.13.3, which stopped on zero-volume elements. Newer gds2palace (issue
 134, PR 135) meshes 3D again with another random seed then: both models had 4 zero-volume elements at the first
-seed and meshed with seed 2 (mesh only; they are not solved, so the tables still have no value for them). The other
-16 models at h = 5 µm meshed at the first seed, as before.
+seed and meshed with seed 2; their values in the tables come from these meshes. The other 16 models at h = 5 µm
+meshed at the first seed, as before.
 
 ### R_corr by calculation
 
@@ -179,7 +179,7 @@ R_corr = 9594 K/W · Nx^−0.846 − R_halfspace(W, L) · (0.956 − 0.272 · h 
 ```
 
 In code: `testcase_tools.r_corr(testcase_tools.rth_npn13G2(nx), W, L, h)`, with W and L of the footprint in µm. Used
-instead of the table, it changes the device temperature by at most 0.5 % (mean) and 0.9 % (peak) with `TRANS`, and
+instead of the table, it changes the device temperature by at most 0.6 % (mean) and 0.9 % (peak) with `TRANS`, and
 0.9 % with the 5 µm footprint, for every Nx and h (right of the figure).
 
 **Check on devices that were not in the fit: npn13G2L and npn13G2V.** The npn13G2's emitter is always
@@ -476,10 +476,10 @@ footprint (`mpa60_filled_fine_h<h>`, 0.1 mW), at h = 0.125, 0.0625 and 0.03125 �
 7. A factor F instead of `R_corr` fails next to heated neighbours: up to 53 % too warm for heated transistors
    (h = 2 µm), 2.5 to 10 times the temperature rise of unheated ones.
 8. At h = 5 µm, two of seven transistor sizes didn't mesh with `TRANS` in gds2palace 0.13.3; newer gds2palace
-   meshes them with another random seed. Their `R_corr` at 5 µm is still not computed, and h = 5 µm is less
-   accurate (the interpolation over Nx, the unheated neighbours). Use h ≤ 2 µm.
+   meshes them with another random seed. h = 5 µm is still less accurate (the interpolation over Nx, the unheated
+   neighbours). Use h ≤ 2 µm.
 9. `R_corr` needs no table: it is the transistor's own Rth minus the footprint's half-space Rth times a mesh factor
-   that is linear in h / √(W·L). With `TRANS` this is within 0.5 % of the table (mean), and within 0.8 % for npn13G2L and
+   that is linear in h / √(W·L). With `TRANS` this is within 0.6 % of the table (mean), and within 0.8 % for npn13G2L and
    npn13G2V, which were not in the fit. Only the transistor's own Rth needs a fine model (or a measurement): the
    half-space value of its heat bars is 9 % to 24 % too high, by an amount that depends on the device's contacts
    and metal.
