@@ -16,8 +16,7 @@ Each stage is a stack of four levels. Each level has two npn13G2 with 10 emitter
 `../../transistor_meshsize/npn13G2_coarse_model`.
 
 `build_model.py` downloads the GDS at commit e9df51c830 and checks its SHA-256. It is the tape-out file, with its
-density fill. The copy in `P:/IHP/Palace_EM/testcases_klayout_plugin/FMD_180GHz_PA/` is prepared for EM simulation:
-its fill is removed and EM ports are added. Don't use it for thermal models.
+density fill.
 
 ## The power of each device
 
@@ -90,8 +89,11 @@ setupEM e010fbf, klayout_em_export 2d2bff7) and gds_prepare_for_EM 4ef8aa7: `bui
 | npn13G2 device temperature, peak | 352.5 to 354.0 K (rise 54.5 to 56.0 K) |
 | rppd (unheated, detailed) | 303.6 to 304.7 K |
 
-Each transistor adds `R_corr` = 938 K/W × 31 mW = 29 K to its footprint: the device runs about three times as
-warm above the backside as its footprint. The spread between the 24 transistors is only 1.5 K, since all of them
+Each transistor adds `R_corr` × P = 938 K/W × 31 mW = 29 K to its footprint at room temperature. On a footprint
+at about 315 K the silicon conducts less heat, and the results command scales this with the Kirchhoff transform
+(silicon share 0.89, from `../../transistor_meshsize/npn13G2_Rth_vs_T_and_P`): 33 K. That study covers this case:
+Nx = 10 at 3 mW per emitter, on a backside up to 125 °C; here it is Nx = 10 at 3.1 mW per emitter. The device runs
+about three times as warm above the backside as its footprint. The spread between the 24 transistors is only 1.5 K, since all of them
 carry the same power and the stages are alike. At these rises the limits below matter more than the mesh.
 
 ![The thermal export of the PA, with the 12 pairs of npn13G2 numbered from left to right](img/pa180_layout.png)
@@ -172,9 +174,6 @@ To look at it without running anything:
 
 - The density fill is left out. It is metal, so it spreads heat; the chip comes out warmer than with it.
 - The device data of the npn13G2 (`R_corr`) were fitted without the field oxide; this stackup has it.
-- At 31 mW per transistor the chip warms up by tens of kelvin. The silicon's conductivity then falls, which the
-  solver follows (temperature-dependent silicon); `R_corr` needs the same correction
-  (`../../transistor_meshsize/npn13G2_Rth_vs_T_and_P`).
 - The operating point is the bias network's, at room temperature, without RF drive.
 - The whole chip doesn't mesh on Windows. On a Windows laptop with the same gmsh (4.15.2), the same model failed
   at gmsh's random seeds 1, 2 and 3 ("Could not recover boundary mesh"), and HXT, the last fallback, crashed. On
