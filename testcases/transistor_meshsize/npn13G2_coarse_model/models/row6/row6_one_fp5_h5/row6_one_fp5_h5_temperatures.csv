@@ -10,9 +10,9 @@
 #    layer 207 npn13G2@55000,0: mesh size 5 um at the footprint is above the data's limit of 2 um
 # Metal connected to a transistor (contacts, wiring above it) is not part of the correction: where it carries heat away, the device temperature is on the hot side. See 'Coarse device models' in the thermal guide.
 instance,device,pcell,layer,power_W,T_mean_K,T_max_K,dT_mean_K,dT_max_K,method,T_device_mean_K,T_device_max_K,dT_device_mean_K,dT_device_max_K,R_corr_mean_K_per_W,R_corr_max_K_per_W,note
-,"npn13G2@0,0",npn13G2,202,0,298.001,,0.000868376,,coarse,,,,,,,unheated; outside the data range
-,"npn13G2@11000,0",npn13G2,203,0,298.002,,0.00174052,,coarse,,,,,,,unheated; outside the data range
-,"npn13G2@22000,0",npn13G2,204,1e-05,298.008,298.01,0.00810633,0.00983825,coarse,,,,,,,outside the data range
-,"npn13G2@33000,0",npn13G2,205,0,298.002,,0.00174576,,coarse,,,,,,,unheated; outside the data range
-,"npn13G2@44000,0",npn13G2,206,0,298.001,,0.000866683,,coarse,,,,,,,unheated; outside the data range
-,"npn13G2@55000,0",npn13G2,207,0,298.001,,0.00057877,,coarse,,,,,,,unheated; outside the data range
+,"npn13G2@0,0",npn13G2,202,0,298.001,,0.000867637,,coarse,,,,,,,unheated; outside the data range
+,"npn13G2@11000,0",npn13G2,203,0,298.002,,0.00173181,,coarse,,,,,,,unheated; outside the data range
+,"npn13G2@22000,0",npn13G2,204,1e-05,298.008,298.009,0.00783983,0.00946494,coarse,,,,,,,outside the data range
+,"npn13G2@33000,0",npn13G2,205,0,298.002,,0.00177139,,coarse,,,,,,,unheated; outside the data range
+,"npn13G2@44000,0",npn13G2,206,0,298.001,,0.000866143,,coarse,,,,,,,unheated; outside the data range
+,"npn13G2@55000,0",npn13G2,207,0,298.001,,0.000578124,,coarse,,,,,,,unheated; outside the data range

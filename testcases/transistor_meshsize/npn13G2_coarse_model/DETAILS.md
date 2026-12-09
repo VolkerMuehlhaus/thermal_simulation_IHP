@@ -163,8 +163,8 @@ Rth_footprint(h) = R_halfspace · (0.953 − 0.267 · h / √(W·L))
 - At h → 0 the footprint is 4.7 % below the half-space value. It is a 0.4 µm block of silicon on the EPI, under
   the contacts and Metal1, not a flat source on bare silicon.
 - The slope is the coarse mesh's own error: the cooler, the larger h is against the footprint.
-- The line meets the FEM footprints within 1.0 % (`TRANS`) and 1.7 % (5 µm footprint) at h ≤ 2 µm, and within
-  2.2 % and 4.4 % at h = 5 µm. The footprint is a small part of the device's Rth, so this is at most 1 % of the
+- The line meets the FEM footprints within 1.4 % (`TRANS`) and 2.9 % (5 µm footprint) at h ≤ 2 µm, and within
+  3.4 % and 5.5 % at h = 5 µm. The footprint is a small part of the device's Rth, so this is at most 1.3 % of the
   device temperature (below).
 
 **The device part is not.** The same half-space solution applied to the heat bars (all bars of the transistor, one
@@ -187,7 +187,7 @@ R_corr = 9594 K/W · Nx^−0.846 − R_halfspace(W, L) · (0.953 − 0.267 · h 
 
 In code: `testcase_tools.r_corr(testcase_tools.rth_npn13G2(nx), W, L, h)`, with W and L of the footprint in µm. Used
 instead of the table, it changes the device temperature by at most 0.6 % (mean) and 0.9 % (peak) with `TRANS`, and
-1.0 % with the 5 µm footprint, for every Nx and h (right of the figure).
+1.3 % with the 5 µm footprint, for every Nx and h (right of the figure).
 
 **Check on devices that were not in the fit: npn13G2L and npn13G2V.** The npn13G2's emitter is always
 0.07 × 0.9 µm (DRC rule npn13G2.a). Two other npn types have longer emitters, their own contacts (their emitters
@@ -206,19 +206,19 @@ footprint part is the formula above, unchanged.
 
 | Device | Nx | Rth fine (mean / peak) | `TRANS` | h = 0.5 µm | h = 1 µm | h = 2 µm | h = 5 µm |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| npn13G2L | 1 | 4694 / 5113 | 6.0 × 6.9 µm | 3866 / 3869 | 3884 / 3888 | 3929 / 3924 | 4035 / 4034 |
-| npn13G2L | 2 | 2699 / 2902 | 8.8 × 6.9 µm | 2013 / 2017 | 2024 / 2029 | 2057 / 2054 | 2121 / 2129 |
-| npn13G2L | 4 | 1545 / 1700 | 14.4 × 6.9 µm | 1020 / 1024 | 1028 / 1032 | 1049 / 1047 | 1099 / 1091 |
-| npn13G2V | 1 | 2863 / 3117 | 5.9 × 9.4 µm | 2155 / 2159 | 2168 / 2172 | 2203 / 2199 | 2292 / 2280 |
-| npn13G2V | 2 | 1759 / 1902 | 8.3 × 9.4 µm | 1149 / 1153 | 1159 / 1163 | 1184 / 1183 | 1249 / 1241 |
-| npn13G2V | 4 | 1083 / 1194 | 13.0 × 9.4 µm | 596 / 600 | 602 / 606 | 617 / 619 | 662 / 656 |
+| npn13G2L | 1 | 4694 / 5113 | 6.0 × 6.9 µm | 3864 / 3869 | 3885 / 3887 | 3938 / 3924 | 4038 / 4034 |
+| npn13G2L | 2 | 2699 / 2902 | 8.8 × 6.9 µm | 2013 / 2017 | 2025 / 2029 | 2054 / 2054 | 2122 / 2129 |
+| npn13G2L | 4 | 1545 / 1700 | 14.4 × 6.9 µm | 1020 / 1025 | 1028 / 1032 | 1048 / 1047 | 1096 / 1091 |
+| npn13G2V | 1 | 2863 / 3117 | 5.9 × 9.4 µm | 2154 / 2159 | 2169 / 2172 | 2202 / 2199 | 2281 / 2280 |
+| npn13G2V | 2 | 1759 / 1902 | 8.3 × 9.4 µm | 1149 / 1153 | 1159 / 1163 | 1183 / 1183 | 1243 / 1241 |
+| npn13G2V | 4 | 1083 / 1194 | 13.0 × 9.4 µm | 596 / 600 | 602 / 606 | 617 / 619 | 665 / 656 |
 | npn13G2V | 8 | 660 / 734 | 22.3 × 9.4 µm | 301 / 305 | 305 / 308 | 314 / 315 | 340 / 336 |
 
 - With `TRANS`, the formula gives the device temperature within 0.3 % (npn13G2L) and 0.6 % (npn13G2V) at
-  h ≤ 2 µm, and 0.5 % and 0.6 % at h = 5 µm: as for the npn13G2 it was fitted to. The footprint part alone is
+  h ≤ 2 µm, and 0.3 % and 0.9 % at h = 5 µm: as for the npn13G2 it was fitted to. The footprint part alone is
   within 2.2 % of the FEM footprints.
-- With the 5 µm footprint it is within 1.6 % (npn13G2L) and 5.0 % (npn13G2V) at h ≤ 2 µm, and 1.9 % and 4.4 % at
-  h = 5 µm. The formula makes these footprints up to 7.5 % too warm. Once the heat bars' box is wider than 5 µm (Nx ≥ 4
+- With the 5 µm footprint it is within 1.4 % (npn13G2L) and 4.5 % (npn13G2V) at h ≤ 2 µm, and 1.5 % and 4.4 % at
+  h = 5 µm. The formula makes these footprints up to 7.6 % too warm. Once the heat bars' box is wider than 5 µm (Nx ≥ 4
   for npn13G2V), this footprint sits tightly on the row of emitters: contacts cover 13 % (npn13G2L, Nx = 4) to 21 %
   (npn13G2V, Nx = 4) of it, and Metal1 about half. They carry heat up and away, which the formula leaves out. Under
   `TRANS` the contacts cover 4 % to 9 %. For a long emitter the footprint is also a large part of the device's Rth
@@ -257,6 +257,17 @@ checked with `gds_diff.py` (no differences).
   32,000. Every model meshed at the first random seed, also the two that failed at h = 5 µm before, and the one whose
   mesh ElmerGrid couldn't convert.
 
+**Second refit: the Metal1 block with its fill factor.** gds2palace joined all shapes of a metal layer into one
+body, and a body has one fill factor. Where a device's Metal1 block touched other Metal1, the joined body got the
+fill factor 1.0, so the block was solid Metal1. That happened with the 5 µm footprint wherever the pcell's Metal1
+reaches beyond it (npn13G2 Nx = 4 to 10, every npn13G2L and npn13G2V, the pair), in the PA cut-out with its wiring,
+and in every transistor of the 180 GHz PA. With `TRANS` and the pcell alone the Metal1 lies inside, and the block
+was right; the `Cont` blocks were right too (vias are not joined). gds2palace now keeps blocks as bodies of their
+own, and joins the other shapes of a layer in 2D, which is faster in a large model. All trans and fp5 models were
+built and solved again. The mesh factor came out the same (0.953 − 0.267 · h / √(W·L)), and the device temperatures
+changed by up to 0.5 points: the npn13G2 with the 5 µm footprint is now within 1.3 % instead of 1.0 %, the
+npn13G2V with it within 4.5 % instead of 5.0 %. The numbers in this file are from this refit.
+
 ### The validation
 
 ![Error of coarse model plus R_corr against the fine model, per transistor](img/validation_error.png)
@@ -266,14 +277,14 @@ temperature rise. Squares are the `TRANS` footprint, circles the 5 µm footprint
 the mean temperature, the bottom row the peak. "(off)" marks unheated transistors, whose temperature comes only from
 their neighbours.
 
-- **Heated transistors** are right with both footprints: within 0.5 % (mean) and 0.6 % (peak) at h = 2 µm, 0.6 % and
-  0.8 % at h = 5 µm for `TRANS`, and 0.5 % and 0.4 % for the 5 µm footprint. This holds in the dense row (all six
+- **Heated transistors** are right with both footprints: within 0.6 % (mean) and 0.7 % (peak) at h = 2 µm, 0.5 % and
+  0.7 % at h = 5 µm for `TRANS`, and 0.4 % and 0.5 % for the 5 µm footprint. This holds in the dense row (all six
   heated: 97 mK, 9.5 to 9.7 K per mW) and in the pair (141 mK, 1.41 K per mW).
-- **Unheated transistors in the row** come out 0.5 % to 1.1 % too warm at h = 2 µm, also the far ones (0.7 % at
-  55 µm). At h = 5 µm the neighbours of the heated one are up to 1.9 % (`TRANS`) and 1.8 % (5 µm footprint) too
-  warm. That is 0.03 mK on 1.7 mK.
-- **The unheated transistor of the pair** comes out 8.6 % (h = 2 µm) and 8.8 % (h = 5 µm) too warm with `TRANS`, and
-  3.7 % and 2.3 % too cool with the 5 µm footprint. Its fine mean rise is 9.9 mK, so `TRANS` adds 0.9 mK. The `TRANS`
+- **Unheated transistors in the row** come out 0.1 % to 1.3 % too warm at h = 2 µm, also the far ones (0.7 % at
+  55 µm). At h = 5 µm the neighbours of the heated one are up to 3.6 % (`TRANS`) and 3.3 % (5 µm footprint) too
+  warm. That is 0.06 mK on 1.7 mK.
+- **The unheated transistor of the pair** comes out 8.6 % (h = 2 µm) and 9.0 % (h = 5 µm) too warm with `TRANS`, and
+  3.9 % and 2.7 % too cool with the 5 µm footprint. Its fine mean rise is 9.9 mK, so `TRANS` adds 0.9 mK. The `TRANS`
   rectangles of the pair face each other at 0.9 µm, which puts the heat closer to the neighbour than the bars are.
   The next section explains this.
 - **The peak of the unheated Nx = 10 in the pair** is 15.6 mK in the fine model, against a mean of 9.9 mK: the emitters
@@ -287,7 +298,7 @@ their neighbours.
 
 **A factor instead of `R_corr`.** Scaling the footprint's temperature rise by `F = Rth_fine / Rth_coarse` (3 to 12 for
 these transistors) gives the right temperature for a transistor alone. Next to heated neighbours it also multiplies
-their heat: with all six of the row heated, each comes out 36 % to 53 % too warm at h = 2 µm (up to 67 % at
+their heat: with all six of the row heated, each comes out 36 % to 53 % too warm at h = 2 µm (up to 62 % at
 h = 5 µm). The unheated transistors get 2.5 to 10 times their fine temperature rise at h = 2 µm (+149 % to +879 %), up
 to 12 times at h = 5 µm.
 
@@ -424,13 +435,13 @@ calibration:
 
 | Layout | Fine (K/W) | Footprint at h = 2 µm | + `R_corr` (formula) | Error, mean | Error, peak |
 | --- | --- | --- | --- | --- | --- |
-| the transistor alone (1 mm, calibration) | 1364 | 430 | 1368 | +0.3 % | +0.2 % |
+| the transistor alone (1 mm, calibration) | 1364 | 428 | 1366 | +0.2 % | +0.0 % |
 | the cut-out, only the pcell's own metal | 1551 | 613 | 1551 | −0.0 % | +0.3 % |
 | the cut-out with the chip's wiring | 1434 | 572 | 1510 | +5.3 % | +6.2 % |
 
-Over all h (0.5 to 5 µm), the error is +5.3 % to +5.5 % (mean) and +6.2 % to +6.4 % (peak) with the wiring, and
-−0.1 % to +0.3 % and +0.3 % to +0.6 % with only the pcell's metal. `R_corr` from the isolated transistor's fine
-models instead of the formula gives +4.9 % to +5.3 % and +5.9 % to +6.3 % with the wiring. `mpa60.csv` has every
+Over all h (0.5 to 5 µm), the error is +5.3 % to +5.9 % (mean) and +6.2 % to +6.8 % (peak) with the wiring, and
+−0.0 % to +0.3 % and +0.3 % to +0.6 % with only the pcell's metal. `R_corr` from the isolated transistor's fine
+models instead of the formula gives +4.9 % to +5.6 % and +6.0 % to +6.7 % with the wiring. `mpa60.csv` has every
 value.
 
 - **Far away works as intended.** Without the wiring, the cut-out raises the transistor's Rth by 14 % against the
@@ -441,7 +452,7 @@ value.
   alone: Metal1 21 %, Metal2 25 %), with vias up to Metal3, which covers 61 % of the 20 µm around the transistor.
   Heat from the emitters goes up through the emitter contacts into this metal and spreads. Heat born in the bars,
   right under the contacts, takes this path more than heat spread over the whole footprint. So `R_corr` from the
-  isolated transistor is 8 % too large here, and the device comes out 5 % to 6.4 % too hot.
+  isolated transistor is 8 % too large here, and the device comes out 5 % to 6.8 % too hot.
 
 Each cut-out model took 45 to 70 s to mesh and solve; without the wiring 4 to 30 s.
 
@@ -504,16 +515,16 @@ Largest error of the device temperature over the heated transistors of each mode
 
 | Model | Heated transistors | Mean | Peak | Expected (the method's own error) |
 | --- | ---: | ---: | ---: | --- |
-| npn13G2 Nx = 4 | 1 | −0.40 % | −0.35 % | |
-| row6, all heated | 6 | −0.12 % | −0.44 % | |
-| row6, one heated | 1 | −0.08 % | −0.10 % | |
-| array30, all at the same power per emitter | 30 | +0.45 % | −0.78 % | |
-| array30, mixed power | 30 | +0.49 % | −3.41 % | peak −3.52 % at a quarter of the power (point 13 below) |
-| PA, 200 µm cut-out | 1 | +5.38 % | +6.32 % | +5.30 % / +6.23 % (the wiring, point 11) |
-| PA, whole chip | 1 | +6.08 % | +7.11 % | +5.9 % / +6.9 % (the study's chip models, before the refit) |
+| npn13G2 Nx = 4 | 1 | −0.49 % | −0.44 % | |
+| row6, all heated | 6 | −0.18 % | −0.50 % | |
+| row6, one heated | 1 | −0.04 % | −0.07 % | |
+| array30, all at the same power per emitter | 30 | +0.44 % | −0.77 % | |
+| array30, mixed power | 30 | +0.45 % | −3.48 % | peak −3.54 % at a quarter of the power (point 13 below) |
+| PA, 200 µm cut-out | 1 | +5.32 % | +6.26 % | +5.29 % / +6.23 % (the wiring, point 11) |
+| PA, whole chip | 1 | +6.33 % | +7.34 % | +5.9 % / +6.9 % (the study's chip models, before the refit) |
 
-The route models were solved again after the refit (device blocks and via rectangles, gds2palace's `coarse-thermal`
-branch, commit 1843b79); the table has these runs. The checks through setupThermal, EMStudio and on Linux below are
+The route models were solved again after the second refit (device blocks with their fill factor, via rectangles,
+gds2palace's `coarse-thermal` branch, commit e19df11); the table has these runs. The checks through setupThermal, EMStudio and on Linux below are
 from before the refit: they compare the tools with each other on the same model, which the refit doesn't change.
 
 The tools reproduce the study. Every transistor is within 0.8 %, apart from the two limits the study already
@@ -547,11 +558,11 @@ up to 0.2 %, on a rise of 1 to 2 mK.
 coarse model they stay detailed, and setupThermal gives each a mesh of an eighth of its width: 0.625, 0.312 and
 0.375 µm here (`testcases/resistors/Rth_vs_PDK`, "How coarse the mesh at a resistor can be"). Two models of the chip
 with its openings filled: the transistor alone heated (`route_mpa60_chip_one_h2`), and all four heat sources at
-0.1 mW (`route_mpa60_chip_all_h2`). Both meshed and solved in 9 minutes (two at once on the laptop): the
-first 3D mesh failed at the stacked edges and the retry with seed 2 passed, as for the study's chip model. 148,072
-nodes with the refit's device blocks (152,227 before), against 135,211 for the study's model of the same chip with the
-resistors at 2 µm: the three resistors cost about 17,000 nodes. The transistor's Rth is 1332 / 1488 K/W (mean / peak), the study's footprint + `R_corr` 1329 /
-1486 K/W. With all four heated, the resistors rise by 0.33 K (rhigh), 0.43 and 0.75 K (rppd) at 0.1 mW, and the
+0.1 mW (`route_mpa60_chip_all_h2`). Both meshed and solved in 5 minutes (two at once on the laptop), at the
+first random seed (with the first refit's gds2palace 9 minutes: the first 3D mesh failed at the stacked edges and the
+retry with seed 2 passed). 160,735 nodes (148,072 after the first refit, 152,227 before it), against 135,211 for the study's model of the same chip with the
+resistors at 2 µm, before the refits: the three resistors cost about 17,000 nodes. The transistor's Rth is 1336 / 1492 K/W (mean / peak; 1332 / 1488 after the first refit), the study's
+footprint + `R_corr` 1329 / 1486 K/W (before the refits). With all four heated, the resistors rise by 0.33 K (rhigh), 0.43 and 0.75 K (rppd) at 0.1 mW, and the
 transistor by 0.144 K, 0.010 K of it from the resistors. There is no fine reference for the resistors on the chip;
 their mesh rule was checked on single resistors.
 
@@ -577,7 +588,7 @@ the route export. The two exports are identical, and their maps differ only by t
 1. A coarse mesh on the real heat bars makes the npn13G2 40 % to 50 % too cool at h = 2 µm, by an amount that
    depends on h.
 2. The `TRANS` rectangle on `Activ` plus `R_corr` from the table gives every heated transistor within 0.6 % (mean)
-   and 0.8 % (peak) of the fine model, at h = 2 and 5 µm, in the densest situations of an LO core and a PA.
+   and 0.7 % (peak) of the fine model, at h = 2 and 5 µm, in the densest situations of an LO core and a PA.
 3. The `TRANS` rectangle needs no rule: the PDK draws it around every npn13G2, it follows the transistor's shape and
    size, and it doesn't overlap in either design. Sizes not in the table can be interpolated in log-log over Nx,
    within 0.5 % at h ≤ 2 µm.
@@ -596,13 +607,13 @@ the route export. The two exports are identical, and their maps differ only by t
    less accurate (the interpolation over Nx, the unheated
    neighbours). Use h ≤ 2 µm.
 9. `R_corr` needs no table: it is the transistor's own Rth minus the footprint's half-space Rth times a mesh factor
-   that is linear in h / √(W·L). With `TRANS` this is within 0.6 % of the table (mean), and within 0.6 % for npn13G2L and
+   that is linear in h / √(W·L). With `TRANS` this is within 0.6 % of the table (mean), and within 0.9 % for npn13G2L and
    npn13G2V, which were not in the fit. Only the transistor's own Rth needs a fine model (or a measurement): the
    half-space value of its heat bars is 9 % to 24 % too high, by an amount that depends on the device's contacts
    and metal.
 10. The footprint needs a margin around the transistor, as `TRANS` has. A footprint that sits tightly on a long
-    row of emitters is cooled by their contacts and Metal1, and the formula misses that by up to 5.0 %.
-11. In a real design, metal wired onto the transistor makes the method too hot: 5 % to 6.4 % for the Nx = 10 of a
+    row of emitters is cooled by their contacts and Metal1, and the formula misses that by up to 4.5 %.
+11. In a real design, metal wired onto the transistor makes the method too hot: 5 % to 6.8 % for the Nx = 10 of a
     60 GHz PA, with Metal1 to Metal3 over most of it. Without that wiring, in the same 200 µm cut-out, it is within
     0.6 %. Everything farther away (the cut-out's size, the other structures) is handled as intended.
 12. A whole tape-out layout doesn't mesh as exported, independently of the transistors. Fill the repeated openings
@@ -667,7 +678,7 @@ Then run these commands in this folder, with the venv active. On Linux, KLayout 
 
 The tools used here: gds2palace 0.13.2 with the change for stacked conductor edges (commit ec40eca), setupEM 0.22.0, klayout_em_export (commit ae8b3f5), Elmer 26.2, KLayout
 0.30.12, IHP-Open-PDK `dev` commit 0d4bb622. The trans and fp5 models of the refit: gds2palace on its branch
-`coarse-thermal` (commit 1843b79), with the device blocks and via rectangles.
+`coarse-thermal` (commit 1843b79; the second refit commit e19df11), with the device blocks and via rectangles.
 
 ```bash
 # 1. Make the transistor and cluster layouts from the PDK pcell (KLayout batch mode)

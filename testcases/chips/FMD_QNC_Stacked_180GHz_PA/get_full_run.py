@@ -22,7 +22,7 @@ import zipfile
 REPO = "VolkerMuehlhaus/thermal_simulation_IHP"
 RELEASE_TAG = "pa180-full-run-2026-12-09"
 ASSET = "pa180_coarse_h2_full_run.zip"
-SHA256 = "ae1e01fcc1223b683dc8e94e069df2b087286dcc26c41932e8f9bfc59ad19a2d"
+SHA256 = "fe68561c3b691fd21234e11a3701967df029880d008206290bc8f29a84a6adb7"
 HERE = os.path.dirname(os.path.abspath(__file__))
 TARGET = os.path.join(HERE, "models", "pa180")         # the archive holds the folder pa180_coarse_h2/
 

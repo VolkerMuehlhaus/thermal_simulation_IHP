@@ -5,4 +5,4 @@
 #    layer 202 npn13G2@0,0: mesh size 5 um at the footprint is above the data's limit of 2 um
 # Metal connected to a transistor (contacts, wiring above it) is not part of the correction: where it carries heat away, the device temperature is on the hot side. See 'Coarse device models' in the thermal guide.
 instance,device,pcell,layer,power_W,T_mean_K,T_max_K,dT_mean_K,dT_max_K,method,T_device_mean_K,T_device_max_K,dT_device_mean_K,dT_device_max_K,R_corr_mean_K_per_W,R_corr_max_K_per_W,note
-,"npn13G2@0,0",npn13G2,202,8e-05,298.034,298.041,0.0343213,0.0410655,coarse,,,,,,,outside the data range
+,"npn13G2@0,0",npn13G2,202,8e-05,298.035,298.042,0.0345273,0.0417856,coarse,,,,,,,outside the data range

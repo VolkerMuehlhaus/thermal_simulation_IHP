@@ -3,4 +3,4 @@
 # T_device: the device's temperature. method coarse: its footprint's plus the device correction R_corr (K/W at the reference conditions of the device data); detailed: the heat source's own.
 # Metal connected to a transistor (contacts, wiring above it) is not part of the correction: where it carries heat away, the device temperature is on the hot side. See 'Coarse device models' in the thermal guide.
 instance,device,pcell,layer,power_W,T_mean_K,T_max_K,dT_mean_K,dT_max_K,method,T_device_mean_K,T_device_max_K,dT_device_mean_K,dT_device_max_K,R_corr_mean_K_per_W,R_corr_max_K_per_W,note
-,"npn13G2V@0,0",npn13G2V,202,1e-05,298.007,298.008,0.00660323,0.00791936,coarse,298.029,298.031,0.0286815,0.031013,2207.56,2440.66,
+,"npn13G2V@0,0",npn13G2V,202,1e-05,298.007,298.008,0.00661856,0.00790289,coarse,298.029,298.031,0.0287627,0.0310942,2214.15,2447.25,

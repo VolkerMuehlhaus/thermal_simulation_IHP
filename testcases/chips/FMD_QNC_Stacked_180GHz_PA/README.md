@@ -72,21 +72,23 @@ with 152,000 nodes in 9 minutes.
 
 ## Results
 
-Solved on 9 December 2026 on hpz2 (Linux), with the tools of the branches `coarse-thermal` (gds2palace bb01c40,
+Solved on 9 December 2026 on hpz2 (Linux), with the tools of the branches `coarse-thermal` (gds2palace e19df11,
 setupEM e010fbf, klayout_em_export 2d2bff7) and gds_prepare_for_EM 4ef8aa7: `build_model.py`, then
-`run_models.py`. One Elmer process, iterative solver. It reproduces the first run of the same day (gds2palace
-1843b79) exactly. git has the model and its small results; the mesh and the result field are a release asset, see
+`run_models.py`. One Elmer process, iterative solver. Against the earlier runs of the same day (gds2palace 1843b79
+and bb01c40), the device rises differ by −0.04 to +0.08 K: those had the transistors' Metal1 blocks without their
+fill factor (solid Metal1), and gds2palace now joins the shapes of a metal layer in 2D, which makes the mesh a
+little different. git has the model and its small results; the mesh and the result field are a release asset, see
 "The full run" below.
 
 | | |
 | --- | --- |
-| Mesh | 403,987 nodes, 3.4 M elements, at gmsh's first random seed |
-| Mesh, solve and device temperatures | 23 min (`run_models.py`) |
+| Mesh | 408,741 nodes, 3.4 M elements, at gmsh's second random seed |
+| Mesh, solve and device temperatures | 10 min (`run_models.py`) |
 | Heat flow through the backside | 0.744 W = 24 × 31 mW |
 | Hottest mesh node of the chip | 317.2 K |
-| npn13G2 footprints, mean rise | 15.9 to 17.2 K |
+| npn13G2 footprints, mean rise | 15.9 to 17.1 K |
 | npn13G2 device temperature, mean | 346.7 to 348.1 K (rise 48.7 to 50.1 K) |
-| npn13G2 device temperature, peak | 352.5 to 354.0 K (rise 54.5 to 56.0 K) |
+| npn13G2 device temperature, peak | 352.6 to 354.0 K (rise 54.6 to 56.0 K) |
 | rppd (unheated, detailed) | 303.6 to 304.7 K |
 
 Each transistor adds `R_corr` × P = 938 K/W × 31 mW = 29 K to its footprint at room temperature. On a footprint
@@ -127,7 +129,8 @@ via arrays between the lower metals.
 | `noemit_guard` | the same, with gds2palace's new check for such elements | 430,474 nodes at seed 2, 47 min |
 | `v1_blocks` | contacts with emitter windows and Metal1 as one block per transistor | 425,239 nodes at seed 2, 42 min |
 | `v2_viarects` | plus via rectangles | 407,349 nodes at seed 1, 36 min |
-| `full_blocks` | the same as committed in gds2palace (= `pa180_coarse_h2`) | 403,987 nodes at seed 1, 20 min |
+| `full_blocks` | the same as committed in gds2palace (bb01c40) | 403,987 nodes at seed 1, 20 min |
+| `pa180_coarse_h2` | gds2palace e19df11: metal layers joined in 2D, Metal1 blocks with their fill factor | 408,741 nodes at seed 2, 9 min |
 
 The blocks and via rectangles change the temperatures little. `noemit_guard` has neither, and no emitter windows.
 Against it, each transistor's device rise differs by −0.24 to +0.07 %, and its footprint rise by −0.64 to +0.19 %.
@@ -135,10 +138,15 @@ The device data were refitted with blocks and rectangles (`../../transistor_mesh
 "Refit with device blocks and via rectangles" in its `DETAILS.md`). The refit moves the device rises here by
 +0.07 %.
 
+The last row is the committed run. gds2palace builds it in about half the time: it joins the shapes of each metal
+layer in 2D instead of with gmsh's 3D Boolean operations. Its first random seed fails ("Could not recover boundary
+mesh"), the second meshes. Which seed works depends on details such as the order of the shapes (gds2palace issue
+136); gds2palace tries seeds 1 to 3, then HXT.
+
 ## The full run
 
 git has the model and its small results. The full run adds the meshes and the result field, about 400 MB
-unpacked: `python get_full_run.py` downloads `pa180_coarse_h2_full_run.zip` (119 MB) from the release
+unpacked: `python get_full_run.py` downloads `pa180_coarse_h2_full_run.zip` (124 MB) from the release
 `pa180-full-run-2026-12-09` of this repo, checks its SHA-256 and unpacks it into `models/pa180/pa180_coarse_h2/`.
 It is that folder as `run_models.py` left it:
 
@@ -147,10 +155,10 @@ It is that folder as `run_models.py` left it:
 | `pa180_coarse_h2.py`, `.tsimcfg` | the model: script and setupThermal file |
 | `thermal_pa180_filled.gds`, `_thermalmap.json` | the layout (export, openings filled) and its thermal map |
 | `pa180_coarse_h2_temperatures.csv` | temperature per heat source, device temperature per npn13G2 |
-| `elmer_model/pa180_coarse_h2_data/pa180_coarse_h2.msh` | gmsh's mesh (152 MB) |
-| `elmer_model/pa180_coarse_h2_data/mesh/` | the same mesh for Elmer (ElmerGrid, 136 MB) |
+| `elmer_model/pa180_coarse_h2_data/pa180_coarse_h2.msh` | gmsh's mesh (153 MB) |
+| `elmer_model/pa180_coarse_h2_data/mesh/` | the same mesh for Elmer (ElmerGrid, 141 MB) |
 | `elmer_model/pa180_coarse_h2_data/case.sif`, `elmer_solver.log` | Elmer's input and log |
-| `elmer_model/pa180_coarse_h2_data/thermal_results_t0001.vtu` | the temperature field (96 MB) |
+| `elmer_model/pa180_coarse_h2_data/thermal_results_t0001.vtu` | the temperature field (93 MB) |
 | `elmer_model/pa180_coarse_h2_data/thermal_*.dat` | min/max temperature, heat flow, temperature per heat source |
 
 To look at it without running anything:
@@ -177,7 +185,8 @@ To look at it without running anything:
 - The operating point is the bias network's, at room temperature, without RF drive.
 - The whole chip doesn't mesh on Windows. On a Windows laptop with the same gmsh (4.15.2), the same model failed
   at gmsh's random seeds 1, 2 and 3 ("Could not recover boundary mesh"), and HXT, the last fallback, crashed. On
-  Linux it meshes at the first seed. Mesh it on Linux, or use the full run.
+  Linux it meshes (at the second seed since gds2palace joins metal layers in 2D; not tried again on Windows since).
+  Mesh it on Linux, or use the full run.
 
 ## How to repeat this
 
@@ -188,7 +197,7 @@ First set up the tools as described in `SETUP.md` in the repo root. Then, in thi
 python build_model.py
 
 # 2. Mesh, solve and write the device temperatures (models/pa180/<model>/<model>_temperatures.csv); about
-#    25 minutes, on Linux (see Limits). Or skip it: python get_full_run.py
+#    10 minutes, on Linux (see Limits). Or skip it: python get_full_run.py
 python ../../../run_models.py models/pa180/*
 
 # 3. Figures (img/) and pairs.csv; the temperature views need the result field of step 2

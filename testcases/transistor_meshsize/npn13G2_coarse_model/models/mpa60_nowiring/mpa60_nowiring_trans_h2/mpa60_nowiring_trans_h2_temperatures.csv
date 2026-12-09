@@ -4,5 +4,5 @@
 # Heat sources that stay detailed in a coarse model: their temperature depends on the mesh size at the source.
 # Metal connected to a transistor (contacts, wiring above it) is not part of the correction: where it carries heat away, the device temperature is on the hot side. See 'Coarse device models' in the thermal guide.
 instance,device,pcell,layer,power_W,T_mean_K,T_max_K,dT_mean_K,dT_max_K,method,T_device_mean_K,T_device_max_K,dT_device_mean_K,dT_device_max_K,R_corr_mean_K_per_W,R_corr_max_K_per_W,note
-,"npn13G2$1@176725,325925",npn13G2,205,0.0001,298.061,298.069,0.0612934,0.0685489,coarse,298.155,298.171,0.155069,0.170725,937.072,1093.46,
-,"rppd_CDNS_752475952951@135965,319085",rppd,204,0,298.024,,0.0237699,,detailed,298.024,,0.0237699,,,,unheated; detailed source in a coarse model
+,"npn13G2$1@176725,325925",npn13G2,205,0.0001,298.061,298.068,0.0613182,0.0684573,coarse,298.155,298.171,0.155457,0.171113,940.696,1097.09,
+,"rppd_CDNS_752475952951@135965,319085",rppd,204,0,298.024,,0.0237713,,detailed,298.024,,0.0237713,,,,unheated; detailed source in a coarse model

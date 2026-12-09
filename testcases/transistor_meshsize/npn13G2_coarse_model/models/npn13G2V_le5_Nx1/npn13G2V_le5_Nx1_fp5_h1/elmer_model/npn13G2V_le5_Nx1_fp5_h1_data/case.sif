@@ -120,36 +120,42 @@ Material 5
 End
 
 Material 6
+   Name = string "Metal1_x0.53"
+   Density = Real 1.0
+   Heat Conductivity = 125.58974358974368
+End
+
+Material 7
    Name = string "Via1_x0.48"
    Density = Real 1.0
    Heat Conductivity = 84.10567514677105
 End
 
-Material 7
+Material 8
    Name = string "Metal2"
    Density = Real 1.0
    Heat Conductivity = 237.0
 End
 
-Material 8
+Material 9
    Name = string "AIR"
    Density = Real 1.0
    Heat Conductivity = 0.026
 End
 
-Material 9
+Material 10
    Name = string "Passive"
    Density = Real 1.0
    Heat Conductivity = 0.5
 End
 
-Material 10
+Material 11
    Name = string "SiO2"
    Density = Real 1.0
    Heat Conductivity = 1.0
 End
 
-Material 11
+Material 12
    Name = string "EPI"
    Density = Real 1.0
    Heat Conductivity = Variable Temperature
@@ -172,7 +178,7 @@ Material 11
     End
 End
 
-Material 12
+Material 13
    Name = string "Substrate"
    Density = Real 1.0
    Heat Conductivity = Variable Temperature
@@ -232,54 +238,61 @@ End
 
 Body 6
    Equation = Integer 1
-   Name = "Via1_x0.48"
+   Name = "Metal1_x0.53"
    Material = 6
    Initial Condition = 1
 End
 
 Body 7
    Equation = Integer 1
-   Name = "Metal2"
+   Name = "Via1_x0.48"
    Material = 7
    Initial Condition = 1
 End
 
 Body 8
    Equation = Integer 1
-   Name = "AIR"
+   Name = "Metal2"
    Material = 8
    Initial Condition = 1
 End
 
 Body 9
    Equation = Integer 1
-   Name = "Passive"
+   Name = "AIR"
    Material = 9
    Initial Condition = 1
 End
 
 Body 10
    Equation = Integer 1
-   Name = "SiO2"
+   Name = "Passive"
    Material = 10
    Initial Condition = 1
 End
 
 Body 11
    Equation = Integer 1
-   Name = "EPI"
+   Name = "SiO2"
    Material = 11
    Initial Condition = 1
 End
 
 Body 12
    Equation = Integer 1
-   Name = "Substrate"
+   Name = "EPI"
    Material = 12
    Initial Condition = 1
 End
 
 Body 13
+   Equation = Integer 1
+   Name = "Substrate"
+   Material = 13
+   Initial Condition = 1
+End
+
+Body 14
    Equation = Integer 1
    Name = "source_202"
    Material = 1
