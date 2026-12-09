@@ -58,7 +58,10 @@ elsewhere than the designer's library, so its wires connect nothing. Hence the h
 - The repeated openings of the ground planes filled (`fill_ground_holes`): 852 openings of 0.18 µm in Metal1.
 - Stackup `SG13G2_FEM_200um.xml`, a copy of the one in `../../sio2_thermalcond`, with field oxide
   (1.4 W/(m·K)), 200 µm wafer, backside at 298 K, the chip's edges adiabatic.
-- `device_heat_sources = 'coarse'` at h = 2 µm: each npn13G2 is its footprint plus `R_corr`. The rppd stay
+- `device_heat_sources = 'coarse'` at h = 2 µm: each npn13G2 is its footprint plus `R_corr`. Inside the
+  footprint, its contacts with the emitter windows and its Metal1 are one block each (the device data's `blocks`),
+  and the vias between the same two metal shapes are one rectangle each (`via_rectangles`, on by default in coarse
+  models). Both keep the material's share as a fill factor. The rppd stay
   detailed, at 2 µm too. A heated resistor needs a mesh of an eighth of its width for its own peak; unheated (9 µW),
   its temperature is the chip's around it, which 2 µm resolves. The fine mesh would add about 60,000 nodes.
 - Vias merged at 2 µm with `fill_factor_correction`, coarsest mesh 100 µm, iterative solver,
@@ -68,9 +71,48 @@ The export has 224,000 polygons, 90 % of them vias, and 8,269 metal edges stacke
 It has about 2.4 times the area of the 60 GHz PA of `../../transistor_meshsize/npn13G2_coarse_model`, which meshed
 with 152,000 nodes in 9 minutes.
 
-## Status
+## Results
 
-Built, not run yet.
+Solved on 9 December 2026 with gds2palace branch `coarse-thermal` at commit 1843b79, on hpz2: one Elmer process,
+iterative solver. The result files are in `models/pa180/pa180_coarse_h2/`.
+
+| | |
+| --- | --- |
+| Mesh | 403,987 nodes, 3.4 M elements, at gmsh's first random seed, 20 min |
+| Solve | 2 min |
+| Heat flow through the backside | 0.744 W = 24 × 31 mW |
+| Hottest mesh node of the chip | 317.2 K |
+| npn13G2 footprints, mean rise | 15.9 to 17.2 K |
+| npn13G2 device temperature, mean | 346.7 to 348.1 K (rise 48.7 to 50.1 K) |
+| npn13G2 device temperature, peak | 352.5 to 354.0 K (rise 54.5 to 56.0 K) |
+| rppd (unheated, detailed) | 303.6 to 304.7 K |
+
+Each transistor adds `R_corr` = 938 K/W × 31 mW = 29 K to its footprint: the device runs about three times as
+warm above the backside as its footprint. The spread between the 24 transistors is only 1.5 K, since all of them
+carry the same power and the stages are alike. At these rises the limits below matter more than the mesh.
+
+### Getting the whole chip to mesh
+
+The chip did not mesh with the transistors as drawn. gmsh's 3D step stopped with "Could not recover boundary
+mesh" at every random seed, and the last fallback (HXT) crashed. Meshing parts of the chip found the cause in the
+lower stack at the transistors: 240 emitter windows of 0.07 µm, the small contacts and Metal1 around them, and the
+via arrays between the lower metals.
+
+| Run (on hpz2, not in git) | What changed | Result |
+| --- | --- | --- |
+| `full_fused` | each heat source one volume | failed at seeds 1 to 3, HXT crashed |
+| `full_merged` | plus the emitter windows as one block | failed the same way |
+| `full_noemit` | no emitter windows at all | meshed at seed 2, but gmsh wrote 18 elements on node 0, which crashed ElmerGrid |
+| `noemit_guard` | the same, with gds2palace's new check for such elements | 430,474 nodes at seed 2, 47 min |
+| `v1_blocks` | contacts with emitter windows and Metal1 as one block per transistor | 425,239 nodes at seed 2, 42 min |
+| `v2_viarects` | plus via rectangles | 407,349 nodes at seed 1, 36 min |
+| `full_blocks` | the same as committed in gds2palace (= `pa180_coarse_h2`) | 403,987 nodes at seed 1, 20 min |
+
+The blocks and via rectangles change the temperatures little. `noemit_guard` has neither, and no emitter windows.
+Against it, each transistor's device rise differs by −0.24 to +0.07 %, and its footprint rise by −0.64 to +0.19 %.
+The device data were refitted with blocks and rectangles (`../../transistor_meshsize/npn13G2_coarse_model`,
+"Refit with device blocks and via rectangles" in its `DETAILS.md`). The refit moves the device rises here by
++0.07 %.
 
 ## Limits
 
@@ -105,3 +147,4 @@ docker run --rm -v $PWD/dc:/work -w /work --entrypoint bash hpretl/iic-osic-tool
 | `SG13G2_FEM_200um.xml` | the stackup (copy from `../../sio2_thermalcond`) |
 | `dc/stack_dc.cir`, `dc/stack_dc.log` | the DC operating point of one stage |
 | `layout/`, `models/` | made by `build_model.py`, not in git apart from the model scripts and results |
+| `models/pa180/pa180_coarse_h2/<model>_temperatures.csv` | per heat source its temperature, per npn13G2 its device temperature |

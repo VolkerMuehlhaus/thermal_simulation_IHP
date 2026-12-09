@@ -1,0 +1,1489 @@
+
+Check Keywords "warn"
+
+Header
+Mesh DB "mesh" "."
+End
+
+Simulation
+Coordinate Mapping(3) = Integer 1 2 3
+Simulation Type = Steady state
+Steady State Max Iterations = 1
+Coordinate System = String "Cartesian"
+Coordinate Scaling = Real 1e-6
+Use Mesh Names = Logical True
+Mesh Levels = 1
+Post File = ../thermal_results.vtu
+End
+
+
+Equation 1
+Name = "ThermalPhysics"
+Active Solvers(4) = 1 2 3 4
+End
+
+Solver 1
+Equation = Heat Equation
+Procedure = "HeatSolve" "HeatSolver"
+Variable = Temperature
+Calculate Loads = Logical True
+Linear System Solver = Iterative
+Linear System Iterative Method = BiCGStabl
+Linear System Max Iterations = 10000
+Linear System Convergence Tolerance = 1.0e-10
+Linear System Preconditioning = ILU3
+Nonlinear System Max Iterations = 50
+Nonlinear System Convergence Tolerance = 1.0e-6
+Steady State Convergence Tolerance = 1.0e-5
+End
+
+Solver 2
+  Equation = SaveScalars
+  Procedure = "SaveData" "SaveScalars"
+
+  Filename = "../thermal_results.dat"
+  Parallel Reduce = Logical True
+
+  Variable 1 = Temperature
+  Operator 1 = min
+  Operator 2 = max
+End
+
+Solver 3
+  Equation = SaveHeatFlow
+  Procedure = "SaveData" "SaveScalars"
+  Filename = "../thermal_heatflow.dat"
+  Parallel Reduce = Logical True
+  Variable 1 = Temperature Loads
+  Operator 1 = boundary sum
+  Mask Name 1 = String "heatflow_constanttemp_201"
+End
+
+Solver 4
+  Equation = SaveSourceTemperatures
+  Procedure = "SaveData" "SaveScalars"
+  Filename = "../thermal_sources.dat"
+  Parallel Reduce = Logical True
+  Variable 1 = Temperature
+  Operator 1 = body int mean
+  Mask Name 1 = String "source_202"
+  Variable 2 = Temperature
+  Operator 2 = body max
+  Mask Name 2 = String "source_202"
+  Variable 3 = Temperature
+  Operator 3 = body int mean
+  Mask Name 3 = String "source_203"
+  Variable 4 = Temperature
+  Operator 4 = body max
+  Mask Name 4 = String "source_203"
+  Variable 5 = Temperature
+  Operator 5 = body int mean
+  Mask Name 5 = String "source_204"
+  Variable 6 = Temperature
+  Operator 6 = body max
+  Mask Name 6 = String "source_204"
+  Variable 7 = Temperature
+  Operator 7 = body int mean
+  Mask Name 7 = String "source_205"
+  Variable 8 = Temperature
+  Operator 8 = body max
+  Mask Name 8 = String "source_205"
+  Variable 9 = Temperature
+  Operator 9 = body int mean
+  Mask Name 9 = String "source_206"
+  Variable 10 = Temperature
+  Operator 10 = body max
+  Mask Name 10 = String "source_206"
+  Variable 11 = Temperature
+  Operator 11 = body int mean
+  Mask Name 11 = String "source_207"
+  Variable 12 = Temperature
+  Operator 12 = body max
+  Mask Name 12 = String "source_207"
+  Variable 13 = Temperature
+  Operator 13 = body int mean
+  Mask Name 13 = String "source_208"
+  Variable 14 = Temperature
+  Operator 14 = body max
+  Mask Name 14 = String "source_208"
+  Variable 15 = Temperature
+  Operator 15 = body int mean
+  Mask Name 15 = String "source_209"
+  Variable 16 = Temperature
+  Operator 16 = body max
+  Mask Name 16 = String "source_209"
+  Variable 17 = Temperature
+  Operator 17 = body int mean
+  Mask Name 17 = String "source_210"
+  Variable 18 = Temperature
+  Operator 18 = body max
+  Mask Name 18 = String "source_210"
+  Variable 19 = Temperature
+  Operator 19 = body int mean
+  Mask Name 19 = String "source_211"
+  Variable 20 = Temperature
+  Operator 20 = body max
+  Mask Name 20 = String "source_211"
+  Variable 21 = Temperature
+  Operator 21 = body int mean
+  Mask Name 21 = String "source_212"
+  Variable 22 = Temperature
+  Operator 22 = body max
+  Mask Name 22 = String "source_212"
+  Variable 23 = Temperature
+  Operator 23 = body int mean
+  Mask Name 23 = String "source_213"
+  Variable 24 = Temperature
+  Operator 24 = body max
+  Mask Name 24 = String "source_213"
+  Variable 25 = Temperature
+  Operator 25 = body int mean
+  Mask Name 25 = String "source_214"
+  Variable 26 = Temperature
+  Operator 26 = body max
+  Mask Name 26 = String "source_214"
+  Variable 27 = Temperature
+  Operator 27 = body int mean
+  Mask Name 27 = String "source_215"
+  Variable 28 = Temperature
+  Operator 28 = body max
+  Mask Name 28 = String "source_215"
+  Variable 29 = Temperature
+  Operator 29 = body int mean
+  Mask Name 29 = String "source_216"
+  Variable 30 = Temperature
+  Operator 30 = body max
+  Mask Name 30 = String "source_216"
+  Variable 31 = Temperature
+  Operator 31 = body int mean
+  Mask Name 31 = String "source_217"
+  Variable 32 = Temperature
+  Operator 32 = body max
+  Mask Name 32 = String "source_217"
+  Variable 33 = Temperature
+  Operator 33 = body int mean
+  Mask Name 33 = String "source_218"
+  Variable 34 = Temperature
+  Operator 34 = body max
+  Mask Name 34 = String "source_218"
+  Variable 35 = Temperature
+  Operator 35 = body int mean
+  Mask Name 35 = String "source_219"
+  Variable 36 = Temperature
+  Operator 36 = body max
+  Mask Name 36 = String "source_219"
+  Variable 37 = Temperature
+  Operator 37 = body int mean
+  Mask Name 37 = String "source_220"
+  Variable 38 = Temperature
+  Operator 38 = body max
+  Mask Name 38 = String "source_220"
+  Variable 39 = Temperature
+  Operator 39 = body int mean
+  Mask Name 39 = String "source_221"
+  Variable 40 = Temperature
+  Operator 40 = body max
+  Mask Name 40 = String "source_221"
+  Variable 41 = Temperature
+  Operator 41 = body int mean
+  Mask Name 41 = String "source_222"
+  Variable 42 = Temperature
+  Operator 42 = body max
+  Mask Name 42 = String "source_222"
+  Variable 43 = Temperature
+  Operator 43 = body int mean
+  Mask Name 43 = String "source_223"
+  Variable 44 = Temperature
+  Operator 44 = body max
+  Mask Name 44 = String "source_223"
+  Variable 45 = Temperature
+  Operator 45 = body int mean
+  Mask Name 45 = String "source_224"
+  Variable 46 = Temperature
+  Operator 46 = body max
+  Mask Name 46 = String "source_224"
+  Variable 47 = Temperature
+  Operator 47 = body int mean
+  Mask Name 47 = String "source_225"
+  Variable 48 = Temperature
+  Operator 48 = body max
+  Mask Name 48 = String "source_225"
+  Variable 49 = Temperature
+  Operator 49 = body int mean
+  Mask Name 49 = String "source_226"
+  Variable 50 = Temperature
+  Operator 50 = body max
+  Mask Name 50 = String "source_226"
+  Variable 51 = Temperature
+  Operator 51 = body int mean
+  Mask Name 51 = String "source_227"
+  Variable 52 = Temperature
+  Operator 52 = body max
+  Mask Name 52 = String "source_227"
+  Variable 53 = Temperature
+  Operator 53 = body int mean
+  Mask Name 53 = String "source_228"
+  Variable 54 = Temperature
+  Operator 54 = body max
+  Mask Name 54 = String "source_228"
+  Variable 55 = Temperature
+  Operator 55 = body int mean
+  Mask Name 55 = String "source_229"
+  Variable 56 = Temperature
+  Operator 56 = body max
+  Mask Name 56 = String "source_229"
+  Variable 57 = Temperature
+  Operator 57 = body int mean
+  Mask Name 57 = String "source_230"
+  Variable 58 = Temperature
+  Operator 58 = body max
+  Mask Name 58 = String "source_230"
+  Variable 59 = Temperature
+  Operator 59 = body int mean
+  Mask Name 59 = String "source_231"
+  Variable 60 = Temperature
+  Operator 60 = body max
+  Mask Name 60 = String "source_231"
+  Variable 61 = Temperature
+  Operator 61 = body int mean
+  Mask Name 61 = String "source_232"
+  Variable 62 = Temperature
+  Operator 62 = body max
+  Mask Name 62 = String "source_232"
+  Variable 63 = Temperature
+  Operator 63 = body int mean
+  Mask Name 63 = String "source_233"
+  Variable 64 = Temperature
+  Operator 64 = body max
+  Mask Name 64 = String "source_233"
+  Variable 65 = Temperature
+  Operator 65 = body int mean
+  Mask Name 65 = String "source_234"
+  Variable 66 = Temperature
+  Operator 66 = body max
+  Mask Name 66 = String "source_234"
+  Variable 67 = Temperature
+  Operator 67 = body int mean
+  Mask Name 67 = String "source_235"
+  Variable 68 = Temperature
+  Operator 68 = body max
+  Mask Name 68 = String "source_235"
+  Variable 69 = Temperature
+  Operator 69 = body int mean
+  Mask Name 69 = String "source_236"
+  Variable 70 = Temperature
+  Operator 70 = body max
+  Mask Name 70 = String "source_236"
+  Variable 71 = Temperature
+  Operator 71 = body int mean
+  Mask Name 71 = String "source_237"
+  Variable 72 = Temperature
+  Operator 72 = body max
+  Mask Name 72 = String "source_237"
+End
+
+Material 1
+   Name = string "Activ"
+   Density = Real 1.0
+   Heat Conductivity = Variable Temperature
+    Real
+      295.00 85.00
+      298.15 83.01
+      313.15 77.75
+      328.15 73.05
+      343.15 68.82
+      358.15 65.01
+      373.15 61.55
+      388.15 58.40
+      403.15 55.52
+      418.15 52.88
+      433.15 50.45
+      448.15 48.21
+      463.15 46.14
+      478.15 44.22
+      493.15 42.44
+    End
+End
+
+Material 2
+   Name = string "Cont"
+   Density = Real 1.0
+   Heat Conductivity = 174.0
+End
+
+Material 3
+   Name = string "Cont_x0.46"
+   Density = Real 1.0
+   Heat Conductivity = 79.84155192321685
+End
+
+Material 4
+   Name = string "Cont_x0.22"
+   Density = Real 1.0
+   Heat Conductivity = 38.95377242307476
+End
+
+Material 5
+   Name = string "Cont_x0.13"
+   Density = Real 1.0
+   Heat Conductivity = 22.31100317074756
+End
+
+Material 6
+   Name = string "PolyRes"
+   Density = Real 1.0
+   Heat Conductivity = 20.0
+End
+
+Material 7
+   Name = string "Metal1"
+   Density = Real 1.0
+   Heat Conductivity = 237.0
+End
+
+Material 8
+   Name = string "Via1"
+   Density = Real 1.0
+   Heat Conductivity = 174.0
+End
+
+Material 9
+   Name = string "Via1_x0.44"
+   Density = Real 1.0
+   Heat Conductivity = 76.58687258687324
+End
+
+Material 10
+   Name = string "Via1_x0.23"
+   Density = Real 1.0
+   Heat Conductivity = 39.70427675729922
+End
+
+Material 11
+   Name = string "Via1_x0.16"
+   Density = Real 1.0
+   Heat Conductivity = 28.52092473821319
+End
+
+Material 12
+   Name = string "Via1_x0.12"
+   Density = Real 1.0
+   Heat Conductivity = 20.51488058787515
+End
+
+Material 13
+   Name = string "Via1_x0.02"
+   Density = Real 1.0
+   Heat Conductivity = 4.341053994669853
+End
+
+Material 14
+   Name = string "Metal2"
+   Density = Real 1.0
+   Heat Conductivity = 237.0
+End
+
+Material 15
+   Name = string "Via2"
+   Density = Real 1.0
+   Heat Conductivity = 174.0
+End
+
+Material 16
+   Name = string "Via2_x0.44"
+   Density = Real 1.0
+   Heat Conductivity = 76.58687258687134
+End
+
+Material 17
+   Name = string "Via2_x0.23"
+   Density = Real 1.0
+   Heat Conductivity = 40.43335874263203
+End
+
+Material 18
+   Name = string "Via2_x0.18"
+   Density = Real 1.0
+   Heat Conductivity = 32.1827247382493
+End
+
+Material 19
+   Name = string "Via2_x0.15"
+   Density = Real 1.0
+   Heat Conductivity = 26.040410589834007
+End
+
+Material 20
+   Name = string "Via2_x0.02"
+   Density = Real 1.0
+   Heat Conductivity = 4.155008823469615
+End
+
+Material 21
+   Name = string "Metal3"
+   Density = Real 1.0
+   Heat Conductivity = 237.0
+End
+
+Material 22
+   Name = string "Via3"
+   Density = Real 1.0
+   Heat Conductivity = 174.0
+End
+
+Material 23
+   Name = string "Via3_x0.23"
+   Density = Real 1.0
+   Heat Conductivity = 39.238305721122664
+End
+
+Material 24
+   Name = string "Via3_x0.17"
+   Density = Real 1.0
+   Heat Conductivity = 28.93091509067385
+End
+
+Material 25
+   Name = string "Via3_x0.02"
+   Density = Real 1.0
+   Heat Conductivity = 4.341053994669853
+End
+
+Material 26
+   Name = string "Metal4"
+   Density = Real 1.0
+   Heat Conductivity = 237.0
+End
+
+Material 27
+   Name = string "Via4"
+   Density = Real 1.0
+   Heat Conductivity = 174.0
+End
+
+Material 28
+   Name = string "Via4_x0.23"
+   Density = Real 1.0
+   Heat Conductivity = 39.238305721122664
+End
+
+Material 29
+   Name = string "Via4_x0.17"
+   Density = Real 1.0
+   Heat Conductivity = 28.93091509067385
+End
+
+Material 30
+   Name = string "Via4_x0.02"
+   Density = Real 1.0
+   Heat Conductivity = 4.155008823469587
+End
+
+Material 31
+   Name = string "Metal5"
+   Density = Real 1.0
+   Heat Conductivity = 237.0
+End
+
+Material 32
+   Name = string "TopVia1_x1.00"
+   Density = Real 1.0
+   Heat Conductivity = 173.99999999998136
+End
+
+Material 33
+   Name = string "TopVia1_x0.51"
+   Density = Real 1.0
+   Heat Conductivity = 87.93672993672985
+End
+
+Material 34
+   Name = string "TopVia1_x0.33"
+   Density = Real 1.0
+   Heat Conductivity = 56.651360823531746
+End
+
+Material 35
+   Name = string "TopVia1_x0.27"
+   Density = Real 1.0
+   Heat Conductivity = 47.26655348047524
+End
+
+Material 36
+   Name = string "TopVia1_x0.04"
+   Density = Real 1.0
+   Heat Conductivity = 6.743577465673657
+End
+
+Material 37
+   Name = string "MIM"
+   Density = Real 1.0
+   Heat Conductivity = 237.0
+End
+
+Material 38
+   Name = string "Vmim_x0.28"
+   Density = Real 1.0
+   Heat Conductivity = 48.32700650936224
+End
+
+Material 39
+   Name = string "Vmim_x0.14"
+   Density = Real 1.0
+   Heat Conductivity = 23.59186294181158
+End
+
+Material 40
+   Name = string "TopMetal1"
+   Density = Real 1.0
+   Heat Conductivity = 237.0
+End
+
+Material 41
+   Name = string "TopVia2"
+   Density = Real 1.0
+   Heat Conductivity = 174.0
+End
+
+Material 42
+   Name = string "TopVia2_x0.50"
+   Density = Real 1.0
+   Heat Conductivity = 86.77520416020442
+End
+
+Material 43
+   Name = string "TopVia2_x0.32"
+   Density = Real 1.0
+   Heat Conductivity = 55.77979914718675
+End
+
+Material 44
+   Name = string "TopVia2_x0.26"
+   Density = Real 1.0
+   Heat Conductivity = 44.82559801688323
+End
+
+Material 45
+   Name = string "TopVia2_x0.03"
+   Density = Real 1.0
+   Heat Conductivity = 5.912535739627215
+End
+
+Material 46
+   Name = string "TopMetal2"
+   Density = Real 1.0
+   Heat Conductivity = 237.0
+End
+
+Material 47
+   Name = string "AIR"
+   Density = Real 1.0
+   Heat Conductivity = 0.026
+End
+
+Material 48
+   Name = string "Passive"
+   Density = Real 1.0
+   Heat Conductivity = 0.5
+End
+
+Material 49
+   Name = string "SiO2"
+   Density = Real 1.0
+   Heat Conductivity = 1.1
+End
+
+Material 50
+   Name = string "EPI"
+   Density = Real 1.0
+   Heat Conductivity = Variable Temperature
+    Real
+      295.00 85.00
+      298.15 83.01
+      313.15 77.75
+      328.15 73.05
+      343.15 68.82
+      358.15 65.01
+      373.15 61.55
+      388.15 58.40
+      403.15 55.52
+      418.15 52.88
+      433.15 50.45
+      448.15 48.21
+      463.15 46.14
+      478.15 44.22
+      493.15 42.44
+    End
+End
+
+Material 51
+   Name = string "Substrate"
+   Density = Real 1.0
+   Heat Conductivity = Variable Temperature
+    Real
+      295.00 85.00
+      298.15 83.01
+      313.15 77.75
+      328.15 73.05
+      343.15 68.82
+      358.15 65.01
+      373.15 61.55
+      388.15 58.40
+      403.15 55.52
+      418.15 52.88
+      433.15 50.45
+      448.15 48.21
+      463.15 46.14
+      478.15 44.22
+      493.15 42.44
+    End
+End
+
+Material 52
+   Name = string "FOX"
+   Density = Real 1.0
+   Heat Conductivity = 1.4
+End
+
+Body 1
+   Equation = Integer 1
+   Name = "Activ"
+   Material = 1
+   Initial Condition = 1
+End
+
+Body 2
+   Equation = Integer 1
+   Name = "Cont_x1.00"
+   Material = 2
+   Initial Condition = 1
+End
+
+Body 3
+   Equation = Integer 1
+   Name = "Cont_x0.46"
+   Material = 3
+   Initial Condition = 1
+End
+
+Body 4
+   Equation = Integer 1
+   Name = "Cont_x0.22"
+   Material = 4
+   Initial Condition = 1
+End
+
+Body 5
+   Equation = Integer 1
+   Name = "Cont_x0.13"
+   Material = 5
+   Initial Condition = 1
+End
+
+Body 6
+   Equation = Integer 1
+   Name = "HEAT_RESISTOR"
+   Material = 6
+   Initial Condition = 1
+End
+
+Body 7
+   Equation = Integer 1
+   Name = "Metal1_x1.00"
+   Material = 7
+   Initial Condition = 1
+End
+
+Body 8
+   Equation = Integer 1
+   Name = "Via1_x1.00"
+   Material = 8
+   Initial Condition = 1
+End
+
+Body 9
+   Equation = Integer 1
+   Name = "Via1_x0.44"
+   Material = 9
+   Initial Condition = 1
+End
+
+Body 10
+   Equation = Integer 1
+   Name = "Via1_x0.23"
+   Material = 10
+   Initial Condition = 1
+End
+
+Body 11
+   Equation = Integer 1
+   Name = "Via1_x0.16"
+   Material = 11
+   Initial Condition = 1
+End
+
+Body 12
+   Equation = Integer 1
+   Name = "Via1_x0.12"
+   Material = 12
+   Initial Condition = 1
+End
+
+Body 13
+   Equation = Integer 1
+   Name = "Via1_x0.02"
+   Material = 13
+   Initial Condition = 1
+End
+
+Body 14
+   Equation = Integer 1
+   Name = "Metal2"
+   Material = 14
+   Initial Condition = 1
+End
+
+Body 15
+   Equation = Integer 1
+   Name = "Via2_x1.00"
+   Material = 15
+   Initial Condition = 1
+End
+
+Body 16
+   Equation = Integer 1
+   Name = "Via2_x0.44"
+   Material = 16
+   Initial Condition = 1
+End
+
+Body 17
+   Equation = Integer 1
+   Name = "Via2_x0.23"
+   Material = 17
+   Initial Condition = 1
+End
+
+Body 18
+   Equation = Integer 1
+   Name = "Via2_x0.18"
+   Material = 18
+   Initial Condition = 1
+End
+
+Body 19
+   Equation = Integer 1
+   Name = "Via2_x0.15"
+   Material = 19
+   Initial Condition = 1
+End
+
+Body 20
+   Equation = Integer 1
+   Name = "Via2_x0.02"
+   Material = 20
+   Initial Condition = 1
+End
+
+Body 21
+   Equation = Integer 1
+   Name = "Metal3"
+   Material = 21
+   Initial Condition = 1
+End
+
+Body 22
+   Equation = Integer 1
+   Name = "Via3_x1.00"
+   Material = 22
+   Initial Condition = 1
+End
+
+Body 23
+   Equation = Integer 1
+   Name = "Via3_x0.23"
+   Material = 23
+   Initial Condition = 1
+End
+
+Body 24
+   Equation = Integer 1
+   Name = "Via3_x0.17"
+   Material = 24
+   Initial Condition = 1
+End
+
+Body 25
+   Equation = Integer 1
+   Name = "Via3_x0.02"
+   Material = 25
+   Initial Condition = 1
+End
+
+Body 26
+   Equation = Integer 1
+   Name = "Metal4"
+   Material = 26
+   Initial Condition = 1
+End
+
+Body 27
+   Equation = Integer 1
+   Name = "Via4_x1.00"
+   Material = 27
+   Initial Condition = 1
+End
+
+Body 28
+   Equation = Integer 1
+   Name = "Via4_x0.23"
+   Material = 28
+   Initial Condition = 1
+End
+
+Body 29
+   Equation = Integer 1
+   Name = "Via4_x0.17"
+   Material = 29
+   Initial Condition = 1
+End
+
+Body 30
+   Equation = Integer 1
+   Name = "Via4_x0.02"
+   Material = 30
+   Initial Condition = 1
+End
+
+Body 31
+   Equation = Integer 1
+   Name = "Metal5"
+   Material = 31
+   Initial Condition = 1
+End
+
+Body 32
+   Equation = Integer 1
+   Name = "TopVia1_x1.00"
+   Material = 32
+   Initial Condition = 1
+End
+
+Body 33
+   Equation = Integer 1
+   Name = "TopVia1_x0.51"
+   Material = 33
+   Initial Condition = 1
+End
+
+Body 34
+   Equation = Integer 1
+   Name = "TopVia1_x0.33"
+   Material = 34
+   Initial Condition = 1
+End
+
+Body 35
+   Equation = Integer 1
+   Name = "TopVia1_x0.27"
+   Material = 35
+   Initial Condition = 1
+End
+
+Body 36
+   Equation = Integer 1
+   Name = "TopVia1_x0.04"
+   Material = 36
+   Initial Condition = 1
+End
+
+Body 37
+   Equation = Integer 1
+   Name = "MIM"
+   Material = 37
+   Initial Condition = 1
+End
+
+Body 38
+   Equation = Integer 1
+   Name = "Vmim_x0.28"
+   Material = 38
+   Initial Condition = 1
+End
+
+Body 39
+   Equation = Integer 1
+   Name = "Vmim_x0.14"
+   Material = 39
+   Initial Condition = 1
+End
+
+Body 40
+   Equation = Integer 1
+   Name = "TopMetal1"
+   Material = 40
+   Initial Condition = 1
+End
+
+Body 41
+   Equation = Integer 1
+   Name = "TopVia2_x1.00"
+   Material = 41
+   Initial Condition = 1
+End
+
+Body 42
+   Equation = Integer 1
+   Name = "TopVia2_x0.50"
+   Material = 42
+   Initial Condition = 1
+End
+
+Body 43
+   Equation = Integer 1
+   Name = "TopVia2_x0.32"
+   Material = 43
+   Initial Condition = 1
+End
+
+Body 44
+   Equation = Integer 1
+   Name = "TopVia2_x0.26"
+   Material = 44
+   Initial Condition = 1
+End
+
+Body 45
+   Equation = Integer 1
+   Name = "TopVia2_x0.03"
+   Material = 45
+   Initial Condition = 1
+End
+
+Body 46
+   Equation = Integer 1
+   Name = "TopMetal2"
+   Material = 46
+   Initial Condition = 1
+End
+
+Body 47
+   Equation = Integer 1
+   Name = "AIR"
+   Material = 47
+   Initial Condition = 1
+End
+
+Body 48
+   Equation = Integer 1
+   Name = "Passive"
+   Material = 48
+   Initial Condition = 1
+End
+
+Body 49
+   Equation = Integer 1
+   Name = "SiO2"
+   Material = 49
+   Initial Condition = 1
+End
+
+Body 50
+   Equation = Integer 1
+   Name = "EPI"
+   Material = 50
+   Initial Condition = 1
+End
+
+Body 51
+   Equation = Integer 1
+   Name = "Substrate"
+   Material = 51
+   Initial Condition = 1
+End
+
+Body 52
+   Equation = Integer 1
+   Name = "FOX"
+   Material = 52
+   Initial Condition = 1
+End
+
+Body 53
+   Equation = Integer 1
+   Name = "source_202"
+   Material = 6
+   Body Force = 1
+   source_202 = Logical True
+   Initial Condition = 1
+End
+
+Body 54
+   Equation = Integer 1
+   Name = "source_203"
+   Material = 1
+   Body Force = 2
+   source_203 = Logical True
+   Initial Condition = 1
+End
+
+Body 55
+   Equation = Integer 1
+   Name = "source_204"
+   Material = 1
+   Body Force = 3
+   source_204 = Logical True
+   Initial Condition = 1
+End
+
+Body 56
+   Equation = Integer 1
+   Name = "source_205"
+   Material = 1
+   Body Force = 4
+   source_205 = Logical True
+   Initial Condition = 1
+End
+
+Body 57
+   Equation = Integer 1
+   Name = "source_206"
+   Material = 6
+   Body Force = 5
+   source_206 = Logical True
+   Initial Condition = 1
+End
+
+Body 58
+   Equation = Integer 1
+   Name = "source_207"
+   Material = 1
+   Body Force = 6
+   source_207 = Logical True
+   Initial Condition = 1
+End
+
+Body 59
+   Equation = Integer 1
+   Name = "source_208"
+   Material = 1
+   Body Force = 7
+   source_208 = Logical True
+   Initial Condition = 1
+End
+
+Body 60
+   Equation = Integer 1
+   Name = "source_209"
+   Material = 1
+   Body Force = 8
+   source_209 = Logical True
+   Initial Condition = 1
+End
+
+Body 61
+   Equation = Integer 1
+   Name = "source_210"
+   Material = 6
+   Body Force = 9
+   source_210 = Logical True
+   Initial Condition = 1
+End
+
+Body 62
+   Equation = Integer 1
+   Name = "source_211"
+   Material = 1
+   Body Force = 10
+   source_211 = Logical True
+   Initial Condition = 1
+End
+
+Body 63
+   Equation = Integer 1
+   Name = "source_212"
+   Material = 1
+   Body Force = 11
+   source_212 = Logical True
+   Initial Condition = 1
+End
+
+Body 64
+   Equation = Integer 1
+   Name = "source_213"
+   Material = 6
+   Body Force = 12
+   source_213 = Logical True
+   Initial Condition = 1
+End
+
+Body 65
+   Equation = Integer 1
+   Name = "source_214"
+   Material = 6
+   Body Force = 13
+   source_214 = Logical True
+   Initial Condition = 1
+End
+
+Body 66
+   Equation = Integer 1
+   Name = "source_215"
+   Material = 1
+   Body Force = 14
+   source_215 = Logical True
+   Initial Condition = 1
+End
+
+Body 67
+   Equation = Integer 1
+   Name = "source_216"
+   Material = 1
+   Body Force = 15
+   source_216 = Logical True
+   Initial Condition = 1
+End
+
+Body 68
+   Equation = Integer 1
+   Name = "source_217"
+   Material = 1
+   Body Force = 16
+   source_217 = Logical True
+   Initial Condition = 1
+End
+
+Body 69
+   Equation = Integer 1
+   Name = "source_218"
+   Material = 6
+   Body Force = 17
+   source_218 = Logical True
+   Initial Condition = 1
+End
+
+Body 70
+   Equation = Integer 1
+   Name = "source_219"
+   Material = 1
+   Body Force = 18
+   source_219 = Logical True
+   Initial Condition = 1
+End
+
+Body 71
+   Equation = Integer 1
+   Name = "source_220"
+   Material = 1
+   Body Force = 19
+   source_220 = Logical True
+   Initial Condition = 1
+End
+
+Body 72
+   Equation = Integer 1
+   Name = "source_221"
+   Material = 1
+   Body Force = 20
+   source_221 = Logical True
+   Initial Condition = 1
+End
+
+Body 73
+   Equation = Integer 1
+   Name = "source_222"
+   Material = 6
+   Body Force = 21
+   source_222 = Logical True
+   Initial Condition = 1
+End
+
+Body 74
+   Equation = Integer 1
+   Name = "source_223"
+   Material = 1
+   Body Force = 22
+   source_223 = Logical True
+   Initial Condition = 1
+End
+
+Body 75
+   Equation = Integer 1
+   Name = "source_224"
+   Material = 1
+   Body Force = 23
+   source_224 = Logical True
+   Initial Condition = 1
+End
+
+Body 76
+   Equation = Integer 1
+   Name = "source_225"
+   Material = 6
+   Body Force = 24
+   source_225 = Logical True
+   Initial Condition = 1
+End
+
+Body 77
+   Equation = Integer 1
+   Name = "source_226"
+   Material = 6
+   Body Force = 25
+   source_226 = Logical True
+   Initial Condition = 1
+End
+
+Body 78
+   Equation = Integer 1
+   Name = "source_227"
+   Material = 1
+   Body Force = 26
+   source_227 = Logical True
+   Initial Condition = 1
+End
+
+Body 79
+   Equation = Integer 1
+   Name = "source_228"
+   Material = 1
+   Body Force = 27
+   source_228 = Logical True
+   Initial Condition = 1
+End
+
+Body 80
+   Equation = Integer 1
+   Name = "source_229"
+   Material = 1
+   Body Force = 28
+   source_229 = Logical True
+   Initial Condition = 1
+End
+
+Body 81
+   Equation = Integer 1
+   Name = "source_230"
+   Material = 6
+   Body Force = 29
+   source_230 = Logical True
+   Initial Condition = 1
+End
+
+Body 82
+   Equation = Integer 1
+   Name = "source_231"
+   Material = 1
+   Body Force = 30
+   source_231 = Logical True
+   Initial Condition = 1
+End
+
+Body 83
+   Equation = Integer 1
+   Name = "source_232"
+   Material = 1
+   Body Force = 31
+   source_232 = Logical True
+   Initial Condition = 1
+End
+
+Body 84
+   Equation = Integer 1
+   Name = "source_233"
+   Material = 1
+   Body Force = 32
+   source_233 = Logical True
+   Initial Condition = 1
+End
+
+Body 85
+   Equation = Integer 1
+   Name = "source_234"
+   Material = 6
+   Body Force = 33
+   source_234 = Logical True
+   Initial Condition = 1
+End
+
+Body 86
+   Equation = Integer 1
+   Name = "source_235"
+   Material = 1
+   Body Force = 34
+   source_235 = Logical True
+   Initial Condition = 1
+End
+
+Body 87
+   Equation = Integer 1
+   Name = "source_236"
+   Material = 1
+   Body Force = 35
+   source_236 = Logical True
+   Initial Condition = 1
+End
+
+Body 88
+   Equation = Integer 1
+   Name = "source_237"
+   Material = 6
+   Body Force = 36
+   source_237 = Logical True
+   Initial Condition = 1
+End
+
+Initial Condition 1
+   Temperature = Real 298.000000
+End
+
+Body Force 1
+   Volumetric Heat Source = -distribute 0.000000e+00
+End
+
+Body Force 2
+   Volumetric Heat Source = -distribute 3.100000e-02
+End
+
+Body Force 3
+   Volumetric Heat Source = -distribute 3.100000e-02
+End
+
+Body Force 4
+   Volumetric Heat Source = -distribute 3.100000e-02
+End
+
+Body Force 5
+   Volumetric Heat Source = -distribute 0.000000e+00
+End
+
+Body Force 6
+   Volumetric Heat Source = -distribute 3.100000e-02
+End
+
+Body Force 7
+   Volumetric Heat Source = -distribute 3.100000e-02
+End
+
+Body Force 8
+   Volumetric Heat Source = -distribute 3.100000e-02
+End
+
+Body Force 9
+   Volumetric Heat Source = -distribute 0.000000e+00
+End
+
+Body Force 10
+   Volumetric Heat Source = -distribute 3.100000e-02
+End
+
+Body Force 11
+   Volumetric Heat Source = -distribute 3.100000e-02
+End
+
+Body Force 12
+   Volumetric Heat Source = -distribute 0.000000e+00
+End
+
+Body Force 13
+   Volumetric Heat Source = -distribute 0.000000e+00
+End
+
+Body Force 14
+   Volumetric Heat Source = -distribute 3.100000e-02
+End
+
+Body Force 15
+   Volumetric Heat Source = -distribute 3.100000e-02
+End
+
+Body Force 16
+   Volumetric Heat Source = -distribute 3.100000e-02
+End
+
+Body Force 17
+   Volumetric Heat Source = -distribute 0.000000e+00
+End
+
+Body Force 18
+   Volumetric Heat Source = -distribute 3.100000e-02
+End
+
+Body Force 19
+   Volumetric Heat Source = -distribute 3.100000e-02
+End
+
+Body Force 20
+   Volumetric Heat Source = -distribute 3.100000e-02
+End
+
+Body Force 21
+   Volumetric Heat Source = -distribute 0.000000e+00
+End
+
+Body Force 22
+   Volumetric Heat Source = -distribute 3.100000e-02
+End
+
+Body Force 23
+   Volumetric Heat Source = -distribute 3.100000e-02
+End
+
+Body Force 24
+   Volumetric Heat Source = -distribute 0.000000e+00
+End
+
+Body Force 25
+   Volumetric Heat Source = -distribute 0.000000e+00
+End
+
+Body Force 26
+   Volumetric Heat Source = -distribute 3.100000e-02
+End
+
+Body Force 27
+   Volumetric Heat Source = -distribute 3.100000e-02
+End
+
+Body Force 28
+   Volumetric Heat Source = -distribute 3.100000e-02
+End
+
+Body Force 29
+   Volumetric Heat Source = -distribute 0.000000e+00
+End
+
+Body Force 30
+   Volumetric Heat Source = -distribute 3.100000e-02
+End
+
+Body Force 31
+   Volumetric Heat Source = -distribute 3.100000e-02
+End
+
+Body Force 32
+   Volumetric Heat Source = -distribute 3.100000e-02
+End
+
+Body Force 33
+   Volumetric Heat Source = -distribute 0.000000e+00
+End
+
+Body Force 34
+   Volumetric Heat Source = -distribute 3.100000e-02
+End
+
+Body Force 35
+   Volumetric Heat Source = -distribute 3.100000e-02
+End
+
+Body Force 36
+   Volumetric Heat Source = -distribute 0.000000e+00
+End
+
+Boundary Condition 1
+   Name = "constanttemp_201"
+   Temperature = Real 298.000000
+   heatflow_constanttemp_201 = Logical True
+End
+
