@@ -445,52 +445,12 @@ value.
 
 Each cut-out model took 45 to 70 s to mesh and solve; without the wiring 4 to 30 s.
 
-#### The whole chip: meshes since the gds2palace fix
+#### The whole chip
 
-The models of this part are from before the refit: footprints drawn into the GDS by this folder's scripts, the
-transistor's contacts and Metal1 as drawn, `R_corr` with the mesh factor of then (0.956 − 0.272 · h / √(W·L)). The
-whole chip with the refit's gds2palace (coarse mode, device blocks) is in "The tools' route" below.
-
-The same check on the whole chip (0.7 × 0.75 mm, `TRANS` footprint at h = 2 µm, the other heat sources at 0 W,
-settings as for the cut-out) had no result with gds2palace 0.13.2:
-
-- **As exported**, gmsh was still in the OCC boolean operations after 28 minutes, when it was stopped. The export has
-  215,003 polygons, 99.9 % of them vias (Via3 and Via4 77,025 each, stacked; Via2 22,835; TopVia1 20,347; Via1
-  11,655), and 1,721 repeated openings in the Metal2 (748) and Metal3 (973) ground planes. The run-time via merge
-  (`merge_polygon_size` 2 µm) handles the vias; the openings stay, and each is a hole that OCC has to cut.
-- **With the openings filled** (`simplify_layout` of the gds2palace MCP, `fill_ground_holes`, after
-  `measure_holes`), the OCC step finished and the mesh was ready in under 5 minutes (27,841 nodes). Filling doesn't
-  change the result: the cut-out with the wiring gives 578.5 K/W filled against 579.1 K/W (footprint, h = 2 µm,
-  0.1 %; both with 10 mW, before the rerun at small power). But gds2palace stopped with 13 zero-volume elements in the oxide, and wrote no mesh.
-- **With `meshsize_max` 25 µm instead of 100**, as gds2palace's error message suggests, gmsh's optimizer got stuck on
-  one volume (17,885 swaps, the worst element still of quality 0) and was stopped.
-- Pre-merging the vias (`simplify_layout`, `merge_vias`) was not meshed: it doesn't touch the cause below, and it
-  loses the vias' fill factor.
-
-The zero-volume elements sit at an octagonal structure of about 88 µm, where Metal3, TopMetal1 and TopMetal2 have
-their 45° edges on the same line to 1 nm. The mesh points on these stacked edges lie in one vertical plane, which the
-coarse mesh doesn't break, and gmsh's Delaunay leaves flat elements between them. Whether it does depends even on
-the order of the polygons in the file: a 300 µm cut-out around the structure fails, and the same file with the
-polygons in reverse order meshes. The reproducer and the tool issues are in `../../tool_issues/chip_mesh_slivers`
-(gds2palace issue 131). Netgen's optimizer and gmsh's HXT algorithm crashed on it; shifting one layer's edge by
-50 nm is not tried yet.
-
-gds2palace has since been changed for this (commit ec40eca): in thermal models it refines the mesh at stacked
-conductor edges to 5 µm (`settings['stacked_edge_refinement']`), and it retries the 3D mesh with another random
-seed. With it, the chip with filled openings meshes and solves, same model and settings (`mpa60_filled_trans_h2`,
-0.1 mW): 3584 stacked edges found, the first 3D mesh failed and the retry with seed 2 passed; 135,211 nodes,
-436 s for mesh and solve.
-
-| Layout | Footprint at h = 2 µm (K/W) | + `R_corr` (formula) |
-| --- | ---: | ---: |
-| the transistor alone (1 mm, calibration) | 430 | 1367 |
-| the 200 µm cut-out with the chip's wiring | 573 | 1511 |
-| the whole chip (0.7 × 0.75 mm), openings filled | 392 | 1329 |
-
-The cut-out's adiabatic sides at 100 µm make the transistor 180 K/W warmer than it is in the chip.
-
-**The fine reference of the whole chip.** The same layout with the transistor's ten heat bars in place of the
-footprint (`mpa60_filled_fine_h<h>`, 0.1 mW), at h = 0.125, 0.0625 and 0.03125 µm. Rth in K/W, mean / peak:
+The same check on the whole chip (0.7 × 0.75 mm, the transistor alone at 0.1 mW, the other heat sources at 0 W,
+settings as for the cut-out). The coarse result is in "The tools' route" below (`route_mpa60_chip_one_h2`, made
+with gds2palace's coarse mode). This part gives its reference: the transistor's ten heat bars in the whole chip
+(`mpa60_filled_fine_h<h>`), at h = 0.125, 0.0625 and 0.03125 µm. Rth in K/W, mean / peak:
 
 | h at the heat bars | 200 µm cut-out | Whole chip | Difference |
 | --- | ---: | ---: | ---: |
@@ -498,26 +458,24 @@ footprint (`mpa60_filled_fine_h<h>`, 0.1 mW), at h = 0.125, 0.0625 and 0.03125 �
 | 0.0625 µm | 1385 / 1543 | 1207 / 1365 | −178 / −178 |
 | 0.03125 µm | 1409 / 1560 | 1231 / 1380 | −178 / −180 |
 | converged | 1434 / 1568 | 1256 / 1390 | |
-| `TRANS` footprint, h = 2 µm | 573 | 392 | −181 |
-| footprint + `R_corr` (formula) | 1511 / 1667 | 1329 / 1486 | |
-| error of the method | +5.3 % / +6.3 % | +5.9 % / +6.9 % | |
 
-- The far part is right on the full layout: from the cut-out to the whole chip the fine model changes by −178 K/W
-  and the coarse footprint by −181 K/W (0.2 % of Rth).
-- The error is the wiring error of the cut-out, unchanged: 74 K/W too hot on the chip, 77 K/W in the cut-out. In
-  percent it is larger only because the chip's Rth is lower. With `R_corr` from the isolated transistor's fine
-  models instead of the formula it is +5.6 % / +6.8 %.
+- The cut-out's adiabatic sides at 100 µm make the transistor 178 K/W warmer than it is in the chip. The coarse
+  footprint sees the same difference (−181 K/W, measured before the refit), so the far part of the chip is right.
 - The converged mean of the chip is its own extrapolation (1256 K/W); the cut-out's converged value plus the
   difference at the same mesh size gives 1255 K/W. The converged peak is the cut-out's (1568 K/W) plus the
-  difference at the two finer meshes (−178 / −180 K/W): 1390 K/W. The chip's own extrapolation of the peak gives
-  1385 K/W (+7.3 % instead of +6.9 %), but it is unsteady: at h = 0.125 µm the peak moved by 0.4 % with the mesh
-  far away from the transistor (see the next point), the mean by 0.03 %.
-- Meshing: 147,000 to 178,000 nodes and about 400 s per model. The model at h = 0.125 µm had 5 zero-volume
-  elements in the oxide at another 45° structure (near x = 202, y = 625 µm) at the first 3D mesh. gmsh reported a
-  finished mesh, and gds2palace 0.13.3 retried another random seed only after a failed mesh, so at first it needed
-  `stacked_edge_refinement` 2 µm instead of 5 µm (393,000 nodes, 644 s, Rth 1160 / 1313 K/W). gds2palace newer than
-  0.13.3 (issue 134, PR 135) retries on zero-volume elements too: with the default 5 µm, seed 2 meshed it (147,000
-  nodes, 9 min for mesh and solve). The table has this run; the mean changed by 0.03 %, the peak by 0.4 %.
+  difference at the two finer meshes: 1390 K/W. The chip's own extrapolation of the peak (1385 K/W) is unsteady: at
+  h = 0.125 µm the peak moved by 0.4 % with the mesh far away from the transistor, the mean by 0.03 %.
+- Expected error of the method on the chip: the cut-out's wiring error in K/W, which is +5.9 % (mean) and +6.9 %
+  (peak) of the chip's lower Rth.
+
+**Meshing the whole chip needed tool changes.** With gds2palace 0.13.2 the chip did not mesh. As exported, gmsh's
+OCC step ran for more than 28 minutes on the 1,721 repeated openings in the Metal2 and Metal3 ground planes; filling
+them (`simplify_layout` with `fill_ground_holes`) changes the result by 0.1 %. Filled, the mesh had zero-volume
+elements at metal edges of several layers on one 45° line. Neither a finer `meshsize_max` nor pre-merged vias
+helped. gds2palace now refines such stacked edges (`stacked_edge_refinement`, gds2palace issue 131) and meshes
+again with another random seed after a failed mesh or zero-volume elements (issue 134). With these, each fine model
+meshes in about 9 minutes (147,000 to 178,000 nodes). The earlier coarse models of the whole chip, made before the
+refit, and the reproducer of the meshing issue were removed; they are in the history (study commit b5d8f14).
 
 ### The tools' route
 
@@ -748,14 +706,11 @@ variant fine or trans) in `models/<cutout>/`.
 The 60 GHz PA: `--part mpa60_cutout` builds its models from the committed cut-outs (`layout/mpa60_cutout*.gds`)
 and the pcell export `layout/thermal_npn13G2_Nx10.gds`; it doesn't need the design. The cut-outs themselves come
 from `--part mpa60`, which needs the design: set the environment variable `MPA60_GDS` to the path of
-`FMD_QNC_60_ghz_mpa_filled.gds`. It also exports the whole chip and writes its models to `models/mpa60/`. These and
-the whole-chip layouts (`layout/thermal_mpa60*`) stay out of git (`.gitignore`); leave `models/mpa60` out of step 3.
-The whole chip with filled openings (`layout/thermal_mpa60_trans_filled.gds`, models `mpa60_filled_trans_h2` and
-`mpa60_filled_max25_trans_h2`) was made by hand: `simplify_layout` with `fill_ground_holes` on
-`layout/thermal_mpa60_trans.gds`, then the same model settings. It is local too. Its fine reference
-(`layout/thermal_mpa60_filled.gds`, models `mpa60_filled_fine_h<h>`) is that layout with the footprint replaced by the
-heat bars of `layout/thermal_mpa60.gds`, and the settings of `mpa60_fine_h<h>` at 0.1 mW; the model at h = 0.125 µm
-needs gds2palace newer than 0.13.3 (retry on zero-volume elements, issue 134), or `stacked_edge_refinement` 2.
+`FMD_QNC_60_ghz_mpa_filled.gds`. It also exports the whole chip (`layout/thermal_mpa60.gds`) and writes the settings
+of its fine models to `models/mpa60/mpa60_fine_h<h>`. These and the whole-chip layouts (`layout/thermal_mpa60*`) stay
+out of git (`.gitignore`); leave `models/mpa60` out of step 3. The fine reference of the whole chip was made by hand:
+`layout/thermal_mpa60_filled.gds` is the export with its ground-plane openings filled (`simplify_layout` with
+`fill_ground_holes`), and the models `mpa60_filled_fine_h<h>` have the settings of `mpa60_fine_h<h>` at 0.1 mW.
 
 What the files are:
 

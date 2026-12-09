@@ -92,9 +92,10 @@ extrapolated to 0). These are the layouts:
 - **h = 5 µm** is less accurate, and two `TRANS` models (Nx = 4 and 9) didn't mesh at that size with gds2palace
   0.13.3; newer gds2palace meshes them with another random seed. Use h ≤ 2 µm.
 - **A whole tape-out layout needs preparation**, for reasons that have nothing to do with the transistors. Fill the
-  repeated ground-plane openings first (`fill_ground_holes`, changes the result by 0.1 %), and use gds2palace 0.13.3
-  or newer, which has the fix for stacked metal edges (measured with its commit ec40eca). With both, the 60 GHz PA's chip meshes and solves in
-  7 minutes (DETAILS.md, `../../tool_issues/chip_mesh_slivers`).
+  repeated ground-plane openings first (`fill_ground_holes`, changes the result by 0.1 %), and use a gds2palace
+  with the fixes for stacked metal edges and the device blocks (branch `coarse-thermal`). With them the 60 GHz PA's
+  chip meshes and solves in 9 minutes (DETAILS.md), the 180 GHz PA in 22 minutes
+  (`../../chips/FMD_QNC_Stacked_180GHz_PA`).
 
 Not covered, not tested:
 

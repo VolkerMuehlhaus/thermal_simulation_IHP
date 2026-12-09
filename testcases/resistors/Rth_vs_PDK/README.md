@@ -3,7 +3,7 @@
 ## The question
 
 The PDK's resistor models (rhigh, rppd, rsil) carry a thermal resistance. An earlier study (November 2026, on the
-simulation server, summary in `earlier_study/`) compared it with simulation: for small resistors the simulation was
+simulation server, not in this repo) compared it with simulation: for small resistors the simulation was
 below the PDK value, for larger ones up to 1.9 times above it, and most of the temperature rise was across the
 0.4 µm of oxide below the polysilicon. That study used 1.0 W/(m K) for all oxide.
 
@@ -194,4 +194,3 @@ What the files are:
 | `make_figures.py`, `img/` | the figure and the table |
 | `coarse_mesh.py`, `coarse_mesh.csv` | how coarse the mesh at a resistor can be: error per mesh size, mesh nodes |
 | `results.csv` | every resistor, variant and stackup: Rth mean at the three mesh sizes, Rth mean and peak extrapolated, the PDK value |
-| `earlier_study/` | README and result table of the November 2026 study (SiO2 1.0 W/(m K)), copied from the simulation server |

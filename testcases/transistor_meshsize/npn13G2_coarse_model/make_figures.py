@@ -11,8 +11,7 @@ F * dT_footprint, the factor that the method does not use.
 60 GHz MPA (mpa60.csv): its npn13G2 Nx = 10 as heat bars (fine, extrapolated) against its TRANS footprint in the
 coarse model plus P * R_corr, R_corr from the formula and from the isolated transistor's FEM (table); in the 200 um
 cut-out (models/mpa60_cutout/), in the cut-out with the pcell's own metal instead of the chip's wiring
-(models/mpa60_nowiring/), and in the whole chip (models/mpa60/, not in the repo: build_models.py --part mpa60;
-without them the whole-chip rows of mpa60.csv are kept).
+(models/mpa60_nowiring/). The whole chip is in routes.py (its fine reference in DETAILS.md).
 R_corr by calculation (formula.csv, img/rcorr_formula.png): R_corr = Rth_device - Rth_footprint(h), with
 Rth_footprint from the half-space solution of the footprint rectangle times a mesh factor (testcase_tools.r_corr).
 The mesh factor and the npn13G2 power law are fitted here to the npn13G2 models; the npn13G2L (emitter 0.07 x
@@ -878,8 +877,8 @@ def fig_mpa60():
 
 
 def mpa60_rows(cal, device):
-    """Rows of the 60 GHz MPA in models/<device>/ (mpa60_cutout: the 200 um cut-out; mpa60: the whole chip, not in
-    the repo): per footprint mesh size h, the transistor's temperature rise per watt (K/W) from the coarse model plus
+    """Rows of the 60 GHz MPA in models/<device>/ (mpa60_cutout: the 200 um cut-out; mpa60_nowiring: the same
+    with the pcell's own metal): per footprint mesh size h, the transistor's temperature rise per watt (K/W) from the coarse model plus
     R_corr (formula and table), against the fine model of the same layout (converged). [] if nothing is solved."""
     def thermal_map(model):
         folder = testcase_tools.model_dir(HERE, device, model)
@@ -930,17 +929,6 @@ def mpa60_rows(cal, device):
     return rows
 
 
-def kept_mpa60_rows(device):
-    """The rows of device in the existing mpa60.csv, numbers as float: for models that are not on this machine."""
-    path = os.path.join(HERE, "mpa60.csv")
-    if not os.path.isfile(path):
-        return []
-    rows = [r for r in testcase_tools.read_temperatures(path) if r["model"] == device]
-    if rows:
-        print(f"{device}: models not found, rows kept from mpa60.csv")
-    return rows
-
-
 def write_mpa60(rows):
     keys = ["model", "h_um", "w_um", "l_um", "rth_footprint", "rth_footprint_isolated"]
     for kind in ("mean", "peak"):
@@ -950,7 +938,7 @@ def write_mpa60(rows):
     with open(path, "w", encoding="utf-8", newline="") as f:
         f.write("# 60 GHz MPA (partner design, without fill): its npn13G2 Nx = 10 at 0.1 mW, the other heat sources at "
                 "0 W. model: mpa60_cutout (200 um around the transistor), mpa60_nowiring (the same with the isolated "
-                "pcell's metal instead of the chip's wiring) or mpa60 (the whole chip). rth_footprint: the TRANS "
+                "pcell's metal instead of the chip's wiring). rth_footprint: the TRANS "
                 "footprint (w x l um) in the coarse model at mesh size h; _isolated: the transistor alone "
                 "(calibration). rth_*_formula / _table: footprint + R_corr (formula; or from the isolated transistor's "
                 "FEM models). rth_*_fine: the heat bars in the same layout, converged; _fine_isolated: the transistor "
@@ -1026,8 +1014,7 @@ if __name__ == "__main__":
     fig_overview()
     fig_mpa60()
     summary(cal, val)
-    mpa = (mpa60_rows(cal, "mpa60_cutout") + mpa60_rows(cal, "mpa60_nowiring")
-           + (mpa60_rows(cal, "mpa60") or kept_mpa60_rows("mpa60")))
+    mpa = mpa60_rows(cal, "mpa60_cutout") + mpa60_rows(cal, "mpa60_nowiring")
     if mpa:
         print("written:", write_mpa60(mpa))
         for r in mpa:

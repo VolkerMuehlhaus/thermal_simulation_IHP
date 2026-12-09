@@ -33,7 +33,8 @@ models/<cell>/ for each layout/<cell>.gds:
 Verification on a real chip (part mpa60), in models/mpa60/: the 60 GHz MPA, a partner design that is not in the
 repo; its GDS path comes from the environment variable MPA60_GDS. The whole chip (700 x 750 um), without its fill
 (the thermal export leaves datatype 22 out), with its one npn13G2 Nx = 10 at 0.1 mW and three resistors at 0 W (mesh
-2 um at them). fine at the four fine mesh sizes, trans at h = 0.5, 1, 2, 5 um. Model name: mpa60_<variant>_h<h>.
+2 um at them). fine at the four fine mesh sizes, model name mpa60_fine_h<h>: the settings of the whole chip's fine
+reference (made by hand on the chip with filled openings, see DETAILS.md).
 The whole-chip layouts (layout/thermal_mpa60*) and models stay out of git (.gitignore). Part mpa60 also writes a
 200 um cut-out around the transistor from the export, with the heat bars (layout/mpa60_cutout.gds) and with the TRANS
 footprint (layout/mpa60_cutout_trans.gds), each with its _thermalmap.json (the heat sources inside it); these are
@@ -281,9 +282,9 @@ def write_cutout(thermal_gds, center, size, out):
                                                                            for s in thermal_map["sources"]))
 
 
-def mpa60_models(device, config, gds_of, sources):
-    """The fine and trans models of the MPA's npn13G2 (0.1 mW; the other heat sources at 0 W, mesh H_UNHEATED at
-    them) in models/<device>/; gds_of = {variant: gds}."""
+def mpa60_models(device, config, gds_of, sources, coarse=True):
+    """The fine and (coarse=True) trans models of the MPA's npn13G2 (0.1 mW; the other heat sources at 0 W, mesh
+    H_UNHEATED at them) in models/<device>/; gds_of = {variant: gds}."""
     npn, = [s for s in sources if s["pcell"] == MPA60["pcell"]]
     assert int(npn["params"]["Nx"]) == MPA60["nx"], npn["params"]
     layer = npn["layer"]
@@ -292,13 +293,14 @@ def mpa60_models(device, config, gds_of, sources):
     powers[layer] = MPA60["nx"] * POWER_PER_EMITTER
     extra = {"refined_cellsize_override": [[f"source_{s}", H_UNHEATED] for s in others]}
     set_map_footprints(gds_of["trans"], [layer], "TRANS")
-    for variant, h in [("fine", h) for h in H_FINE] + [("trans", h) for h in H_FOOTPRINT]:
+    for variant, h in [("fine", h) for h in H_FINE] + [("trans", h) for h in H_FOOTPRINT if coarse]:
         write(device, f"{device}_{variant}_h{h:g}", config, gds_of[variant], h, {layer: TARGET[variant]}, powers,
               variant_settings(variant, extra))
 
 
 def build_mpa60():
-    """The whole chip: thermal export, models in models/mpa60/ (not in git), and the two cut-outs."""
+    """The whole chip: thermal export, its fine models in models/mpa60/ (not in git; the settings of the fine
+    reference, see DETAILS.md), and the two cut-outs. The coarse model of the whole chip is part routes."""
     import gdstk
     gds = os.environ.get(MPA60["env"], "")
     if not os.path.isfile(gds):
@@ -311,7 +313,7 @@ def build_mpa60():
         sources = json.load(f)["sources"]
     npn, = [s for s in sources if s["pcell"] == MPA60["pcell"]]
     gds_of = footprint_layouts("mpa60", result, [npn["layer"]], layout_gds=gds)
-    mpa60_models("mpa60", config, gds_of, sources)
+    mpa60_models("mpa60", config, gds_of, sources, coarse=False)
     bx1, by1, bx2, by2 = npn["bbox_um"]
     for variant, out in CUTOUT_GDS.items():
         write_cutout(gds_of[variant], ((bx1 + bx2) / 2, (by1 + by2) / 2), CUTOUT, out)

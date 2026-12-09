@@ -98,12 +98,13 @@ testcases/<group>/<testcase>/
 - Coarse models (h = 2–5 µm, chip level; `testcases/transistor_meshsize/npn13G2_coarse_model`, summary in its
   README, details in DETAILS.md): replace each transistor's heat bars by its PDK `TRANS` rectangle (26/0) on
   `Activ`, and add `P · R_corr` to the footprint's mean temperature. `R_corr = testcase_tools.r_corr(rth_device, W,
-  L, h)` = Rth_device − half-space Rth of the W × L footprint · (0.956 − 0.272·h/√(W·L)); all values at 0.01 mW per emitter and 298 K. The mesh factor is fitted
+  L, h)` = Rth_device − half-space Rth of the W × L footprint · (0.953 − 0.267·h/√(W·L)); all values at 0.01 mW per emitter and 298 K. The mesh factor is fitted
   to npn13G2 footprints (gds2palace mesh, this stackup) and holds within 0.8 % of the device temperature for
   npn13G2L and npn13G2V too. Rth_device is one fine model per device type (npn13G2: `testcase_tools.rth_npn13G2`);
   a half-space value of the bars is 9–24 % too high (emitter contact and Metal1 carry heat away). The footprint
-  needs a margin like `TRANS`: the bars' box grown to ≥ 5 µm (fallback without `TRANS`) is off by up to 4.4 % on
-  long emitter rows. Heated transistors within 0.8 %; an unheated transistor next to a heated one within 1–10 %
+  needs a margin like `TRANS`: the bars' box grown to ≥ 5 µm (fallback without `TRANS`) is off by up to 5.0 % on
+  long emitter rows. The fit is with gds2palace's coarse mode: device blocks (the transistor's contacts with its
+  emitter windows, and its Metal1, one block each) and via rectangles. Heated transistors within 0.8 %; an unheated transistor next to a heated one within 1–10 %
   (mean), its peak not at all. In a real layout (60 GHz PA, 200 µm cut-out) metal wired onto the transistor makes
   the method 5–6.5 % too hot (safe side); without that wiring within 0.6 %. On the PA's whole chip against a fine model of the whole chip: +5.9 % (mean), +6.9 % (peak), the same wiring error in K/W; the far part is right within 0.2 %. Use h ≤ 2 µm (less accurate at 5 µm; two models there failed to mesh with gds2palace 0.13.3, newer versions mesh them by another random seed). Don't use a factor
   `Rth_fine / Rth_coarse` (multiplies the neighbours' heat), and don't put a footprint on `HEAT_TRANSISTOR` (40 nm on
@@ -118,12 +119,14 @@ testcases/<group>/<testcase>/
   and `refined_cellsize_override`; compare fine models of two mountings at the same mesh size instead of
   extrapolating each (far-mesh scatter).
 - Whole tape-out layouts: fill the repeated ground-plane openings before meshing (gds2palace MCP `measure_holes`, then
-  `simplify_layout` with `fill_ground_holes`; changed the result by 0.1 %); unfilled, the OCC step ran > 28 min and was stopped. The
-  60 GHz PA still didn't mesh with gds2palace 0.13.2: metal edges of several layers on one line (45°) leave
-  zero-volume elements in a coarse mesh, and a finer `meshsize_max` made it worse. Use gds2palace 0.13.3 or newer
-  (`stacked_edge_refinement`, retry with another random seed): the filled chip meshes and solves in 7 minutes
-  (135k nodes; measured with commit ec40eca, the merge of that fix, which 0.13.3 contains). gds2palace 0.13.3 retries another seed only when gmsh reports a failure; newer versions (issue 134, PR 135) also on zero-volume elements in a finished mesh, which made the fine whole-chip model at 0.125 µm mesh with the default `stacked_edge_refinement` (with 0.13.3 set it to 2). After a crash inside gmsh, set `settings['mesh_random_seed']` as the message says. Whether it fails depends even on the polygon order, so check a fix over several orders. Reproducer
-  and issues: `testcases/tool_issues/chip_mesh_slivers`.
+  `simplify_layout` with `fill_ground_holes`; changed the result by 0.1 %); unfilled, the OCC step ran > 28 min. Metal
+  edges of several layers on one 45° line need `stacked_edge_refinement` and the retry with other random seeds
+  (gds2palace issues 131, 134). The transistors' small shapes (0.07 µm emitter windows, contacts, Metal1, via
+  arrays) need the device blocks and via rectangles of the coarse mode: without them the 180 GHz PA
+  (`testcases/chips/FMD_QNC_Stacked_180GHz_PA`) failed at every seed. After a crash inside gmsh, set
+  `settings['mesh_random_seed']` as the message says. Whether a mesh fails can depend on the polygon order alone,
+  so check a fix over several orders. Start Elmer from a shell on Linux with `HWLOC_COMPONENTS=-gl`, or it can hang
+  at its start.
 
 ## Stackup thermal data
 
