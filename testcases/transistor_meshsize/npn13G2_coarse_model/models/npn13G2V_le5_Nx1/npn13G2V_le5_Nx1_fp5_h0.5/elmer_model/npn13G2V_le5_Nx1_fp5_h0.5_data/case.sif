@@ -19,7 +19,7 @@ End
 
 Equation 1
 Name = "ThermalPhysics"
-Active Solvers(3) = 1 2 3
+Active Solvers(4) = 1 2 3 4
 End
 
 Solver 1
@@ -57,6 +57,19 @@ Solver 3
   Variable 1 = Temperature Loads
   Operator 1 = boundary sum
   Mask Name 1 = String "heatflow_constanttemp_201"
+End
+
+Solver 4
+  Equation = SaveSourceTemperatures
+  Procedure = "SaveData" "SaveScalars"
+  Filename = "../thermal_sources.dat"
+  Parallel Reduce = Logical True
+  Variable 1 = Temperature
+  Operator 1 = body int mean
+  Mask Name 1 = String "source_202"
+  Variable 2 = Temperature
+  Operator 2 = body max
+  Mask Name 2 = String "source_202"
 End
 
 Material 1
@@ -212,7 +225,7 @@ End
 
 Body 5
    Equation = Integer 1
-   Name = "Metal1"
+   Name = "Metal1_x1.00"
    Material = 5
    Initial Condition = 1
 End
@@ -271,6 +284,7 @@ Body 13
    Name = "source_202"
    Material = 1
    Body Force = 1
+   source_202 = Logical True
    Initial Condition = 1
 End
 

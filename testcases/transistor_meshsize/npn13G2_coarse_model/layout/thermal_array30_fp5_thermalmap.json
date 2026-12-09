@@ -1,5 +1,5 @@
 {
-  "note": "layer = marker layer of the heat source in the exported GDS and the .tsimcfg; device = the layout device (pcell name@x,y in dbu of its cell); instance = its name in the schematic (from LVS), if known, lvs_name = the same as in the LVS database (no element letters, upper case). area_um2 = heat area; heat_area_from: shapes (the PDK's heat shapes), rule (none drawn, e.g. an older PDK: the same rectangles from the device's layers) or bbox (the device's bounding box: a larger area, a lower peak temperature); from_pdk = not bbox. outline_layer: the region outline, for boundaries chosen in setupThermal. unheated_poly_um2 = a resistor's polysilicon outside its heated body (the heads, without the contacts), drawn unheated on its target layer; 0 when not drawn (other devices, or a stackup without that layer). emitter_contact_um2 = an npn's emitter windows, drawn on the stackup's emitter contact layer (the emitter's direct connection to Metal1); 0 when not drawn (other devices, or a stackup without that layer).",
+  "note": "layer = marker layer of the heat source in the exported GDS and the .tsimcfg; device = the layout device (pcell name@x,y in dbu of its cell); instance = its name in the schematic (from LVS), if known, lvs_name = the same as in the LVS database (no element letters, upper case). area_um2 = heat area; heat_area_from: shapes (the PDK's heat shapes), rule (none drawn, e.g. an older PDK: the same rectangles from the device's layers) or bbox (the device's bounding box: a larger area, a lower peak temperature); from_pdk = not bbox. outline_layer: the region outline, for boundaries chosen in setupThermal. unheated_poly_um2 = a resistor's polysilicon outside its heated body (the heads, without the contacts), drawn unheated on its target layer; 0 when not drawn (other devices, or a stackup without that layer). emitter_contact_um2 = an npn's emitter windows, drawn on the stackup's emitter contact layer (the emitter's direct connection to Metal1); 0 when not drawn (other devices, or a stackup without that layer). footprint (only devices with one) = the rectangle that replaces the heat shapes in a coarse thermal model: rect_um in the exported GDS's coordinates, target_layer, from: shape (a shape the PDK draws, for IHP TRANS) or bbox (the heat shapes' bounding box grown to a minimum size); cut_by_region only when the region cut it (no coarse model for that device).",
   "format": 1,
   "technology": "ihp_sg13",
   "gds": "thermal_array30.gds",
@@ -35,7 +35,17 @@
       "from_pdk": true,
       "cut_by_region": false,
       "instance": null,
-      "lvs_name": null
+      "lvs_name": null,
+      "footprint": {
+        "rect_um": [
+          -2.5,
+          -2.5,
+          2.5,
+          2.5
+        ],
+        "target_layer": "Activ",
+        "from": "fp5"
+      }
     },
     {
       "layer": 203,
@@ -63,7 +73,17 @@
       "from_pdk": true,
       "cut_by_region": false,
       "instance": null,
-      "lvs_name": null
+      "lvs_name": null,
+      "footprint": {
+        "rect_um": [
+          -1.575,
+          7.5,
+          3.425,
+          12.5
+        ],
+        "target_layer": "Activ",
+        "from": "fp5"
+      }
     },
     {
       "layer": 204,
@@ -91,7 +111,17 @@
       "from_pdk": true,
       "cut_by_region": false,
       "instance": null,
-      "lvs_name": null
+      "lvs_name": null,
+      "footprint": {
+        "rect_um": [
+          -0.085,
+          17.5,
+          5.635,
+          22.5
+        ],
+        "target_layer": "Activ",
+        "from": "fp5"
+      }
     },
     {
       "layer": 205,
@@ -119,7 +149,17 @@
       "from_pdk": true,
       "cut_by_region": false,
       "instance": null,
-      "lvs_name": null
+      "lvs_name": null,
+      "footprint": {
+        "rect_um": [
+          -0.085,
+          27.5,
+          9.335,
+          32.5
+        ],
+        "target_layer": "Activ",
+        "from": "fp5"
+      }
     },
     {
       "layer": 206,
@@ -147,7 +187,17 @@
       "from_pdk": true,
       "cut_by_region": false,
       "instance": null,
-      "lvs_name": null
+      "lvs_name": null,
+      "footprint": {
+        "rect_um": [
+          -0.085,
+          37.5,
+          13.035,
+          42.5
+        ],
+        "target_layer": "Activ",
+        "from": "fp5"
+      }
     },
     {
       "layer": 207,
@@ -175,7 +225,17 @@
       "from_pdk": true,
       "cut_by_region": false,
       "instance": null,
-      "lvs_name": null
+      "lvs_name": null,
+      "footprint": {
+        "rect_um": [
+          24.425,
+          -2.5,
+          29.425,
+          2.5
+        ],
+        "target_layer": "Activ",
+        "from": "fp5"
+      }
     },
     {
       "layer": 208,
@@ -203,7 +263,17 @@
       "from_pdk": true,
       "cut_by_region": false,
       "instance": null,
-      "lvs_name": null
+      "lvs_name": null,
+      "footprint": {
+        "rect_um": [
+          25.915,
+          7.5,
+          31.635,
+          12.5
+        ],
+        "target_layer": "Activ",
+        "from": "fp5"
+      }
     },
     {
       "layer": 209,
@@ -231,7 +301,17 @@
       "from_pdk": true,
       "cut_by_region": false,
       "instance": null,
-      "lvs_name": null
+      "lvs_name": null,
+      "footprint": {
+        "rect_um": [
+          25.915,
+          17.5,
+          35.335,
+          22.5
+        ],
+        "target_layer": "Activ",
+        "from": "fp5"
+      }
     },
     {
       "layer": 210,
@@ -259,7 +339,17 @@
       "from_pdk": true,
       "cut_by_region": false,
       "instance": null,
-      "lvs_name": null
+      "lvs_name": null,
+      "footprint": {
+        "rect_um": [
+          25.915,
+          27.5,
+          39.035,
+          32.5
+        ],
+        "target_layer": "Activ",
+        "from": "fp5"
+      }
     },
     {
       "layer": 211,
@@ -287,7 +377,17 @@
       "from_pdk": true,
       "cut_by_region": false,
       "instance": null,
-      "lvs_name": null
+      "lvs_name": null,
+      "footprint": {
+        "rect_um": [
+          25.915,
+          37.5,
+          42.735,
+          42.5
+        ],
+        "target_layer": "Activ",
+        "from": "fp5"
+      }
     },
     {
       "layer": 212,
@@ -315,7 +415,17 @@
       "from_pdk": true,
       "cut_by_region": false,
       "instance": null,
-      "lvs_name": null
+      "lvs_name": null,
+      "footprint": {
+        "rect_um": [
+          51.915,
+          -2.5,
+          57.635,
+          2.5
+        ],
+        "target_layer": "Activ",
+        "from": "fp5"
+      }
     },
     {
       "layer": 213,
@@ -343,7 +453,17 @@
       "from_pdk": true,
       "cut_by_region": false,
       "instance": null,
-      "lvs_name": null
+      "lvs_name": null,
+      "footprint": {
+        "rect_um": [
+          51.915,
+          7.5,
+          61.335,
+          12.5
+        ],
+        "target_layer": "Activ",
+        "from": "fp5"
+      }
     },
     {
       "layer": 214,
@@ -371,7 +491,17 @@
       "from_pdk": true,
       "cut_by_region": false,
       "instance": null,
-      "lvs_name": null
+      "lvs_name": null,
+      "footprint": {
+        "rect_um": [
+          51.915,
+          17.5,
+          65.035,
+          22.5
+        ],
+        "target_layer": "Activ",
+        "from": "fp5"
+      }
     },
     {
       "layer": 215,
@@ -399,7 +529,17 @@
       "from_pdk": true,
       "cut_by_region": false,
       "instance": null,
-      "lvs_name": null
+      "lvs_name": null,
+      "footprint": {
+        "rect_um": [
+          51.915,
+          27.5,
+          68.735,
+          32.5
+        ],
+        "target_layer": "Activ",
+        "from": "fp5"
+      }
     },
     {
       "layer": 216,
@@ -427,7 +567,17 @@
       "from_pdk": true,
       "cut_by_region": false,
       "instance": null,
-      "lvs_name": null
+      "lvs_name": null,
+      "footprint": {
+        "rect_um": [
+          49.5,
+          37.5,
+          54.5,
+          42.5
+        ],
+        "target_layer": "Activ",
+        "from": "fp5"
+      }
     },
     {
       "layer": 217,
@@ -455,7 +605,17 @@
       "from_pdk": true,
       "cut_by_region": false,
       "instance": null,
-      "lvs_name": null
+      "lvs_name": null,
+      "footprint": {
+        "rect_um": [
+          77.915,
+          -2.5,
+          87.335,
+          2.5
+        ],
+        "target_layer": "Activ",
+        "from": "fp5"
+      }
     },
     {
       "layer": 218,
@@ -483,7 +643,17 @@
       "from_pdk": true,
       "cut_by_region": false,
       "instance": null,
-      "lvs_name": null
+      "lvs_name": null,
+      "footprint": {
+        "rect_um": [
+          77.915,
+          7.5,
+          91.035,
+          12.5
+        ],
+        "target_layer": "Activ",
+        "from": "fp5"
+      }
     },
     {
       "layer": 219,
@@ -511,7 +681,17 @@
       "from_pdk": true,
       "cut_by_region": false,
       "instance": null,
-      "lvs_name": null
+      "lvs_name": null,
+      "footprint": {
+        "rect_um": [
+          77.915,
+          17.5,
+          94.735,
+          22.5
+        ],
+        "target_layer": "Activ",
+        "from": "fp5"
+      }
     },
     {
       "layer": 220,
@@ -539,7 +719,17 @@
       "from_pdk": true,
       "cut_by_region": false,
       "instance": null,
-      "lvs_name": null
+      "lvs_name": null,
+      "footprint": {
+        "rect_um": [
+          75.5,
+          27.5,
+          80.5,
+          32.5
+        ],
+        "target_layer": "Activ",
+        "from": "fp5"
+      }
     },
     {
       "layer": 221,
@@ -567,7 +757,17 @@
       "from_pdk": true,
       "cut_by_region": false,
       "instance": null,
-      "lvs_name": null
+      "lvs_name": null,
+      "footprint": {
+        "rect_um": [
+          76.425,
+          37.5,
+          81.425,
+          42.5
+        ],
+        "target_layer": "Activ",
+        "from": "fp5"
+      }
     },
     {
       "layer": 222,
@@ -595,7 +795,17 @@
       "from_pdk": true,
       "cut_by_region": false,
       "instance": null,
-      "lvs_name": null
+      "lvs_name": null,
+      "footprint": {
+        "rect_um": [
+          103.915,
+          -2.5,
+          117.035,
+          2.5
+        ],
+        "target_layer": "Activ",
+        "from": "fp5"
+      }
     },
     {
       "layer": 223,
@@ -623,7 +833,17 @@
       "from_pdk": true,
       "cut_by_region": false,
       "instance": null,
-      "lvs_name": null
+      "lvs_name": null,
+      "footprint": {
+        "rect_um": [
+          103.915,
+          7.5,
+          120.735,
+          12.5
+        ],
+        "target_layer": "Activ",
+        "from": "fp5"
+      }
     },
     {
       "layer": 224,
@@ -651,7 +871,17 @@
       "from_pdk": true,
       "cut_by_region": false,
       "instance": null,
-      "lvs_name": null
+      "lvs_name": null,
+      "footprint": {
+        "rect_um": [
+          101.5,
+          17.5,
+          106.5,
+          22.5
+        ],
+        "target_layer": "Activ",
+        "from": "fp5"
+      }
     },
     {
       "layer": 225,
@@ -679,7 +909,17 @@
       "from_pdk": true,
       "cut_by_region": false,
       "instance": null,
-      "lvs_name": null
+      "lvs_name": null,
+      "footprint": {
+        "rect_um": [
+          102.425,
+          27.5,
+          107.425,
+          32.5
+        ],
+        "target_layer": "Activ",
+        "from": "fp5"
+      }
     },
     {
       "layer": 226,
@@ -707,7 +947,17 @@
       "from_pdk": true,
       "cut_by_region": false,
       "instance": null,
-      "lvs_name": null
+      "lvs_name": null,
+      "footprint": {
+        "rect_um": [
+          103.915,
+          37.5,
+          109.635,
+          42.5
+        ],
+        "target_layer": "Activ",
+        "from": "fp5"
+      }
     },
     {
       "layer": 227,
@@ -735,7 +985,17 @@
       "from_pdk": true,
       "cut_by_region": false,
       "instance": null,
-      "lvs_name": null
+      "lvs_name": null,
+      "footprint": {
+        "rect_um": [
+          129.915,
+          -2.5,
+          146.735,
+          2.5
+        ],
+        "target_layer": "Activ",
+        "from": "fp5"
+      }
     },
     {
       "layer": 228,
@@ -763,7 +1023,17 @@
       "from_pdk": true,
       "cut_by_region": false,
       "instance": null,
-      "lvs_name": null
+      "lvs_name": null,
+      "footprint": {
+        "rect_um": [
+          127.5,
+          7.5,
+          132.5,
+          12.5
+        ],
+        "target_layer": "Activ",
+        "from": "fp5"
+      }
     },
     {
       "layer": 229,
@@ -791,7 +1061,17 @@
       "from_pdk": true,
       "cut_by_region": false,
       "instance": null,
-      "lvs_name": null
+      "lvs_name": null,
+      "footprint": {
+        "rect_um": [
+          128.425,
+          17.5,
+          133.425,
+          22.5
+        ],
+        "target_layer": "Activ",
+        "from": "fp5"
+      }
     },
     {
       "layer": 230,
@@ -819,7 +1099,17 @@
       "from_pdk": true,
       "cut_by_region": false,
       "instance": null,
-      "lvs_name": null
+      "lvs_name": null,
+      "footprint": {
+        "rect_um": [
+          129.915,
+          27.5,
+          135.635,
+          32.5
+        ],
+        "target_layer": "Activ",
+        "from": "fp5"
+      }
     },
     {
       "layer": 231,
@@ -847,7 +1137,17 @@
       "from_pdk": true,
       "cut_by_region": false,
       "instance": null,
-      "lvs_name": null
+      "lvs_name": null,
+      "footprint": {
+        "rect_um": [
+          129.915,
+          37.5,
+          139.335,
+          42.5
+        ],
+        "target_layer": "Activ",
+        "from": "fp5"
+      }
     }
   ]
 }

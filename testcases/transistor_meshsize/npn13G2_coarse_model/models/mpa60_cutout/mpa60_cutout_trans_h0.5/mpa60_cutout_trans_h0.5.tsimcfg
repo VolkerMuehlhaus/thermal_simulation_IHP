@@ -23,6 +23,7 @@
                 2.0
             ]
         ],
+        "device_heat_sources": "coarse",
         "refined_cellsize": 0.5,
         "GdsFile": "mpa60_cutout_trans.gds",
         "SubstrateFile": "../../../SG13G2_FEM_200um.xml",

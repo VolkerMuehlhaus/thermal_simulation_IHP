@@ -270,54 +270,60 @@ Material 1
 End
 
 Material 2
-   Name = string "Cont_x0.90"
+   Name = string "Cont_x0.13"
    Density = Real 1.0
-   Heat Conductivity = 157.45953478995864
+   Heat Conductivity = 22.986100797925392
 End
 
 Material 3
-   Name = string "Cont"
+   Name = string "Metal1_x0.45"
    Density = Real 1.0
-   Heat Conductivity = 174.0
+   Heat Conductivity = 107.33594000093902
 End
 
 Material 4
-   Name = string "Metal1"
+   Name = string "Via1_x0.34"
    Density = Real 1.0
-   Heat Conductivity = 237.0
+   Heat Conductivity = 58.980281690141005
 End
 
 Material 5
-   Name = string "Via1_x0.34"
+   Name = string "Via1_x0.17"
    Density = Real 1.0
-   Heat Conductivity = 58.980281690140735
+   Heat Conductivity = 28.888301235987388
 End
 
 Material 6
+   Name = string "Via1_x0.12"
+   Density = Real 1.0
+   Heat Conductivity = 21.495301221516172
+End
+
+Material 7
    Name = string "Metal2"
    Density = Real 1.0
    Heat Conductivity = 237.0
 End
 
-Material 7
+Material 8
    Name = string "AIR"
    Density = Real 1.0
    Heat Conductivity = 0.026
 End
 
-Material 8
+Material 9
    Name = string "Passive"
    Density = Real 1.0
    Heat Conductivity = 0.5
 End
 
-Material 9
+Material 10
    Name = string "SiO2"
    Density = Real 1.0
    Heat Conductivity = 1.0
 End
 
-Material 10
+Material 11
    Name = string "EPI"
    Density = Real 1.0
    Heat Conductivity = Variable Temperature
@@ -340,7 +346,7 @@ Material 10
     End
 End
 
-Material 11
+Material 12
    Name = string "Substrate"
    Density = Real 1.0
    Heat Conductivity = Variable Temperature
@@ -372,75 +378,82 @@ End
 
 Body 2
    Equation = Integer 1
-   Name = "Cont_x0.90"
+   Name = "Cont_x0.13"
    Material = 2
    Initial Condition = 1
 End
 
 Body 3
    Equation = Integer 1
-   Name = "EMITTER_CONTACT_x1.00"
+   Name = "Metal1_x0.45"
    Material = 3
    Initial Condition = 1
 End
 
 Body 4
    Equation = Integer 1
-   Name = "Metal1"
+   Name = "Via1_x0.34"
    Material = 4
    Initial Condition = 1
 End
 
 Body 5
    Equation = Integer 1
-   Name = "Via1_x0.34"
+   Name = "Via1_x0.17"
    Material = 5
    Initial Condition = 1
 End
 
 Body 6
    Equation = Integer 1
-   Name = "Metal2"
+   Name = "Via1_x0.12"
    Material = 6
    Initial Condition = 1
 End
 
 Body 7
    Equation = Integer 1
-   Name = "AIR"
+   Name = "Metal2"
    Material = 7
    Initial Condition = 1
 End
 
 Body 8
    Equation = Integer 1
-   Name = "Passive"
+   Name = "AIR"
    Material = 8
    Initial Condition = 1
 End
 
 Body 9
    Equation = Integer 1
-   Name = "SiO2"
+   Name = "Passive"
    Material = 9
    Initial Condition = 1
 End
 
 Body 10
    Equation = Integer 1
-   Name = "EPI"
+   Name = "SiO2"
    Material = 10
    Initial Condition = 1
 End
 
 Body 11
    Equation = Integer 1
-   Name = "Substrate"
+   Name = "EPI"
    Material = 11
    Initial Condition = 1
 End
 
 Body 12
+   Equation = Integer 1
+   Name = "Substrate"
+   Material = 12
+   Initial Condition = 1
+End
+
+Body 13
    Equation = Integer 1
    Name = "source_202"
    Material = 1
@@ -449,7 +462,7 @@ Body 12
    Initial Condition = 1
 End
 
-Body 13
+Body 14
    Equation = Integer 1
    Name = "source_203"
    Material = 1
@@ -458,7 +471,7 @@ Body 13
    Initial Condition = 1
 End
 
-Body 14
+Body 15
    Equation = Integer 1
    Name = "source_204"
    Material = 1
@@ -467,7 +480,7 @@ Body 14
    Initial Condition = 1
 End
 
-Body 15
+Body 16
    Equation = Integer 1
    Name = "source_205"
    Material = 1
@@ -476,7 +489,7 @@ Body 15
    Initial Condition = 1
 End
 
-Body 16
+Body 17
    Equation = Integer 1
    Name = "source_206"
    Material = 1
@@ -485,7 +498,7 @@ Body 16
    Initial Condition = 1
 End
 
-Body 17
+Body 18
    Equation = Integer 1
    Name = "source_207"
    Material = 1
@@ -494,7 +507,7 @@ Body 17
    Initial Condition = 1
 End
 
-Body 18
+Body 19
    Equation = Integer 1
    Name = "source_208"
    Material = 1
@@ -503,7 +516,7 @@ Body 18
    Initial Condition = 1
 End
 
-Body 19
+Body 20
    Equation = Integer 1
    Name = "source_209"
    Material = 1
@@ -512,7 +525,7 @@ Body 19
    Initial Condition = 1
 End
 
-Body 20
+Body 21
    Equation = Integer 1
    Name = "source_210"
    Material = 1
@@ -521,7 +534,7 @@ Body 20
    Initial Condition = 1
 End
 
-Body 21
+Body 22
    Equation = Integer 1
    Name = "source_211"
    Material = 1
@@ -530,7 +543,7 @@ Body 21
    Initial Condition = 1
 End
 
-Body 22
+Body 23
    Equation = Integer 1
    Name = "source_212"
    Material = 1
@@ -539,7 +552,7 @@ Body 22
    Initial Condition = 1
 End
 
-Body 23
+Body 24
    Equation = Integer 1
    Name = "source_213"
    Material = 1
@@ -548,7 +561,7 @@ Body 23
    Initial Condition = 1
 End
 
-Body 24
+Body 25
    Equation = Integer 1
    Name = "source_214"
    Material = 1
@@ -557,7 +570,7 @@ Body 24
    Initial Condition = 1
 End
 
-Body 25
+Body 26
    Equation = Integer 1
    Name = "source_215"
    Material = 1
@@ -566,7 +579,7 @@ Body 25
    Initial Condition = 1
 End
 
-Body 26
+Body 27
    Equation = Integer 1
    Name = "source_216"
    Material = 1
@@ -575,7 +588,7 @@ Body 26
    Initial Condition = 1
 End
 
-Body 27
+Body 28
    Equation = Integer 1
    Name = "source_217"
    Material = 1
@@ -584,7 +597,7 @@ Body 27
    Initial Condition = 1
 End
 
-Body 28
+Body 29
    Equation = Integer 1
    Name = "source_218"
    Material = 1
@@ -593,7 +606,7 @@ Body 28
    Initial Condition = 1
 End
 
-Body 29
+Body 30
    Equation = Integer 1
    Name = "source_219"
    Material = 1
@@ -602,7 +615,7 @@ Body 29
    Initial Condition = 1
 End
 
-Body 30
+Body 31
    Equation = Integer 1
    Name = "source_220"
    Material = 1
@@ -611,7 +624,7 @@ Body 30
    Initial Condition = 1
 End
 
-Body 31
+Body 32
    Equation = Integer 1
    Name = "source_221"
    Material = 1
@@ -620,7 +633,7 @@ Body 31
    Initial Condition = 1
 End
 
-Body 32
+Body 33
    Equation = Integer 1
    Name = "source_222"
    Material = 1
@@ -629,7 +642,7 @@ Body 32
    Initial Condition = 1
 End
 
-Body 33
+Body 34
    Equation = Integer 1
    Name = "source_223"
    Material = 1
@@ -638,7 +651,7 @@ Body 33
    Initial Condition = 1
 End
 
-Body 34
+Body 35
    Equation = Integer 1
    Name = "source_224"
    Material = 1
@@ -647,7 +660,7 @@ Body 34
    Initial Condition = 1
 End
 
-Body 35
+Body 36
    Equation = Integer 1
    Name = "source_225"
    Material = 1
@@ -656,7 +669,7 @@ Body 35
    Initial Condition = 1
 End
 
-Body 36
+Body 37
    Equation = Integer 1
    Name = "source_226"
    Material = 1
@@ -665,7 +678,7 @@ Body 36
    Initial Condition = 1
 End
 
-Body 37
+Body 38
    Equation = Integer 1
    Name = "source_227"
    Material = 1
@@ -674,7 +687,7 @@ Body 37
    Initial Condition = 1
 End
 
-Body 38
+Body 39
    Equation = Integer 1
    Name = "source_228"
    Material = 1
@@ -683,7 +696,7 @@ Body 38
    Initial Condition = 1
 End
 
-Body 39
+Body 40
    Equation = Integer 1
    Name = "source_229"
    Material = 1
@@ -692,7 +705,7 @@ Body 39
    Initial Condition = 1
 End
 
-Body 40
+Body 41
    Equation = Integer 1
    Name = "source_230"
    Material = 1
@@ -701,7 +714,7 @@ Body 40
    Initial Condition = 1
 End
 
-Body 41
+Body 42
    Equation = Integer 1
    Name = "source_231"
    Material = 1

@@ -19,7 +19,7 @@ End
 
 Equation 1
 Name = "ThermalPhysics"
-Active Solvers(3) = 1 2 3
+Active Solvers(4) = 1 2 3 4
 End
 
 Solver 1
@@ -59,6 +59,25 @@ Solver 3
   Mask Name 1 = String "heatflow_constanttemp_201"
 End
 
+Solver 4
+  Equation = SaveSourceTemperatures
+  Procedure = "SaveData" "SaveScalars"
+  Filename = "../thermal_sources.dat"
+  Parallel Reduce = Logical True
+  Variable 1 = Temperature
+  Operator 1 = body int mean
+  Mask Name 1 = String "source_204"
+  Variable 2 = Temperature
+  Operator 2 = body max
+  Mask Name 2 = String "source_204"
+  Variable 3 = Temperature
+  Operator 3 = body int mean
+  Mask Name 3 = String "source_205"
+  Variable 4 = Temperature
+  Operator 4 = body max
+  Mask Name 4 = String "source_205"
+End
+
 Material 1
    Name = string "Activ"
    Density = Real 1.0
@@ -83,9 +102,9 @@ Material 1
 End
 
 Material 2
-   Name = string "Cont_x0.93"
+   Name = string "Cont"
    Density = Real 1.0
-   Heat Conductivity = 162.61096475003814
+   Heat Conductivity = 174.0
 End
 
 Material 3
@@ -95,27 +114,27 @@ Material 3
 End
 
 Material 4
+   Name = string "Cont_x0.13"
+   Density = Real 1.0
+   Heat Conductivity = 22.311003170747405
+End
+
+Material 5
    Name = string "PolyRes"
    Density = Real 1.0
    Heat Conductivity = 20.0
 End
 
-Material 5
-   Name = string "Cont"
-   Density = Real 1.0
-   Heat Conductivity = 174.0
-End
-
 Material 6
-   Name = string "Metal1"
+   Name = string "Metal1_x0.46"
    Density = Real 1.0
-   Heat Conductivity = 237.0
+   Heat Conductivity = 110.03504506641438
 End
 
 Material 7
-   Name = string "Via1_x0.34"
+   Name = string "Via1_x0.12"
    Density = Real 1.0
-   Heat Conductivity = 58.98028169014053
+   Heat Conductivity = 20.51488058787497
 End
 
 Material 8
@@ -197,7 +216,7 @@ End
 
 Body 2
    Equation = Integer 1
-   Name = "Cont_x0.93"
+   Name = "Cont_x1.00"
    Material = 2
    Initial Condition = 1
 End
@@ -211,28 +230,28 @@ End
 
 Body 4
    Equation = Integer 1
-   Name = "HEAT_RESISTOR"
+   Name = "Cont_x0.13"
    Material = 4
    Initial Condition = 1
 End
 
 Body 5
    Equation = Integer 1
-   Name = "EMITTER_CONTACT_x1.00"
+   Name = "HEAT_RESISTOR"
    Material = 5
    Initial Condition = 1
 End
 
 Body 6
    Equation = Integer 1
-   Name = "Metal1"
+   Name = "Metal1_x0.46"
    Material = 6
    Initial Condition = 1
 End
 
 Body 7
    Equation = Integer 1
-   Name = "Via1_x0.34"
+   Name = "Via1_x0.12"
    Material = 7
    Initial Condition = 1
 End
@@ -282,8 +301,9 @@ End
 Body 14
    Equation = Integer 1
    Name = "source_204"
-   Material = 4
+   Material = 5
    Body Force = 1
+   source_204 = Logical True
    Initial Condition = 1
 End
 
@@ -292,6 +312,7 @@ Body 15
    Name = "source_205"
    Material = 1
    Body Force = 2
+   source_205 = Logical True
    Initial Condition = 1
 End
 

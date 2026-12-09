@@ -19,6 +19,7 @@
             "total_thickness": 750
         },
         "iterative": true,
+        "device_heat_sources": "coarse",
         "refined_cellsize": 5.0,
         "sim_path": "",
         "model_basename": "pair_all_fp5_h5"

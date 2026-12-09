@@ -19,7 +19,7 @@ End
 
 Equation 1
 Name = "ThermalPhysics"
-Active Solvers(3) = 1 2 3
+Active Solvers(4) = 1 2 3 4
 End
 
 Solver 1
@@ -59,6 +59,19 @@ Solver 3
   Mask Name 1 = String "heatflow_constanttemp_201"
 End
 
+Solver 4
+  Equation = SaveSourceTemperatures
+  Procedure = "SaveData" "SaveScalars"
+  Filename = "../thermal_sources.dat"
+  Parallel Reduce = Logical True
+  Variable 1 = Temperature
+  Operator 1 = body int mean
+  Mask Name 1 = String "source_202"
+  Variable 2 = Temperature
+  Operator 2 = body max
+  Mask Name 2 = String "source_202"
+End
+
 Material 1
    Name = string "Activ"
    Density = Real 1.0
@@ -83,54 +96,48 @@ Material 1
 End
 
 Material 2
-   Name = string "Cont_x0.89"
+   Name = string "Cont_x0.13"
    Density = Real 1.0
-   Heat Conductivity = 154.5675388967468
+   Heat Conductivity = 22.68285322359396
 End
 
 Material 3
-   Name = string "Cont"
+   Name = string "Metal1_x0.46"
    Density = Real 1.0
-   Heat Conductivity = 174.0
+   Heat Conductivity = 109.32205882352942
 End
 
 Material 4
-   Name = string "Metal1"
+   Name = string "Via1_x0.13"
    Density = Real 1.0
-   Heat Conductivity = 237.0
+   Heat Conductivity = 23.016695293713507
 End
 
 Material 5
-   Name = string "Via1_x0.34"
-   Density = Real 1.0
-   Heat Conductivity = 58.98028169014086
-End
-
-Material 6
    Name = string "Metal2"
    Density = Real 1.0
    Heat Conductivity = 237.0
 End
 
-Material 7
+Material 6
    Name = string "AIR"
    Density = Real 1.0
    Heat Conductivity = 0.026
 End
 
-Material 8
+Material 7
    Name = string "Passive"
    Density = Real 1.0
    Heat Conductivity = 0.5
 End
 
-Material 9
+Material 8
    Name = string "SiO2"
    Density = Real 1.0
    Heat Conductivity = 1.0
 End
 
-Material 10
+Material 9
    Name = string "EPI"
    Density = Real 1.0
    Heat Conductivity = Variable Temperature
@@ -153,7 +160,7 @@ Material 10
     End
 End
 
-Material 11
+Material 10
    Name = string "Substrate"
    Density = Real 1.0
    Heat Conductivity = Variable Temperature
@@ -185,79 +192,73 @@ End
 
 Body 2
    Equation = Integer 1
-   Name = "Cont_x0.89"
+   Name = "Cont_x0.13"
    Material = 2
    Initial Condition = 1
 End
 
 Body 3
    Equation = Integer 1
-   Name = "EMITTER_CONTACT_x1.00"
+   Name = "Metal1_x0.46"
    Material = 3
    Initial Condition = 1
 End
 
 Body 4
    Equation = Integer 1
-   Name = "Metal1"
+   Name = "Via1_x0.13"
    Material = 4
    Initial Condition = 1
 End
 
 Body 5
    Equation = Integer 1
-   Name = "Via1_x0.34"
+   Name = "Metal2"
    Material = 5
    Initial Condition = 1
 End
 
 Body 6
    Equation = Integer 1
-   Name = "Metal2"
+   Name = "AIR"
    Material = 6
    Initial Condition = 1
 End
 
 Body 7
    Equation = Integer 1
-   Name = "AIR"
+   Name = "Passive"
    Material = 7
    Initial Condition = 1
 End
 
 Body 8
    Equation = Integer 1
-   Name = "Passive"
+   Name = "SiO2"
    Material = 8
    Initial Condition = 1
 End
 
 Body 9
    Equation = Integer 1
-   Name = "SiO2"
+   Name = "EPI"
    Material = 9
    Initial Condition = 1
 End
 
 Body 10
    Equation = Integer 1
-   Name = "EPI"
+   Name = "Substrate"
    Material = 10
    Initial Condition = 1
 End
 
 Body 11
    Equation = Integer 1
-   Name = "Substrate"
-   Material = 11
-   Initial Condition = 1
-End
-
-Body 12
-   Equation = Integer 1
    Name = "source_202"
    Material = 1
    Body Force = 1
+   source_202 = Logical True
    Initial Condition = 1
 End
 

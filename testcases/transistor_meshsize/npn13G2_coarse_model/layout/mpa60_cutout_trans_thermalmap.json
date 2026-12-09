@@ -58,7 +58,17 @@
       "from_pdk": true,
       "cut_by_region": false,
       "instance": null,
-      "lvs_name": null
+      "lvs_name": null,
+      "footprint": {
+        "rect_um": [
+          174.295,
+          306.825,
+          179.605,
+          328.375
+        ],
+        "target_layer": "Activ",
+        "from": "TRANS"
+      }
     }
   ]
 }

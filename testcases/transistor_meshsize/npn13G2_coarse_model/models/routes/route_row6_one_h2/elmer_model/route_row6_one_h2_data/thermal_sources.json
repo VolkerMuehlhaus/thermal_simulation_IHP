@@ -6,6 +6,7 @@
  "thermal_map": "../../thermal_route_row6_thermalmap.json",
  "technology": "ihp_sg13",
  "device_heat_sources": "coarse",
+ "via_rectangles": true,
  "reference_temperature_K": 298.0,
  "substrate_table": {
   "name": "Si_vs_T_IHP",
@@ -100,6 +101,35 @@
     "Ny": "1",
     "le": "0.9u",
     "we": "0.07u"
+   },
+   "blocks": {
+    "Cont": {
+     "layers": [
+      "Cont",
+      "EMITTER_CONTACT"
+     ],
+     "shapes": 3,
+     "rect_um": [
+      -0.825,
+      -1.22,
+      0.825,
+      1.21
+     ],
+     "fill_factor": 0.1422
+    },
+    "Metal1": {
+     "layers": [
+      "Metal1"
+     ],
+     "shapes": 3,
+     "rect_um": [
+      -0.975,
+      -1.26,
+      0.975,
+      1.25
+     ],
+     "fill_factor": 0.4087
+    }
    }
   },
   {
@@ -129,6 +159,35 @@
     "Ny": "1",
     "le": "0.9u",
     "we": "0.07u"
+   },
+   "blocks": {
+    "Cont": {
+     "layers": [
+      "Cont",
+      "EMITTER_CONTACT"
+     ],
+     "shapes": 3,
+     "rect_um": [
+      10.175,
+      -1.22,
+      11.825,
+      1.21
+     ],
+     "fill_factor": 0.1422
+    },
+    "Metal1": {
+     "layers": [
+      "Metal1"
+     ],
+     "shapes": 3,
+     "rect_um": [
+      10.025,
+      -1.26,
+      11.975,
+      1.25
+     ],
+     "fill_factor": 0.4087
+    }
    }
   },
   {
@@ -158,6 +217,35 @@
     "Ny": "1",
     "le": "0.9u",
     "we": "0.07u"
+   },
+   "blocks": {
+    "Cont": {
+     "layers": [
+      "Cont",
+      "EMITTER_CONTACT"
+     ],
+     "shapes": 3,
+     "rect_um": [
+      21.175,
+      -1.22,
+      22.825,
+      1.21
+     ],
+     "fill_factor": 0.1422
+    },
+    "Metal1": {
+     "layers": [
+      "Metal1"
+     ],
+     "shapes": 3,
+     "rect_um": [
+      21.025,
+      -1.26,
+      22.975,
+      1.25
+     ],
+     "fill_factor": 0.4087
+    }
    }
   },
   {
@@ -187,6 +275,35 @@
     "Ny": "1",
     "le": "0.9u",
     "we": "0.07u"
+   },
+   "blocks": {
+    "Cont": {
+     "layers": [
+      "Cont",
+      "EMITTER_CONTACT"
+     ],
+     "shapes": 3,
+     "rect_um": [
+      32.175,
+      -1.22,
+      33.825,
+      1.21
+     ],
+     "fill_factor": 0.1422
+    },
+    "Metal1": {
+     "layers": [
+      "Metal1"
+     ],
+     "shapes": 3,
+     "rect_um": [
+      32.025,
+      -1.26,
+      33.975,
+      1.25
+     ],
+     "fill_factor": 0.4087
+    }
    }
   },
   {
@@ -216,6 +333,35 @@
     "Ny": "1",
     "le": "0.9u",
     "we": "0.07u"
+   },
+   "blocks": {
+    "Cont": {
+     "layers": [
+      "Cont",
+      "EMITTER_CONTACT"
+     ],
+     "shapes": 3,
+     "rect_um": [
+      43.175,
+      -1.22,
+      44.825,
+      1.21
+     ],
+     "fill_factor": 0.1422
+    },
+    "Metal1": {
+     "layers": [
+      "Metal1"
+     ],
+     "shapes": 3,
+     "rect_um": [
+      43.025,
+      -1.26,
+      44.975,
+      1.25
+     ],
+     "fill_factor": 0.4087
+    }
    }
   },
   {
@@ -245,6 +391,35 @@
     "Ny": "1",
     "le": "0.9u",
     "we": "0.07u"
+   },
+   "blocks": {
+    "Cont": {
+     "layers": [
+      "Cont",
+      "EMITTER_CONTACT"
+     ],
+     "shapes": 3,
+     "rect_um": [
+      54.175,
+      -1.22,
+      55.825,
+      1.21
+     ],
+     "fill_factor": 0.1422
+    },
+    "Metal1": {
+     "layers": [
+      "Metal1"
+     ],
+     "shapes": 3,
+     "rect_um": [
+      54.025,
+      -1.26,
+      55.975,
+      1.25
+     ],
+     "fill_factor": 0.4087
+    }
    }
   }
  ]

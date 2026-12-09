@@ -1,0 +1,194 @@
+{
+ "format": 1,
+ "gds2palace": "0.13.3",
+ "stackup": "../../../../../SG13G2_FEM_200um.xml",
+ "gds": "../../thermal_pair_trans.gds",
+ "thermal_map": "../../thermal_pair_trans_thermalmap.json",
+ "technology": "ihp_sg13",
+ "device_heat_sources": "coarse",
+ "via_rectangles": true,
+ "reference_temperature_K": 298.0,
+ "substrate_table": {
+  "name": "Si_vs_T_IHP",
+  "points": [
+   [
+    295.0,
+    85.0
+   ],
+   [
+    298.15,
+    83.01
+   ],
+   [
+    313.15,
+    77.75
+   ],
+   [
+    328.15,
+    73.05
+   ],
+   [
+    343.15,
+    68.82
+   ],
+   [
+    358.15,
+    65.01
+   ],
+   [
+    373.15,
+    61.55
+   ],
+   [
+    388.15,
+    58.4
+   ],
+   [
+    403.15,
+    55.52
+   ],
+   [
+    418.15,
+    52.88
+   ],
+   [
+    433.15,
+    50.45
+   ],
+   [
+    448.15,
+    48.21
+   ],
+   [
+    463.15,
+    46.14
+   ],
+   [
+    478.15,
+    44.22
+   ],
+   [
+    493.15,
+    42.44
+   ]
+  ]
+ },
+ "sources": [
+  {
+   "body": "source_202",
+   "layer": 202,
+   "target_layer": "Activ",
+   "power_W": 0.0001,
+   "method": "coarse",
+   "footprint_um": [
+    21.55,
+    5.31
+   ],
+   "footprint_rect_um": [
+    -2.45,
+    -2.43,
+    19.1,
+    2.88
+   ],
+   "footprint_from": "TRANS",
+   "mesh_size_um": 5.0,
+   "device": "npn13G2@0,0",
+   "instance": null,
+   "pcell": "npn13G2",
+   "params": {
+    "model": "npn13G2",
+    "Nx": "10",
+    "Ny": "1",
+    "le": "0.9u",
+    "we": "0.07u"
+   },
+   "blocks": {
+    "Cont": {
+     "layers": [
+      "Cont",
+      "EMITTER_CONTACT"
+     ],
+     "shapes": 12,
+     "rect_um": [
+      -0.825,
+      -1.22,
+      17.475,
+      1.21
+     ],
+     "fill_factor": 0.1282
+    },
+    "Metal1": {
+     "layers": [
+      "Metal1"
+     ],
+     "shapes": 12,
+     "rect_um": [
+      -0.975,
+      -1.26,
+      17.625,
+      1.46
+     ],
+     "fill_factor": 0.4643
+    }
+   }
+  },
+  {
+   "body": "source_203",
+   "layer": 203,
+   "target_layer": "Activ",
+   "power_W": 0.0001,
+   "method": "coarse",
+   "footprint_um": [
+    21.55,
+    5.31
+   ],
+   "footprint_rect_um": [
+    20.0,
+    -2.43,
+    41.55,
+    2.88
+   ],
+   "footprint_from": "TRANS",
+   "mesh_size_um": 5.0,
+   "device": "npn13G2@22450,0",
+   "instance": null,
+   "pcell": "npn13G2",
+   "params": {
+    "model": "npn13G2",
+    "Nx": "10",
+    "Ny": "1",
+    "le": "0.9u",
+    "we": "0.07u"
+   },
+   "blocks": {
+    "Cont": {
+     "layers": [
+      "Cont",
+      "EMITTER_CONTACT"
+     ],
+     "shapes": 12,
+     "rect_um": [
+      21.625,
+      -1.22,
+      39.925,
+      1.21
+     ],
+     "fill_factor": 0.1282
+    },
+    "Metal1": {
+     "layers": [
+      "Metal1"
+     ],
+     "shapes": 12,
+     "rect_um": [
+      21.475,
+      -1.26,
+      40.075,
+      1.46
+     ],
+     "fill_factor": 0.4643
+    }
+   }
+  }
+ ]
+}

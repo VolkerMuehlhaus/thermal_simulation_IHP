@@ -208,7 +208,7 @@ def extrapolate_geometric(values):
 # (testcases/transistor_meshsize/npn13G2_Rth_vs_T_and_P). Until 2026-12-07 the values here were fitted at 1 mW per
 # emitter, which holds 2-3 % from k(T): 0.964, 0.277 and 9778 * Nx^-0.842 (mean), 10802 * Nx^-0.838 (peak).
 K_SILICON = 83.0                 # W/(m K), silicon at 300 K in the stackups (Si_vs_T_IHP)
-FOOTPRINT_MESH = (0.956, 0.272)  # Rth_footprint = R_halfspace * (a - b * h / sqrt(W * L)); make_figures.py fits it
+FOOTPRINT_MESH = (0.953, 0.267)  # Rth_footprint = R_halfspace * (a - b * h / sqrt(W * L)); make_figures.py fits it
 RTH_NPN13G2 = {"mean": (9594.0, -0.846), "peak": (10593.0, -0.842)}   # K/W * Nx^p, fine models, Nx = 1-10
 T_REF = 298.0                    # K, backside of the reference models
 SILICON_SHARE = 0.89             # npn13G2: R_corr follows k(T)^0.89 (298-398 K, up to 3 mW per emitter), see

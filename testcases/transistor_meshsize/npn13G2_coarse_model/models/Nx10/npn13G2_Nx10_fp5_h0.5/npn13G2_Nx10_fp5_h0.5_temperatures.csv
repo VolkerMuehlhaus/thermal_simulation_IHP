@@ -1,4 +1,6 @@
 # Temperature per heat source from the Elmer thermal result. T_mean: volume-weighted average over the heat source, T_max: its hottest mesh node.
 # dT: relative to 298 K, the lowest constant temperature of the model (for a circuit simulator's temperature rise per instance, e.g. trise / dtemp).
-instance,device,pcell,layer,power_W,T_mean_K,T_max_K,dT_mean_K,dT_max_K
-,"npn13G2@0,0",npn13G2,202,0.0001,298.054,298.063,0.0537718,0.0628671
+# T_device: the device's temperature. method coarse: its footprint's plus the device correction R_corr (K/W at the reference conditions of the device data); detailed: the heat source's own.
+# Metal connected to a transistor (contacts, wiring above it) is not part of the correction: where it carries heat away, the device temperature is on the hot side. See 'Coarse device models' in the thermal guide.
+instance,device,pcell,layer,power_W,T_mean_K,T_max_K,dT_mean_K,dT_max_K,method,T_device_mean_K,T_device_max_K,dT_device_mean_K,dT_device_max_K,R_corr_mean_K_per_W,R_corr_max_K_per_W,note
+,"npn13G2@0,0",npn13G2,202,0.0001,298.054,298.062,0.0536498,0.0623958,coarse,298.137,298.152,0.136792,0.152446,830.882,987.274,

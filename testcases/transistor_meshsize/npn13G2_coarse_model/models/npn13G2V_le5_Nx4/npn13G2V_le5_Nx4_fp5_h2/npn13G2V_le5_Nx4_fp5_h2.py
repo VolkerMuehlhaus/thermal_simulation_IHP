@@ -32,6 +32,7 @@ settings['margin'] = 0.0
 settings['meshsize_max'] = 100.0
 settings['variable_overrides'] = {'total_thickness': 750}
 settings['iterative'] = True
+settings['device_heat_sources'] = 'coarse'
 settings['refined_cellsize'] = 2.0
 settings['elmer_thermal'] = True # create all metals as volumes, enable Elmer thermal output
 

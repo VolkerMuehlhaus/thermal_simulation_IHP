@@ -146,7 +146,7 @@ def validation(cal):
                         fac = fp_mean * c["f_mean_0.0625"]
                         row["dT_fac_mean"] = fac
                         row["err_fac_mean_pct"] = 100 * (fac / fine_mean - 1)
-                        if p == 0:
+                        if p == 0 and isinstance(fp_max, float):   # the results leave an unheated peak empty
                             row["dT_footprint_max"] = fp_max
                             row["err_fpmax_peak_pct"] = 100 * (fp_max / fine_peak - 1)
                     rows.append(row)

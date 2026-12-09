@@ -6,6 +6,7 @@
  "thermal_map": "../../mpa60_cutout_route_thermalmap.json",
  "technology": "ihp_sg13",
  "device_heat_sources": "coarse",
+ "via_rectangles": true,
  "reference_temperature_K": 298.0,
  "substrate_table": {
   "name": "Si_vs_T_IHP",
@@ -114,6 +115,35 @@
     "Ny": "1",
     "we": "0.07u",
     "le": "0.90u"
+   },
+   "blocks": {
+    "Cont": {
+     "layers": [
+      "Cont",
+      "EMITTER_CONTACT"
+     ],
+     "shapes": 12,
+     "rect_um": [
+      175.505,
+      308.45,
+      177.935,
+      326.75
+     ],
+     "fill_factor": 0.1282
+    },
+    "Metal1": {
+     "layers": [
+      "Metal1"
+     ],
+     "shapes": 12,
+     "rect_um": [
+      174.295,
+      308.3,
+      179.605,
+      326.9
+     ],
+     "fill_factor": 0.7241
+    }
    }
   }
  ]

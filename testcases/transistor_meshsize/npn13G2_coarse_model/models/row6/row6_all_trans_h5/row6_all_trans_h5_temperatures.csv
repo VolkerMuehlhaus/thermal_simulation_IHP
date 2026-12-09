@@ -1,9 +1,18 @@
 # Temperature per heat source from the Elmer thermal result. T_mean: volume-weighted average over the heat source, T_max: its hottest mesh node.
 # dT: relative to 298 K, the lowest constant temperature of the model (for a circuit simulator's temperature rise per instance, e.g. trise / dtemp).
-instance,device,pcell,layer,power_W,T_mean_K,T_max_K,dT_mean_K,dT_max_K
-,"npn13G2@0,0",npn13G2,202,1e-05,298.012,298.014,0.0120893,0.0143424
-,"npn13G2@11000,0",npn13G2,203,1e-05,298.014,298.016,0.0136128,0.0158421
-,"npn13G2@22000,0",npn13G2,204,1e-05,298.014,298.016,0.0138167,0.0159289
-,"npn13G2@33000,0",npn13G2,205,1e-05,298.014,298.016,0.0139838,0.0161299
-,"npn13G2@44000,0",npn13G2,206,1e-05,298.014,298.016,0.0135889,0.0157723
-,"npn13G2@55000,0",npn13G2,207,1e-05,298.012,298.014,0.0120915,0.01434
+# T_device: the device's temperature. method coarse: its footprint's plus the device correction R_corr (K/W at the reference conditions of the device data); detailed: the heat source's own.
+# No device temperature for:
+#    layer 202 npn13G2@0,0: mesh size 5 um at the footprint is above the data's limit of 2 um
+#    layer 203 npn13G2@11000,0: mesh size 5 um at the footprint is above the data's limit of 2 um
+#    layer 204 npn13G2@22000,0: mesh size 5 um at the footprint is above the data's limit of 2 um
+#    layer 205 npn13G2@33000,0: mesh size 5 um at the footprint is above the data's limit of 2 um
+#    layer 206 npn13G2@44000,0: mesh size 5 um at the footprint is above the data's limit of 2 um
+#    layer 207 npn13G2@55000,0: mesh size 5 um at the footprint is above the data's limit of 2 um
+# Metal connected to a transistor (contacts, wiring above it) is not part of the correction: where it carries heat away, the device temperature is on the hot side. See 'Coarse device models' in the thermal guide.
+instance,device,pcell,layer,power_W,T_mean_K,T_max_K,dT_mean_K,dT_max_K,method,T_device_mean_K,T_device_max_K,dT_device_mean_K,dT_device_max_K,R_corr_mean_K_per_W,R_corr_max_K_per_W,note
+,"npn13G2@0,0",npn13G2,202,1e-05,298.012,298.014,0.0118611,0.0137018,coarse,,,,,,,outside the data range
+,"npn13G2@11000,0",npn13G2,203,1e-05,298.014,298.016,0.0135976,0.0155716,coarse,,,,,,,outside the data range
+,"npn13G2@22000,0",npn13G2,204,1e-05,298.014,298.016,0.0138579,0.0157263,coarse,,,,,,,outside the data range
+,"npn13G2@33000,0",npn13G2,205,1e-05,298.014,298.016,0.013992,0.0158901,coarse,,,,,,,outside the data range
+,"npn13G2@44000,0",npn13G2,206,1e-05,298.014,298.016,0.0135868,0.015644,coarse,,,,,,,outside the data range
+,"npn13G2@55000,0",npn13G2,207,1e-05,298.012,298.014,0.0120872,0.0142565,coarse,,,,,,,outside the data range

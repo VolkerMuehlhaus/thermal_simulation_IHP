@@ -3,7 +3,7 @@ Elmer version: 26.2
 Elmer revision: ec425e40a
 Elmer compilation date: 2026-11-23
 Solver input file: case.sif
-File started at: 2026/12/07 20:27:15
+File started at: 2026/12/09 10:28:57
  
 Variables in columns of matrix: 
    1: boundary sum: temperature loads over bc heatflow_constanttemp_201

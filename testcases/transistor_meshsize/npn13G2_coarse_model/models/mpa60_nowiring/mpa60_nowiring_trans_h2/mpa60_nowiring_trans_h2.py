@@ -31,6 +31,7 @@ settings['meshsize_max'] = 100.0
 settings['variable_overrides'] = {'total_thickness': 750}
 settings['iterative'] = True
 settings['refined_cellsize_override'] = [['source_204', 2.0]]
+settings['device_heat_sources'] = 'coarse'
 settings['refined_cellsize'] = 2.0
 settings['GdsFile'] = 'mpa60_nowiring_trans.gds'
 settings['SubstrateFile'] = '../../../SG13G2_FEM_200um.xml'

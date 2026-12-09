@@ -11,14 +11,17 @@ The models, all results and how to repeat them: [DETAILS.md](DETAILS.md).
 
 1. **Footprint.** In the chip model, replace each transistor's heat bars by its `TRANS` rectangle (layer 26/0, drawn
    by the PDK around every npn), as a heat source on `Activ`. For a device without `TRANS`: the heat bars' bounding
-   box, grown to at least 5 µm in x and y (less accurate, see the limits).
+   box, grown to at least 5 µm in x and y (less accurate, see the limits). gds2palace does this with
+   `settings['device_heat_sources'] = 'coarse'`. It also draws the transistor's contacts (with the emitter windows)
+   and its Metal1 as one block each, and the vias as rectangles, with fill factors that keep the heat paths: small
+   shapes that would otherwise set the mesh at every transistor. The values below were fitted with that.
 2. **Coarse model.** Mesh size h ≤ 2 µm at the footprints. Read each footprint's mean temperature rise ΔT_footprint.
 3. **Correction.** Add each transistor's own power P times a fixed resistance `R_corr`:
 
    ```text
    ΔT_device = ΔT_footprint + P · R_corr
 
-   R_corr = Rth_device − R_halfspace(W, L) · (0.956 − 0.272 · h / √(W·L))
+   R_corr = Rth_device − R_halfspace(W, L) · (0.953 − 0.267 · h / √(W·L))
    ```
 
    - `Rth_device`: the transistor's own Rth, alone, with a fine mesh and at small power. For npn13G2:
@@ -61,10 +64,10 @@ extrapolated to 0). These are the layouts:
 | Check | Result |
 | --- | --- |
 | (a) The formula for `R_corr` against fine models: npn13G2 alone, Nx = 1 to 10 (the fit) | within 0.6 % (mean) and 0.9 % (peak) of the device temperature |
-| (b), (c) The same on devices not in the fit: npn13G2L (emitter 0.07 × 2.5 µm, Nx = 1 to 4) and npn13G2V (0.12 × 5 µm, Nx = 1 to 8) | with `TRANS` within 0.5 % (npn13G2L) and 0.8 % (npn13G2V); with the 5 µm fallback footprint within 1.7 % and 4.4 % |
-| (d) A real design: the npn13G2 Nx = 10 of a 60 GHz PA, in a 200 µm cut-out with all its wiring | 5 % to 6.5 % too hot (mean 5.3 % to 5.6 %, peak 6.3 % to 6.5 %). With only the pcell's own metal in the same cut-out: within 0.6 %. |
+| (b), (c) The same on devices not in the fit: npn13G2L (emitter 0.07 × 2.5 µm, Nx = 1 to 4) and npn13G2V (0.12 × 5 µm, Nx = 1 to 8) | with `TRANS` within 0.5 % (npn13G2L) and 0.6 % (npn13G2V); with the 5 µm fallback footprint within 1.9 % and 5.0 % |
+| (d) A real design: the npn13G2 Nx = 10 of a 60 GHz PA, in a 200 µm cut-out with all its wiring | 5 % to 6.4 % too hot (mean 5.3 % to 5.5 %, peak 6.2 % to 6.4 %). With only the pcell's own metal in the same cut-out: within 0.6 %. |
 | (e), (f) Heated transistors in the densest spots of two real designs (a row of six Nx = 1 at 11 µm pitch, two Nx = 10 end to end) | within 0.6 % of the fine model at h = 2 µm and 0.8 % at h = 5 µm, mean and peak (with `R_corr` from the fine models; the formula adds up to 0.5 %) |
-| (g) 30 heated transistors in one model (Nx = 1 to 10 mixed, 26 × 10 µm pitch), all at the same power per emitter or each at 0.25 to 2 times that | within 0.5 % (mean) at h = 1 and 2 µm; peak within 0.7 %, except for transistors with much less power than their neighbours: down to −3.6 % at a quarter of the power |
+| (g) 30 heated transistors in one model (Nx = 1 to 10 mixed, 26 × 10 µm pitch), all at the same power per emitter or each at 0.25 to 2 times that | within 0.5 % (mean) at h = 1 and 2 µm; peak within 0.7 %, except for transistors with much less power than their neighbours: down to −3.5 % at a quarter of the power |
 | (h) The tools themselves: thermal export with footprints, `device_heat_sources = 'coarse'` and gds2palace's results command, through a gds2palace script, setupThermal and EMStudio's template, Windows and Linux (the models of (a), (e) and (g), the PA cut-out and the whole PA) | the same as above: within 0.8 %, except for the two limits (low power, wiring) |
 | Mesh sizes | h = 0.5 to 5 µm |
 
@@ -73,17 +76,17 @@ extrapolated to 0). These are the layouts:
 - **Transistors that are off, next to a heated one.** Their mean temperature is off by 1 % to 10 %, depending on
   how close the footprints are. Their peak temperature can't be read from a footprint at all.
 - **Transistors with much less power than their neighbours.** Their mean is right, but their peak comes out too low:
-  by 3.6 % for an Nx = 10 at a quarter of its neighbours' power per emitter, 1 % at half. Their hottest emitter
+  by 3.5 % for an Nx = 10 at a quarter of its neighbours' power per emitter, 1 % at half. Their hottest emitter
   is warmed mostly by the neighbours, unevenly along the footprint, and the footprint's mean doesn't show that.
 - **Wiring on the transistor.** `R_corr` comes from the transistor with only its own metal. In a real layout,
   wide metal wired onto the emitters carries part of their heat away, and that cools the heat bars more than the
-  footprint. In the 60 GHz PA (Metal1 to Metal3 over most of the transistor), this made the method 5 % to 6.5 % too hot.
+  footprint. In the 60 GHz PA (Metal1 to Metal3 over most of the transistor), this made the method 5 % to 6.4 % too hot.
   The error is on the safe side: more metal only adds heat paths.
 - **One fine model per device type**, for `Rth_device`.
 - **The footprint needs a margin around the transistor.** `TRANS` covers the whole transistor and reaches 2 to 3 µm
   beyond its heat bars; contacts cover at most 9 % of it. A footprint that sits tightly on a long row of emitters
   is up to 21 % covered by contacts (and half by Metal1). They carry heat away, and the formula doesn't know that.
-  The 5 µm fallback footprint does this for npn13G2V and misses by up to 4.4 %. Use `TRANS` where the PDK draws it.
+  The 5 µm fallback footprint does this for npn13G2V and misses by up to 5.0 %. Use `TRANS` where the PDK draws it.
 - **The mesh factor belongs to this setup:** gds2palace's mesh and the SG13G2 stackup used here. Another mesher
   setting or stackup needs a new fit, from a few footprint models.
 - **h = 5 µm** is less accurate, and two `TRANS` models (Nx = 4 and 9) didn't mesh at that size with gds2palace

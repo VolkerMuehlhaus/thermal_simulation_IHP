@@ -19,6 +19,7 @@
             "total_thickness": 750
         },
         "iterative": true,
+        "device_heat_sources": "coarse",
         "refined_cellsize": 2.0,
         "sim_path": "",
         "model_basename": "npn13G2V_le5_Nx4_fp5_h2"

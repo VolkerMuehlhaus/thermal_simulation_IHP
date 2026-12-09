@@ -7,6 +7,9 @@ Calibration, one transistor per model (layout/npn13G2_Nx<N>.gds, Nx = 1, 2, 4, 6
          the fallback for devices without a TRANS rectangle
   bars   the PDK heat bars on HEAT_TRANSISTOR at h = 1, 2, 5 um, only for Nx = 1, 4, 8, 10: what a coarse mesh does
          without the method
+  trans and fp5 are gds2palace coarse models (device_heat_sources = 'coarse', COARSE): the footprint is written into
+  their layout's thermal map, and gds2palace joins the transistor's contacts and Metal1 into blocks and the vias into
+  rectangles, as in a chip model. The heat shapes in their GDS are the footprint itself.
   Model name: npn13G2_Nx<N>_<variant>_h<h>.
 
 Validation, several transistors per model, in models/<cluster>/:
@@ -105,6 +108,7 @@ NOWIRING_GDS = {"fine": os.path.join(LAYOUT, "mpa60_nowiring.gds"),
 WIRING = (8, 19, 10, 29, 30, 49, 50, 66, 67, 125, 126, 133, 134, 36, 129)   # Metal1 to TopMetal2, vias, MIM, Vmim
 CONT = 6
 TARGET = {"fine": "HEAT_TRANSISTOR", "bars": "HEAT_TRANSISTOR", "trans": "Activ", "fp5": "Activ"}
+COARSE = {"device_heat_sources": "coarse"}   # trans and fp5: gds2palace's coarse model of the footprint (see above)
 POWER_PER_EMITTER = 1e-5                     # W: small, so that the silicon's k(T) plays no part
 T_BACKSIDE = 298.0                           # K
 SETTINGS = {
@@ -151,7 +155,28 @@ def footprint_layouts(cell, result, layers, layout_gds=None):
     print("  trans: " + ", ".join(f"{r[2] - r[0]:.2f} x {r[3] - r[1]:.2f} um" for _, r in sorted(rects.items())))
     gds["fp5"] = os.path.join(LAYOUT, f"thermal_{cell}_fp5.gds")
     testcase_tools.write_footprints(result["gds"], gds["fp5"], layers, FP_MINIMUM)
+    set_map_footprints(gds["trans"], layers, "TRANS")
+    set_map_footprints(gds["fp5"], layers, "fp5")
     return gds
+
+
+def set_map_footprints(gds, layers, how):
+    """Write the footprint of each heat-source layer in layers into the _thermalmap.json of gds (a trans or fp5
+    layout, whose heat shapes are the footprint): the bounding box of the layer's shapes, on Activ."""
+    path = os.path.splitext(gds)[0] + "_thermalmap.json"
+    with open(path, encoding="utf-8") as f:
+        thermal_map = json.load(f)
+    for source in thermal_map["sources"]:
+        if source["layer"] in layers:
+            rect = [round(v, 4) for v in testcase_tools.heat_bbox(gds, source["layer"])]
+            source["footprint"] = {"rect_um": rect, "target_layer": "Activ", "from": how}
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(thermal_map, f, indent=2)
+
+
+def variant_settings(variant, extra=None):
+    """extra (more saved_values), with COARSE for the footprint variants."""
+    return dict(extra or {}, **(COARSE if variant in FOOTPRINTS else {}))
 
 
 def write(device, model, config, gds, h, target, powers, extra=None):
@@ -187,7 +212,7 @@ def build_single(cell, device, runs):
     gds = footprint_layouts(cell, result, [layer])
     for variant, h in runs:
         write(device, f"{cell}_{variant}_h{h:g}", config, gds[variant], h, TARGET[variant],
-              {layer: nx * POWER_PER_EMITTER})
+              {layer: nx * POWER_PER_EMITTER}, variant_settings(variant))
 
 
 def build_cluster(name):
@@ -200,7 +225,8 @@ def build_cluster(name):
         powers = {layer: nx * POWER_PER_EMITTER if case == "all" or i == CLUSTERS[name]["heated_one"] else 0.0
                   for i, (layer, nx) in enumerate(devs)}
         for variant, h in runs:
-            write(name, f"{name}_{case}_{variant}_h{h:g}", config, gds[variant], h, TARGET[variant], powers)
+            write(name, f"{name}_{case}_{variant}_h{h:g}", config, gds[variant], h, TARGET[variant], powers,
+                  variant_settings(variant))
 
 
 def array_sources(thermal_gds):
@@ -222,7 +248,7 @@ def build_array():
     for case in ARRAY_CASES:
         for variant, h in ARRAY_RUNS:
             write(ARRAY, f"{ARRAY}_{case}_{variant}_h{h:g}", config, gds[variant], h, TARGET[variant],
-                  array_powers(case, sources))
+                  array_powers(case, sources), variant_settings(variant))
 
 
 def write_cutout(thermal_gds, center, size, out):
@@ -265,9 +291,10 @@ def mpa60_models(device, config, gds_of, sources):
     powers = {s: 0.0 for s in others}
     powers[layer] = MPA60["nx"] * POWER_PER_EMITTER
     extra = {"refined_cellsize_override": [[f"source_{s}", H_UNHEATED] for s in others]}
+    set_map_footprints(gds_of["trans"], [layer], "TRANS")
     for variant, h in [("fine", h) for h in H_FINE] + [("trans", h) for h in H_FOOTPRINT]:
         write(device, f"{device}_{variant}_h{h:g}", config, gds_of[variant], h, {layer: TARGET[variant]}, powers,
-              extra)
+              variant_settings(variant, extra))
 
 
 def build_mpa60():

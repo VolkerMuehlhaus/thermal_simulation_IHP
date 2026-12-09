@@ -1,9 +1,11 @@
 # Temperature per heat source from the Elmer thermal result. T_mean: volume-weighted average over the heat source, T_max: its hottest mesh node.
 # dT: relative to 298 K, the lowest constant temperature of the model (for a circuit simulator's temperature rise per instance, e.g. trise / dtemp).
-instance,device,pcell,layer,power_W,T_mean_K,T_max_K,dT_mean_K,dT_max_K
-,"npn13G2@0,0",npn13G2,202,1e-05,298.014,298.016,0.0136824,0.0158394
-,"npn13G2@11000,0",npn13G2,203,1e-05,298.015,298.017,0.015012,0.0170766
-,"npn13G2@22000,0",npn13G2,204,1e-05,298.015,298.017,0.0154578,0.0174918
-,"npn13G2@33000,0",npn13G2,205,1e-05,298.015,298.017,0.0154329,0.0174387
-,"npn13G2@44000,0",npn13G2,206,1e-05,298.015,298.017,0.014938,0.0169728
-,"npn13G2@55000,0",npn13G2,207,1e-05,298.014,298.016,0.0135658,0.0158025
+# T_device: the device's temperature. method coarse: its footprint's plus the device correction R_corr (K/W at the reference conditions of the device data); detailed: the heat source's own.
+# Metal connected to a transistor (contacts, wiring above it) is not part of the correction: where it carries heat away, the device temperature is on the hot side. See 'Coarse device models' in the thermal guide.
+instance,device,pcell,layer,power_W,T_mean_K,T_max_K,dT_mean_K,dT_max_K,method,T_device_mean_K,T_device_max_K,dT_device_mean_K,dT_device_max_K,R_corr_mean_K_per_W,R_corr_max_K_per_W,note
+,"npn13G2@0,0",npn13G2,202,1e-05,298.014,298.016,0.0136488,0.015558,coarse,298.1,298.11,0.0999618,0.109959,8627.99,9626.99,
+,"npn13G2@11000,0",npn13G2,203,1e-05,298.015,298.017,0.015062,0.0168895,coarse,298.101,298.111,0.101376,0.111373,8627.99,9626.99,
+,"npn13G2@22000,0",npn13G2,204,1e-05,298.015,298.017,0.0154572,0.0174611,coarse,298.102,298.112,0.101771,0.111769,8627.99,9626.99,
+,"npn13G2@33000,0",npn13G2,205,1e-05,298.015,298.017,0.0153981,0.0172691,coarse,298.102,298.112,0.101712,0.111709,8627.99,9626.99,
+,"npn13G2@44000,0",npn13G2,206,1e-05,298.015,298.017,0.0149103,0.0168756,coarse,298.101,298.111,0.101224,0.111221,8627.99,9626.99,
+,"npn13G2@55000,0",npn13G2,207,1e-05,298.014,298.016,0.0135614,0.0157634,coarse,298.1,298.11,0.0998744,0.109871,8627.99,9626.99,

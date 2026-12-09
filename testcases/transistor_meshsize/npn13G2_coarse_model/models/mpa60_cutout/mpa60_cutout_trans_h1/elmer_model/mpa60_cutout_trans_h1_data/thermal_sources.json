@@ -1,0 +1,150 @@
+{
+ "format": 1,
+ "gds2palace": "0.13.3",
+ "stackup": "../../../../../SG13G2_FEM_200um.xml",
+ "gds": "../../mpa60_cutout_trans.gds",
+ "thermal_map": "../../mpa60_cutout_trans_thermalmap.json",
+ "technology": "ihp_sg13",
+ "device_heat_sources": "coarse",
+ "via_rectangles": true,
+ "reference_temperature_K": 298.0,
+ "substrate_table": {
+  "name": "Si_vs_T_IHP",
+  "points": [
+   [
+    295.0,
+    85.0
+   ],
+   [
+    298.15,
+    83.01
+   ],
+   [
+    313.15,
+    77.75
+   ],
+   [
+    328.15,
+    73.05
+   ],
+   [
+    343.15,
+    68.82
+   ],
+   [
+    358.15,
+    65.01
+   ],
+   [
+    373.15,
+    61.55
+   ],
+   [
+    388.15,
+    58.4
+   ],
+   [
+    403.15,
+    55.52
+   ],
+   [
+    418.15,
+    52.88
+   ],
+   [
+    433.15,
+    50.45
+   ],
+   [
+    448.15,
+    48.21
+   ],
+   [
+    463.15,
+    46.14
+   ],
+   [
+    478.15,
+    44.22
+   ],
+   [
+    493.15,
+    42.44
+   ]
+  ]
+ },
+ "sources": [
+  {
+   "body": "source_204",
+   "layer": 204,
+   "target_layer": "HEAT_RESISTOR",
+   "power_W": 0.0,
+   "method": "detailed",
+   "mesh_size_um": 2.0,
+   "device": "rppd_CDNS_752475952951@135965,319085",
+   "instance": null,
+   "pcell": "rppd",
+   "params": {
+    "label": "rppd r=999.847"
+   },
+   "note": "no footprint"
+  },
+  {
+   "body": "source_205",
+   "layer": 205,
+   "target_layer": "Activ",
+   "power_W": 0.0001,
+   "method": "coarse",
+   "footprint_um": [
+    5.31,
+    21.55
+   ],
+   "footprint_rect_um": [
+    174.295,
+    306.825,
+    179.605,
+    328.375
+   ],
+   "footprint_from": "TRANS",
+   "mesh_size_um": 1.0,
+   "device": "npn13G2$1@176725,325925",
+   "instance": null,
+   "pcell": "npn13G2",
+   "params": {
+    "Nx": "10",
+    "Ny": "1",
+    "we": "0.07u",
+    "le": "0.90u"
+   },
+   "blocks": {
+    "Cont": {
+     "layers": [
+      "Cont",
+      "EMITTER_CONTACT"
+     ],
+     "shapes": 12,
+     "rect_um": [
+      175.505,
+      308.45,
+      177.935,
+      326.75
+     ],
+     "fill_factor": 0.1282
+    },
+    "Metal1": {
+     "layers": [
+      "Metal1"
+     ],
+     "shapes": 12,
+     "rect_um": [
+      174.295,
+      308.3,
+      179.605,
+      326.9
+     ],
+     "fill_factor": 0.7241
+    }
+   }
+  }
+ ]
+}
