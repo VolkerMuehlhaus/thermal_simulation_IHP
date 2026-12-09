@@ -73,13 +73,16 @@ with 152,000 nodes in 9 minutes.
 
 ## Results
 
-Solved on 9 December 2026 with gds2palace branch `coarse-thermal` at commit 1843b79, on hpz2: one Elmer process,
-iterative solver. The result files are in `models/pa180/pa180_coarse_h2/`.
+Solved on 9 December 2026 on hpz2 (Linux), with the tools of the branches `coarse-thermal` (gds2palace bb01c40,
+setupEM e010fbf, klayout_em_export 2d2bff7) and gds_prepare_for_EM 4ef8aa7: `build_model.py`, then
+`run_models.py`. One Elmer process, iterative solver. It reproduces the first run of the same day (gds2palace
+1843b79) exactly. git has the model and its small results; the mesh and the result field are a release asset, see
+"The full run" below.
 
 | | |
 | --- | --- |
-| Mesh | 403,987 nodes, 3.4 M elements, at gmsh's first random seed, 20 min |
-| Solve | 2 min |
+| Mesh | 403,987 nodes, 3.4 M elements, at gmsh's first random seed |
+| Mesh, solve and device temperatures | 23 min (`run_models.py`) |
 | Heat flow through the backside | 0.744 W = 24 × 31 mW |
 | Hottest mesh node of the chip | 317.2 K |
 | npn13G2 footprints, mean rise | 15.9 to 17.2 K |
@@ -91,6 +94,22 @@ Each transistor adds `R_corr` = 938 K/W × 31 mW = 29 K to its footprint: the de
 warm above the backside as its footprint. The spread between the 24 transistors is only 1.5 K, since all of them
 carry the same power and the stages are alike. At these rises the limits below matter more than the mesh.
 
+![The thermal export of the PA, with the 12 pairs of npn13G2 numbered from left to right](img/pa180_layout.png)
+
+The thermal export (density fill left out), with its 12 pairs of npn13G2: one pair per level of a stage. The rppd
+sit next to the pairs. `pairs.csv` has the device temperature rise of each transistor. The pairs at the ends of
+the row run coolest (pair 1: 49.1 K, pair 12: 48.7 to 48.8 K), the inner pairs 49.5 to 50.1 K.
+
+![Temperature in the plane of the hottest point, from above](img/pa180_temperature.png)
+
+The temperature in the plane of the hottest point (the transistors' level), seen from above. The footprints are
+at 314 to 317 K; between them the chip is about 6 K above the backside, as the unheated rppd show.
+
+![Vertical cut along x through the hottest point](img/pa180_section.png)
+
+A vertical cut along x through the hottest point: the heat spreads from the transistors through the 200 µm of
+silicon to the backside at 298 K.
+
 ### Getting the whole chip to mesh
 
 The chip did not mesh with the transistors as drawn. gmsh's 3D step stopped with "Could not recover boundary
@@ -98,7 +117,7 @@ mesh" at every random seed, and the last fallback (HXT) crashed. Meshing parts o
 lower stack at the transistors: 240 emitter windows of 0.07 µm, the small contacts and Metal1 around them, and the
 via arrays between the lower metals.
 
-| Run (on hpz2, not in git) | What changed | Result |
+| Diagnostic run (removed) | What changed | Result |
 | --- | --- | --- |
 | `full_fused` | each heat source one volume | failed at seeds 1 to 3, HXT crashed |
 | `full_merged` | plus the emitter windows as one block | failed the same way |
@@ -114,6 +133,41 @@ The device data were refitted with blocks and rectangles (`../../transistor_mesh
 "Refit with device blocks and via rectangles" in its `DETAILS.md`). The refit moves the device rises here by
 +0.07 %.
 
+## The full run
+
+git has the model and its small results. The full run adds the meshes and the result field, about 400 MB
+unpacked: `python get_full_run.py` downloads `pa180_coarse_h2_full_run.zip` (119 MB) from the release
+`pa180-full-run-2026-12-09` of this repo, checks its SHA-256 and unpacks it into `models/pa180/pa180_coarse_h2/`.
+It is that folder as `run_models.py` left it:
+
+| File | Content |
+| --- | --- |
+| `pa180_coarse_h2.py`, `.tsimcfg` | the model: script and setupThermal file |
+| `thermal_pa180_filled.gds`, `_thermalmap.json` | the layout (export, openings filled) and its thermal map |
+| `pa180_coarse_h2_temperatures.csv` | temperature per heat source, device temperature per npn13G2 |
+| `elmer_model/pa180_coarse_h2_data/pa180_coarse_h2.msh` | gmsh's mesh (152 MB) |
+| `elmer_model/pa180_coarse_h2_data/mesh/` | the same mesh for Elmer (ElmerGrid, 136 MB) |
+| `elmer_model/pa180_coarse_h2_data/case.sif`, `elmer_solver.log` | Elmer's input and log |
+| `elmer_model/pa180_coarse_h2_data/thermal_results_t0001.vtu` | the temperature field (96 MB) |
+| `elmer_model/pa180_coarse_h2_data/thermal_*.dat` | min/max temperature, heat flow, temperature per heat source |
+
+To look at it without running anything:
+
+- **setupThermal:** open `models/pa180/pa180_coarse_h2/pa180_coarse_h2.tsimcfg`, then "View fields": the
+  temperature in setupEM's field viewer, with clip planes and the hotspot search.
+- **Command line:** `fieldViewer models/pa180/pa180_coarse_h2/elmer_model/pa180_coarse_h2_data/thermal_results_t0001.vtu --source elmer_thermal`.
+- **ParaView** opens the same `.vtu`.
+
+**The same model with the tools' windows.** `build_model.py` runs the steps a designer takes, with the same code:
+
+1. KLayout with klayout_em_export: open the tape-out GDS and export the whole chip for a thermal model. This
+   writes the export GDS, its thermal map (with the transistors' footprints) and a `.tsimcfg`.
+2. Fill the repeated ground-plane openings: `simplify_layout` of the gds2palace MCP with `fill_ground_holes`.
+   setupEM's Simplify GDS doesn't offer this yet.
+3. setupThermal: open the `.tsimcfg`, set "Device heat sources" to coarse, 31 mW for each npn13G2 and 0 W for the
+   rppd, the backside at 298 K, 2 µm at the heat sources. Create Mesh, Start Simulation, then the device
+   temperatures are in the log and in `<model>_temperatures.csv`.
+
 ## Limits
 
 - The density fill is left out. It is metal, so it spreads heat; the chip comes out warmer than with it.
@@ -122,6 +176,9 @@ The device data were refitted with blocks and rectangles (`../../transistor_mesh
   solver follows (temperature-dependent silicon); `R_corr` needs the same correction
   (`../../transistor_meshsize/npn13G2_Rth_vs_T_and_P`).
 - The operating point is the bias network's, at room temperature, without RF drive.
+- The whole chip doesn't mesh on Windows. On a Windows laptop with the same gmsh (4.15.2), the same model failed
+  at gmsh's random seeds 1, 2 and 3 ("Could not recover boundary mesh"), and HXT, the last fallback, crashed. On
+  Linux it meshes at the first seed. Mesh it on Linux, or use the full run.
 
 ## How to repeat this
 
@@ -131,8 +188,12 @@ First set up the tools as described in `SETUP.md` in the repo root. Then, in thi
 # 1. Download the GDS, thermal export, fill the ground plane openings, write the model (about 15 s)
 python build_model.py
 
-# 2. Mesh, solve and write the device temperatures (models/pa180/<model>/<model>_temperatures.csv)
+# 2. Mesh, solve and write the device temperatures (models/pa180/<model>/<model>_temperatures.csv); about
+#    25 minutes, on Linux (see Limits). Or skip it: python get_full_run.py
 python ../../../run_models.py models/pa180/*
+
+# 3. Figures (img/) and pairs.csv; the temperature views need the result field of step 2
+python make_figures.py
 ```
 
 The DC operating point (`dc/`), in the IIC-OSIC-TOOLS container:
@@ -144,6 +205,8 @@ docker run --rm -v $PWD/dc:/work -w /work --entrypoint bash hpretl/iic-osic-tool
 | File | Content |
 | --- | --- |
 | `build_model.py` | download, export, fill, model folders |
+| `make_figures.py`, `img/`, `pairs.csv` | the figures, and the device temperatures per transistor pair |
+| `get_full_run.py` | downloads the full run (meshes, result field) from the release |
 | `SG13G2_FEM_200um.xml` | the stackup (copy from `../../sio2_thermalcond`) |
 | `dc/stack_dc.cir`, `dc/stack_dc.log` | the DC operating point of one stage |
 | `layout/`, `models/` | made by `build_model.py`, not in git apart from the model scripts and results |
