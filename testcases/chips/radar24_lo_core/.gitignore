@@ -5,6 +5,6 @@ models/**/*.gds
 models/**/elmer_model/*/*.msh
 models/**/elmer_model/*/mesh/
 models/**/elmer_model/*/*.vtu
-dc/lo_tran_waves.txt
+
 dc/lo_post_waves.txt
 dc/lo_hyb_waves.txt

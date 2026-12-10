@@ -1,5 +1,13 @@
 # npn13G2: thermal resistance for 1, 4, 8 and 10 emitters
 
+**In short**
+
+- The simulated thermal resistance of the npn13G2 matches the PDK model within 3 % for 8 and 10 emitters (mean
+  temperature of the heat sources).
+- For one emitter it is 14 % below the PDK model: the simulation falls as Nx^−0.84, the PDK model as Nx^−0.9.
+- The mesh at the emitters must be fine: 0.125 µm gives a temperature rise 6 % to 11 % too low; use about 0.03 µm,
+  or several mesh sizes and extrapolate.
+
 ## The question
 
 A transistor that dissipates power gets warmer than the chip around it. The thermal resistance Rth tells how much

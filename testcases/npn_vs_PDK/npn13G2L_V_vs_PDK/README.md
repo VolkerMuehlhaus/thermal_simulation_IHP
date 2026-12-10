@@ -1,5 +1,12 @@
 # npn13G2L and npn13G2V: thermal resistance against the PDK model
 
+**In short**
+
+- npn13G2L with 2.5 µm emitters: the simulated Rth is within 5 % of the PDK model.
+- npn13G2V: it does not match, from 37 % below (1 µm emitter) to 57 % above (eight 5 µm emitters).
+- The PDK formulas fall much faster with the emitter length than the simulation and the SG13S measurement do. Better
+  silicon below the EPI doesn't explain it.
+
 ## The question
 
 The PDK's circuit models hold a thermal resistance for all three npn types (`sg13g2_hbt_mod.lib`; El is the emitter

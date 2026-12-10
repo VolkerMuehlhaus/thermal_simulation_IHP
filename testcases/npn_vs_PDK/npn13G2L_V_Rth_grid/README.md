@@ -1,5 +1,13 @@
 # npn13G2L and npn13G2V: Rth over the whole pcell range
 
+**In short**
+
+- Rth of the npn13G2L and npn13G2V over the whole pcell range, as fine models: the device data for the coarse
+  models.
+- Sizes between two simulated ones can be interpolated. One power law in Nx per emitter length fits within 0.6 %
+  (mean) and 1.6 % (peak).
+- A left-out emitter length is predicted from its neighbours within 0.9 % and 1.6 %.
+
 ## The question
 
 The coarse device models (`../../transistor_meshsize/npn13G2_coarse_model`) need `Rth_device` of every transistor:

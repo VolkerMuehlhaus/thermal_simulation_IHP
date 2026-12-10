@@ -1,5 +1,13 @@
 # Resistors against the PDK's thermal model, with wiring and with a new oxide conductivity
 
+**In short**
+
+- The proposed oxide values (1.4 W/(m K) in the field oxide, 1.1 above) lower the simulated Rth of the resistors by
+  7 % to 21 %.
+- Resistors of 1 × 4 and 4 × 4 µm are then 1.2 to 1.5 times the PDK value (before 1.4 to 1.9); those of 0.5 × 0.5
+  and 1 × 1 µm are 0.4 to 0.9 times.
+- Metal1 strips on the terminals take 11 % to 32 % off Rth, close to what ideally cooled terminals would do.
+
 ## The question
 
 The PDK's resistor models (rhigh, rppd, rsil) carry a thermal resistance. An earlier study (November 2026, on the

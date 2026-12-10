@@ -78,7 +78,7 @@
    "body": "source_202",
    "layer": 202,
    "target_layer": "Activ",
-   "power_W": 0.0016043,
+   "power_W": 0.0015884,
    "method": "coarse",
    "footprint_um": [
     4.9,
@@ -135,7 +135,7 @@
    "body": "source_203",
    "layer": 203,
    "target_layer": "Activ",
-   "power_W": 0.00162396,
+   "power_W": 0.00167377,
    "method": "coarse",
    "footprint_um": [
     4.9,
@@ -192,7 +192,7 @@
    "body": "source_204",
    "layer": 204,
    "target_layer": "Activ",
-   "power_W": 0.00581307,
+   "power_W": 0.00560409,
    "method": "coarse",
    "footprint_um": [
     21.55,
@@ -249,7 +249,7 @@
    "body": "source_205",
    "layer": 205,
    "target_layer": "Activ",
-   "power_W": 0.00952977,
+   "power_W": 0.0103282,
    "method": "coarse",
    "footprint_um": [
     10.45,
@@ -306,7 +306,7 @@
    "body": "source_206",
    "layer": 206,
    "target_layer": "Activ",
-   "power_W": 0.000518904,
+   "power_W": 0.00056626,
    "method": "coarse",
    "footprint_um": [
     4.9,
@@ -363,7 +363,7 @@
    "body": "source_207",
    "layer": 207,
    "target_layer": "Activ",
-   "power_W": 0.000579751,
+   "power_W": 0.000609626,
    "method": "coarse",
    "footprint_um": [
     4.9,
@@ -420,7 +420,7 @@
    "body": "source_208",
    "layer": 208,
    "target_layer": "Activ",
-   "power_W": 0.00050988,
+   "power_W": 0.000554069,
    "method": "coarse",
    "footprint_um": [
     4.9,
@@ -477,7 +477,7 @@
    "body": "source_209",
    "layer": 209,
    "target_layer": "Activ",
-   "power_W": 0.000588527,
+   "power_W": 0.000607173,
    "method": "coarse",
    "footprint_um": [
     4.9,
@@ -534,7 +534,7 @@
    "body": "source_210",
    "layer": 210,
    "target_layer": "Activ",
-   "power_W": 0.00102058,
+   "power_W": 0.000997297,
    "method": "coarse",
    "footprint_um": [
     14.15,
@@ -591,7 +591,7 @@
    "body": "source_211",
    "layer": 211,
    "target_layer": "Activ",
-   "power_W": 0.00102063,
+   "power_W": 0.00099731,
    "method": "coarse",
    "footprint_um": [
     14.15,
@@ -648,7 +648,7 @@
    "body": "source_212",
    "layer": 212,
    "target_layer": "Activ",
-   "power_W": 0.000479851,
+   "power_W": 0.000466622,
    "method": "coarse",
    "footprint_um": [
     4.9,
@@ -705,7 +705,7 @@
    "body": "source_213",
    "layer": 213,
    "target_layer": "Activ",
-   "power_W": 0.000488878,
+   "power_W": 0.000548364,
    "method": "coarse",
    "footprint_um": [
     4.9,
@@ -762,7 +762,7 @@
    "body": "source_214",
    "layer": 214,
    "target_layer": "Activ",
-   "power_W": 0.00581307,
+   "power_W": 0.00560409,
    "method": "coarse",
    "footprint_um": [
     21.55,
@@ -819,7 +819,7 @@
    "body": "source_215",
    "layer": 215,
    "target_layer": "Activ",
-   "power_W": 0.000487661,
+   "power_W": 0.000468403,
    "method": "coarse",
    "footprint_um": [
     4.9,
@@ -876,7 +876,7 @@
    "body": "source_216",
    "layer": 216,
    "target_layer": "Activ",
-   "power_W": 0.00049742,
+   "power_W": 0.000559986,
    "method": "coarse",
    "footprint_um": [
     4.9,
@@ -933,7 +933,7 @@
    "body": "source_217",
    "layer": 217,
    "target_layer": "Activ",
-   "power_W": 0.0096693,
+   "power_W": 0.0104337,
    "method": "coarse",
    "footprint_um": [
     10.45,
@@ -990,7 +990,7 @@
    "body": "source_218",
    "layer": 218,
    "target_layer": "Activ",
-   "power_W": 0.00162143,
+   "power_W": 0.00167286,
    "method": "coarse",
    "footprint_um": [
     4.9,
@@ -1047,7 +1047,7 @@
    "body": "source_219",
    "layer": 219,
    "target_layer": "Activ",
-   "power_W": 0.0016064,
+   "power_W": 0.00158887,
    "method": "coarse",
    "footprint_um": [
     4.9,
@@ -1104,7 +1104,7 @@
    "body": "source_220",
    "layer": 220,
    "target_layer": "Activ",
-   "power_W": 0.00195714,
+   "power_W": 0.00229146,
    "method": "coarse",
    "footprint_um": [
     4.9,
@@ -1161,7 +1161,7 @@
    "body": "source_221",
    "layer": 221,
    "target_layer": "Activ",
-   "power_W": 0.00197519,
+   "power_W": 0.00250363,
    "method": "coarse",
    "footprint_um": [
     4.9,
@@ -1218,7 +1218,7 @@
    "body": "source_222",
    "layer": 222,
    "target_layer": "Activ",
-   "power_W": 0.00091445,
+   "power_W": 0.000909542,
    "method": "coarse",
    "footprint_um": [
     4.9,
@@ -1275,7 +1275,7 @@
    "body": "source_223",
    "layer": 223,
    "target_layer": "Activ",
-   "power_W": 0.000945304,
+   "power_W": 0.00101177,
    "method": "coarse",
    "footprint_um": [
     4.9,
@@ -1332,7 +1332,7 @@
    "body": "source_224",
    "layer": 224,
    "target_layer": "Activ",
-   "power_W": 0.000924404,
+   "power_W": 0.000930719,
    "method": "coarse",
    "footprint_um": [
     4.9,
@@ -1389,7 +1389,7 @@
    "body": "source_225",
    "layer": 225,
    "target_layer": "Activ",
-   "power_W": 0.000971866,
+   "power_W": 0.00103656,
    "method": "coarse",
    "footprint_um": [
     4.9,
@@ -1446,7 +1446,7 @@
    "body": "source_226",
    "layer": 226,
    "target_layer": "Activ",
-   "power_W": 0.00205211,
+   "power_W": 0.00141104,
    "method": "coarse",
    "footprint_um": [
     19.7,
@@ -1503,7 +1503,7 @@
    "body": "source_227",
    "layer": 227,
    "target_layer": "Activ",
-   "power_W": 0.00205361,
+   "power_W": 0.00141129,
    "method": "coarse",
    "footprint_um": [
     19.7,
@@ -1560,7 +1560,7 @@
    "body": "source_228",
    "layer": 228,
    "target_layer": "Activ",
-   "power_W": 0.000845123,
+   "power_W": 0.000790163,
    "method": "coarse",
    "footprint_um": [
     4.9,
@@ -1617,7 +1617,7 @@
    "body": "source_229",
    "layer": 229,
    "target_layer": "Activ",
-   "power_W": 0.000866793,
+   "power_W": 0.000862908,
    "method": "coarse",
    "footprint_um": [
     4.9,
@@ -1674,7 +1674,7 @@
    "body": "source_230",
    "layer": 230,
    "target_layer": "Activ",
-   "power_W": 0.000867776,
+   "power_W": 0.000806665,
    "method": "coarse",
    "footprint_um": [
     4.9,
@@ -1731,7 +1731,7 @@
    "body": "source_231",
    "layer": 231,
    "target_layer": "Activ",
-   "power_W": 0.000859042,
+   "power_W": 0.000844669,
    "method": "coarse",
    "footprint_um": [
     4.9,
@@ -1788,7 +1788,7 @@
    "body": "source_232",
    "layer": 232,
    "target_layer": "Activ",
-   "power_W": 0.00196696,
+   "power_W": 0.00248932,
    "method": "coarse",
    "footprint_um": [
     4.9,
@@ -1845,7 +1845,7 @@
    "body": "source_233",
    "layer": 233,
    "target_layer": "Activ",
-   "power_W": 0.00195804,
+   "power_W": 0.00229271,
    "method": "coarse",
    "footprint_um": [
     4.9,
@@ -1902,7 +1902,7 @@
    "body": "source_234",
    "layer": 234,
    "target_layer": "Activ",
-   "power_W": 0.00371017,
+   "power_W": 0.00427843,
    "method": "coarse",
    "footprint_um": [
     6.75,
@@ -1959,7 +1959,7 @@
    "body": "source_235",
    "layer": 235,
    "target_layer": "Activ",
-   "power_W": 0.0036591,
+   "power_W": 0.00422386,
    "method": "coarse",
    "footprint_um": [
     6.75,
@@ -2016,7 +2016,7 @@
    "body": "source_236",
    "layer": 236,
    "target_layer": "Activ",
-   "power_W": 0.00045816,
+   "power_W": 0.000458114,
    "method": "coarse",
    "footprint_um": [
     4.9,
@@ -2073,7 +2073,7 @@
    "body": "source_237",
    "layer": 237,
    "target_layer": "Activ",
-   "power_W": 0.00271786,
+   "power_W": 0.00262821,
    "method": "coarse",
    "footprint_um": [
     10.45,
@@ -2130,7 +2130,7 @@
    "body": "source_238",
    "layer": 238,
    "target_layer": "Activ",
-   "power_W": 0.00529035,
+   "power_W": 0.00468442,
    "method": "coarse",
    "footprint_um": [
     6.75,
@@ -2187,7 +2187,7 @@
    "body": "source_239",
    "layer": 239,
    "target_layer": "Activ",
-   "power_W": 0.00163607,
+   "power_W": 0.00158842,
    "method": "coarse",
    "footprint_um": [
     6.75,
@@ -2244,7 +2244,7 @@
    "body": "source_240",
    "layer": 240,
    "target_layer": "HEAT_TRANSISTOR",
-   "power_W": 0.000611204,
+   "power_W": 0.00019812,
    "method": "detailed",
    "mesh_size_um": 2.0,
    "device": "nmos@436800,278000",
@@ -2262,7 +2262,7 @@
    "body": "source_241",
    "layer": 241,
    "target_layer": "Activ",
-   "power_W": 0.00525814,
+   "power_W": 0.00462396,
    "method": "coarse",
    "footprint_um": [
     6.75,
@@ -2319,7 +2319,7 @@
    "body": "source_242",
    "layer": 242,
    "target_layer": "Activ",
-   "power_W": 0.00162304,
+   "power_W": 0.0016904,
    "method": "coarse",
    "footprint_um": [
     6.75,
@@ -2376,7 +2376,7 @@
    "body": "source_243",
    "layer": 243,
    "target_layer": "Activ",
-   "power_W": 0.0027072,
+   "power_W": 0.00250034,
    "method": "coarse",
    "footprint_um": [
     10.45,
@@ -2433,7 +2433,7 @@
    "body": "source_244",
    "layer": 244,
    "target_layer": "Activ",
-   "power_W": 0.00310483,
+   "power_W": 0.00269112,
    "method": "coarse",
    "footprint_um": [
     6.75,
@@ -2490,7 +2490,7 @@
    "body": "source_245",
    "layer": 245,
    "target_layer": "Activ",
-   "power_W": 0.00308118,
+   "power_W": 0.00258946,
    "method": "coarse",
    "footprint_um": [
     6.75,

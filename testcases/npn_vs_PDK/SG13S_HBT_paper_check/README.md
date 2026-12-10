@@ -1,5 +1,12 @@
 # Check against measurement: SG13S HBTs from the IHP paper
 
+**In short**
+
+- Our flow reproduces the measured thermal resistance of the two SG13S HBTs: 1 % and 6 % below the measurement, with
+  the mean temperature.
+- This is not an independent validation: the stackup's silicon conductivity was fitted to these same measurements,
+  in another simulator.
+
 ## The question
 
 The thermal conductivity of silicon in our stackup (83 W/m·K at 300 K) was fitted by IHP to measured thermal

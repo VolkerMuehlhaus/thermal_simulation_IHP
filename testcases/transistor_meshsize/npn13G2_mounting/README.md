@@ -1,5 +1,11 @@
 # npn13G2 in a coarse thermal model: thinned die, die attach, cooling from the top
 
+**In short**
+
+- `R_corr` does not depend on the mounting: unchanged within 0.2 % for silicon down to 20 µm and on a die attach,
+  and within 0.8 % under a pillar that is not wired to the transistor.
+- A via stack and pillar on the emitters (assumed geometry) make the method 3 % to 7 % too hot, the safe side.
+
 ## The question
 
 The coarse-model method of [`../npn13G2_coarse_model`](../npn13G2_coarse_model/README.md) replaces each transistor's

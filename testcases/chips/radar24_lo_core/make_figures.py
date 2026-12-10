@@ -1,9 +1,10 @@
 """Figures of the LO core test case (img/) and powers.csv, from the layout, the circuit runs (dc/) and the results
 of models/lo/lo_all and lo_nores.
 
-  powers.csv                 per device: its power at DC (dc/lo_dc.log) and in the running circuit (dc/lo_tran.log,
-                             and with the designer's post-layout and hybrid netlists: lo_post.log, lo_hyb.log)
-  dc/lo_tran_waves.csv       the last 0.4 ns of dc/lo_tran_waves.txt (ngspice's output, not in git), for lo_waves.png
+  powers.csv                 per device: its power at DC (dc/lo_dc.log) and in the running circuit, with the LVS
+                             netlist (lo_tran.log), the designer's post-layout netlist (lo_post.log) and hybrid
+                             netlist (lo_hyb.log, used in the models)
+  dc/lo_hyb_waves.csv       the last 0.4 ns of dc/lo_hyb_waves.txt (ngspice's output, not in git), for lo_waves.png
   img/lo_layout.png          the layout (thermal export), the device of highest power named in each cluster above 2 mW
   img/lo_probe.png           sketch: how the circuit run gets the power of one device
   img/lo_waves.png           the running circuit: VCO, divider output, supply current
@@ -63,17 +64,18 @@ def read_powers(log):
 
 
 def write_powers():
-    dc, tran = read_powers("lo_dc.log"), read_powers("lo_tran.log")
+    """powers.csv; returns the powers of the models (the hybrid netlist's)."""
+    dc, lvs = read_powers("lo_dc.log"), read_powers("lo_tran.log")
     post, hyb = read_powers("lo_post.log"), read_powers("lo_hyb.log")
     with open(os.path.join(HERE, "powers.csv"), "w", encoding="utf-8", newline="") as f:
-        f.write("# power per device of lo_core: at the DC operating point (dc/lo_dc.log); averaged over 4 ns of the "
-                "running circuit from the LVS netlist (dc/lo_tran.log, used in the models); the same with the "
-                "designer's post-layout netlist (dc/lo_post.log) and hybrid netlist (dc/lo_hyb.log)\n")
-        f.write("instance,device,parameters,P_dc_mW,P_running_mW,P_post_layout_mW,P_hybrid_mW\n")
-        for name, (device, par, p) in sorted(tran.items(), key=lambda item: -item[1][2]):
-            f.write(f"{name},{device},{par},{dc[name][2] * 1e3:.4f},{p * 1e3:.4f},{post[name][2] * 1e3:.4f},"
-                    f"{hyb[name][2] * 1e3:.4f}\n")
-    return tran
+        f.write("# power per device of lo_core: at the DC operating point (dc/lo_dc.log), and averaged over 4 ns of "
+                "the running circuit with the LVS netlist (dc/lo_tran.log), the designer's post-layout netlist "
+                "(dc/lo_post.log) and hybrid netlist (dc/lo_hyb.log, used in the models)\n")
+        f.write("instance,device,parameters,P_dc_mW,P_lvs_netlist_mW,P_post_layout_mW,P_hybrid_mW\n")
+        for name, (device, par, p) in sorted(hyb.items(), key=lambda item: -item[1][2]):
+            f.write(f"{name},{device},{par},{dc[name][2] * 1e3:.4f},{lvs[name][2] * 1e3:.4f},"
+                    f"{post[name][2] * 1e3:.4f},{p * 1e3:.4f}\n")
+    return hyb
 
 
 def style(ax):
@@ -151,16 +153,16 @@ def fig_probe():
 
 
 def waves():
-    """(t in ns from the start of the window, vd, vpll, icc in mA) of the last 0.4 ns; dc/lo_tran_waves.csv is
-    written from ngspice's lo_tran_waves.txt when that is there."""
-    small = os.path.join(DC, "lo_tran_waves.csv")
-    full = os.path.join(DC, "lo_tran_waves.txt")
+    """(t in ns from the start of the window, vd, vpll, icc in mA) of the last 0.4 ns; dc/lo_hyb_waves.csv is
+    written from ngspice's lo_hyb_waves.txt when that is there."""
+    small = os.path.join(DC, "lo_hyb_waves.csv")
+    full = os.path.join(DC, "lo_hyb_waves.txt")
     if os.path.isfile(full):
         rows = [[float(v) for v in line.split()] for line in open(full) if line.strip() and not line.lstrip().startswith("time")]
         t_end = rows[-1][0]
         rows = [r for r in rows if r[0] >= t_end - 0.4e-9]
         with open(small, "w", encoding="utf-8", newline="") as f:
-            f.write("# the last 0.4 ns of the transient run dc/lo_tran.cir: VCO tank voltage vcop - vcon, divider output "
+            f.write("# the last 0.4 ns of the transient run dc/lo_hyb.cir: VCO tank voltage vcop - vcon, divider output "
                     "across the two 50 ohm loads, supply current\n")
             f.write("t_s,v_vco_V,v_pll_V,i_cc_A\n")
             for r in rows:
@@ -248,7 +250,7 @@ def fig_compare(powers):
         return None
     names = {s["device"]: s["instance"] for s in thermal_map("lo_all")}
     rows = [(names[d], float(r["dT_device_mean_K"]), float(without[d]["dT_device_mean_K"]))
-            for d, r in both.items() if d in without and r.get("dT_device_mean_K") not in (None, "")]
+            for d, r in both.items() if d in without and r.get("method") == "coarse"]
     rows.sort(key=lambda r: r[1])
     with open(os.path.join(HERE, "transistors.csv"), "w", encoding="utf-8", newline="") as f:
         f.write("# device temperature rise (mean, K above the 298 K backside) of each npn13G2: all devices heated "

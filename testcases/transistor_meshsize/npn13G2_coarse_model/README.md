@@ -7,6 +7,15 @@ each transistor's temperature from such a coarse model anyway.
 
 The models, all results and how to repeat them: [DETAILS.md](DETAILS.md).
 
+**In short**
+
+- In a chip model, each npn13G2 becomes its `TRANS` rectangle as a heat source, and a fixed `R_corr` times its power
+  is added to that footprint's temperature.
+- `R_corr` comes from a table for Nx = 1 to 10, or from a formula: the transistor's own Rth minus the footprint's
+  half-space Rth times a mesh factor.
+- Heated transistors are within 0.8 % of the fine model in layouts as dense as a real LO core and PA.
+- In a real 60 GHz PA the method is 5 % to 6.5 % too hot (the safe side), because the wiring cools the transistor.
+
 ## The method
 
 1. **Footprint.** In the chip model, replace each transistor's heat bars by its `TRANS` rectangle (layer 26/0, drawn

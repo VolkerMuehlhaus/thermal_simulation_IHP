@@ -1,5 +1,14 @@
 # npn13G2: Rth and R_corr at real power and on a warm chip
 
+**In short**
+
+- Rth of the npn13G2 is 1.25 times higher at 85 °C and 1.4 times at 125 °C. A fixed `R_corr` is then 14 % to 30 %
+  too low.
+- The cure: a Kirchhoff transform of `P · R_corr` from the footprint's temperature, with a silicon share of 0.89. It
+  keeps heated transistors within 1 % (mean) and 3 % (peak) up to 125 °C and 3 mW per emitter.
+- The 1 mW per emitter of the `npn_vs_PDK` test cases already adds 2 % to 3 % to Rth; the coarse-model values are
+  for small power.
+
 ## The question
 
 The test cases in `npn_vs_PDK` compute the thermal resistance of the npn13G2 with 1 mW per emitter and the backside

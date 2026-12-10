@@ -12,7 +12,7 @@ Steps, each skipped when its output is there:
      fill_ground_holes, as the gds2palace MCP's simplify_layout runs it)
   4. models/lo/<model>/: the model folders (setupThermal's script writer)
 
-Models: lo_all, every device at its power in the running circuit (dc/lo_tran.log, see README.md); lo_nores, the
+Models: lo_all, every device at its power in the running circuit (dc/lo_hyb.log, see README.md); lo_nores, the
 transistors at the same powers, the resistors left out. device_heat_sources = 'coarse' at 2 um. lo_all_fine
 (the README's verification): lo_all with the mesh at every heated resistor that setupThermal sets, an eighth of
 the resistor's width (gds2palace's device data, detailed_mesh). The layouts and
@@ -45,7 +45,7 @@ FILES = {     # file in layout/: (path in the repo, SHA-256)
                       "987ec2b7215b957985be1446f5acade3ac101273d0b9d23146501449b823f798"),
     "lo_core_lvs.cdl": ("lo_core/layout/lo_core_lvs.cdl",
                         "da0b9249a231a3e9eba8a093a1cb50e1aa2dbbf0bcba050efa8dcf3827295431"),
-    # the designer's post-layout netlists, for the circuit runs dc/lo_post.cir and dc/lo_hyb.cir (README, verification)
+    # the designer's post-layout netlists, for the circuit runs dc/lo_post.cir and dc/lo_hyb.cir (README, step 2)
     "vco_locore_post.sp": ("phased_chip/blocks/vco_locore_post.sp",
                            "ed7d6b0358046ec919009b57c2ffa1c5a5652e042ad9c0bc369c37cd0021592f"),
     "vco_locore_hyb.sp": ("phased_chip/blocks/vco_locore_hyb.sp",
@@ -54,7 +54,7 @@ FILES = {     # file in layout/: (path in the repo, SHA-256)
 DESIGN = os.path.join(LAYOUT, "lo_core.gds")
 LVSDB = os.path.join(LAYOUT, "lo_core.lvsdb")
 STACKUP = os.path.join(HERE, "SG13G2_FEM_200um.xml")      # with field oxide (../../sio2_thermalcond), 200 um wafer
-POWERS = os.path.join(HERE, "dc", "lo_tran.log")          # POWER <instance> <device> <parameters> <W>
+POWERS = os.path.join(HERE, "dc", "lo_hyb.log")           # POWER <instance> <device> <parameters> <W>
 
 T_BACKSIDE = 298.0           # K
 H = 2.0                      # um, mesh size at the heat sources
@@ -98,7 +98,7 @@ def get_design():
 
 
 def powers():
-    """{instance name in upper case (as the LVS database has it): W} from the POWER lines of dc/lo_tran.log."""
+    """{instance name in upper case (as the LVS database has it): W} from the POWER lines of dc/lo_hyb.log."""
     result = {}
     with open(POWERS, encoding="utf-8") as f:
         for line in f:

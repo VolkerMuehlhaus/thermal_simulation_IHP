@@ -1,5 +1,13 @@
 # Resistors: field oxide only under the resistor instead of everywhere
 
+**In short**
+
+- Field oxide only under the resistors, 2 µm beyond them, gives the same resistor Rth as field oxide everywhere:
+  within 0.5 % for every size, type and wiring here.
+- The thermal models get a few percent smaller, and a layout without resistors has no field oxide at all, so EM
+  models are as large and as fast as without it.
+- The PDK comparison of `../Rth_vs_PDK` holds for this stackup as it is.
+
 ## The question
 
 `../Rth_vs_PDK` gave the field oxide below the polysilicon its own conductivity, 1.4 W/(m K) against 1.1 W/(m K) in

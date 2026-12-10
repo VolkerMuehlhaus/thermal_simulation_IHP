@@ -20,9 +20,9 @@ import urllib.request
 import zipfile
 
 REPO = "VolkerMuehlhaus/thermal_simulation_IHP"
-RELEASE_TAG = "lo-core-full-run-2026-12-10"
+RELEASE_TAG = "lo-core-full-run-2026-12-10-hybrid"
 ASSET = "lo_core_full_run.zip"
-SHA256 = "7790925d5a3b10c850f66f678f30f86a87ab3efa5e4248b8da01926bca5d1e8c"
+SHA256 = "a848c50d2f6c592add58f502bfd0020037c86fd3c09d10ee9132c42b916397d4"
 HERE = os.path.dirname(os.path.abspath(__file__))
 TARGET = os.path.join(HERE, "models", "lo")              # the archive holds the folders lo_all/ and lo_nores/
 

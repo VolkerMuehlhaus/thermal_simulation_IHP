@@ -4,6 +4,14 @@ A test case for thermal models of whole chips: a real tape-out with 24 heated tr
 1.6 × 1.13 mm, at its design power. It is meant to be reused. When a tool or a method changes, this chip shows
 whether a whole tape-out still meshes, solves, and gives each device a temperature.
 
+**In short**
+
+- A whole tape-out meshes, solves and gives each device a temperature, with the coarse device models: 408,741 nodes,
+  10 minutes for mesh and solve on Linux.
+- At the design power (31 mW per npn13G2, from a DC run of one stage) the 24 transistors run 49 to 50 K above the
+  backside.
+- The full run (meshes and result field) is a release asset: `python get_full_run.py`.
+
 ## The design
 
 `FMD_QNC_Stacked_180GHz_PA` from IHP's open tape-outs of the FMD-QNC project
