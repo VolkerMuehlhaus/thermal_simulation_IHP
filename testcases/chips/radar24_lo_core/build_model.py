@@ -21,8 +21,8 @@ python ../../../run_models.py models/lo/*
 
 Run with the palace venv:  python build_model.py
 Needs KLayout with the klayout_em_export package (with the thermal export's resistors option) and PDK_ROOT (see
-SETUP.md in the repo root), setupEM 0.22.0 or newer, gds2palace with util_thermal_devices (branch coarse-thermal
-until its release), and gds2palace_mcp with gds_prepare_for_EM newer than 1.10.0.
+SETUP.md in the repo root), setupEM 0.22.0 or newer, gds2palace 0.14.0 or newer (util_thermal_devices),
+and gds2palace_mcp with gds_prepare_for_EM newer than 1.10.0.
 """
 import hashlib
 import json
