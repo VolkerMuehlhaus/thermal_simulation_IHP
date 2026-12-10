@@ -93,8 +93,8 @@ current of the designer's whole testbench (`phased_chip/quick_lopost.py`): the L
 drivers, two PA drivers, two PAs, four LNAs and four mixers on one supply. There is no figure for the LO core
 alone to compare with. The divider output is specified at −7.1 dBm or more at the worst corner; this run gives
 about −2 dBm per side at the typical corner. The VCO frequency is 30.8 GHz instead of 24.0 to 24.25 GHz, since
-the LVS netlist has no wiring: the designer adds the inductance and capacitance of the tank's routes in a
-post-layout netlist (`phased_chip/lo_post.py`), which this run does not use. See Limits.
+the LVS netlist has no wiring. The last section repeats the run with the designer's post-layout netlists, which
+bring the VCO to 24.2 GHz, and compares the powers.
 
 ## Step 3: Where the power is
 
@@ -227,9 +227,10 @@ code:
 
 - **The powers are of the block alone.** The RX and TX LO outputs are open; on the chip they drive the channel
   and PA drivers. The pre-drivers' power may differ with their loads.
-- **No wiring in the circuit run.** The VCO runs at 30.8 GHz instead of 24 GHz, and the divider is clocked that
-  much faster. The designer's post-layout netlist adds the routes; it was not used, since its device names would
-  have to be mapped back to the LVS names.
+- **No wiring in the circuit run behind the models.** The VCO runs at 30.8 GHz instead of 24 GHz, and the
+  divider is clocked that much faster. With the designer's final netlist (verification section) the block takes
+  4 % less power, and five resistors of the pre-drivers and the divider driver take 33 to 57 % less. The models
+  were not rebuilt with those powers.
 - **Typical corner, 27 °C.** The circuit simulation does not know the temperatures of this model.
 - **Resistor temperatures are not validated against measurement.** In `lo_all` the mesh is also too coarse for
   them (2 µm on resistors 0.5 to 16 µm wide); see the verification section for the fine mesh and the PDK's
@@ -265,12 +266,14 @@ from the netlist that `build_model.py` downloads:
 ```bash
 python dc/make_dc.py layout/lo_core_lvs.cdl dc/lo_dc.cir
 python dc/make_tran.py layout/lo_core_lvs.cdl dc/lo_tran.cir
+python dc/make_post.py layout/vco_locore_post.sp dc/lo_post.cir     # verification: the post-layout netlists
+python dc/make_post.py layout/vco_locore_hyb.sp dc/lo_hyb.cir
 cd dc
 docker run --rm -v $PWD:/work -w /work --entrypoint bash hpretl/iic-osic-tools:latest -lc "ngspice -b lo_dc.cir" > lo_dc.log
 docker run --rm -v $PWD:/work -w /work --entrypoint bash hpretl/iic-osic-tools:latest -lc "ngspice -b lo_tran.cir" | grep -v "Reference value" > lo_tran.log
 ```
 
-The transient takes about 1.5 minutes and also writes `lo_tran_waves.txt` (the waveforms; `make_figures.py`
+`lo_post.cir` and `lo_hyb.cir` run the same way as `lo_tran.cir`. The transient takes about 1.5 minutes and also writes `lo_tran_waves.txt` (the waveforms; `make_figures.py`
 keeps their last 0.4 ns in `lo_tran_waves.csv`).
 
 | File | Content |
@@ -278,7 +281,8 @@ keeps their last 0.4 ns in `lo_tran_waves.csv`).
 | `build_model.py` | download, exports, fill, model folders |
 | `dc/make_dc.py`, `dc/make_tran.py` | the deck generators: LVS netlist to ngspice deck with a current meter per device lead |
 | `dc/lo_dc.cir`, `.log`, `dc/lo_tran.cir`, `.log`, `dc/lo_tran_waves.csv` | the two circuit runs |
-| `powers.csv` | power per device, at DC and running |
+| `dc/make_post.py`, `dc/lo_post.cir`, `.log`, `dc/lo_hyb.cir`, `.log` | verification: the runs with the designer's post-layout and hybrid netlists |
+| `powers.csv` | power per device: at DC, running (in the models), and with the two post-layout netlists |
 | `make_figures.py`, `img/`, `transistors.csv` | the figures, and the device temperature rise per transistor in both models |
 | `resistors.csv` | per resistor: power, the PDK model's Rth and rise, the simulated rise at 2 µm and with the fine mesh |
 | `get_full_run.py` | downloads the full run (meshes, result fields) from the release |
@@ -341,11 +345,50 @@ What the two checks say:
   1.27 for 1 × 4 and 4 × 4 µm. Short resistors lose much of their heat through their contacts into the metal,
   which a model with only area and perimeter terms does not have.
 - **Either way the VCO tail resistor is far too hot** in this operating point: 158 K (simulation) to 233 K (PDK)
-  above the backside on average. Its power is the uncertain part: 5.7 mW with the VCO running without wiring
-  parasitics at 30.8 GHz, 2.7 mW at DC (see Limits). At the DC power the same Rth values give 74 to 108 K.
+  above the backside on average. Its power was the open point, since the circuit run behind the models has no
+  wiring. The next check settles it.
 
 Two things to keep in mind. The simulated rise is above the backside and contains the heat of the neighbours
 (the transistors' footprints nearby rise 1 to 9 K); the PDK value is the resistor's own heating only. And
 neither is a measurement.
 
 `lo_all_fine` is not in the full-run archive (806 MB); git has its model and small results.
+
+### The powers with the designer's post-layout netlists
+
+The models use powers from the LVS netlist, which has no wiring, and the VCO ran at 30.8 GHz. The designer has
+two netlists with wiring, with the same device names (`phased_chip/blocks/` of the design's repository):
+
+- `vco_locore_post.sp`: the LVS netlist plus the inductance, resistance and capacitance of every significant
+  route.
+- `vco_locore_hyb.sp`, the designer's final model: the routes' inductance and resistance, with the capacitances
+  of a KLayout-PEX extraction.
+
+`dc/make_post.py` puts the same current meters into them; supplies, loads and averaging are as in step 2
+(`dc/lo_post.cir`, `dc/lo_hyb.cir` and their logs). `powers.csv` has all four powers per device.
+
+| Circuit run | VCO frequency | Supply current | Power in the devices | Share of the resistors | `Rvco_tail` |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| DC operating point | (at rest) | 57.5 mA | 143.7 mW | 27 % | 2.65 mW |
+| LVS netlist, running (in the models) | 30.8 GHz | 63.4 mA | 154.9 mW | 38 % | 5.70 mW |
+| Post-layout netlist, running | 27.6 GHz | 53.9 mA | 133.5 mW | 35 % | 6.17 mW |
+| Hybrid netlist, running | 24.2 GHz | 60.2 mA | 148.2 mW | 35 % | 5.95 mW |
+
+- **The hybrid netlist lands in the design's band:** 24.17 GHz, the divider at 6.04 GHz. This is the operating
+  point to trust.
+- **`Rvco_tail` keeps its power:** 5.95 mW against 5.70 mW in the models, in all three running circuits about
+  6 mW. It is more than twice the DC value because the oscillation lifts the tail node: 1.0 V across the resistor
+  on average. With the thermal resistances above, 5.95 mW give 165 K (simulation, fine mesh) to 243 K (PDK) on
+  average over its body. The hot resistor is not an artefact of the missing wiring.
+- **The `Ref` resistors go up a little:** 6.1 to 6.2 mW against 5.4 mW, 12 to 13 % more.
+- **Five resistors go down a lot:** `RPRX_t`, `RPTX_t`, `RDDV_t`, `RDDV_d1` and `RDDV_d2` (tail and load
+  resistors of the pre-drivers and of the divider driver, by their names) take 33 to 57 % less than in the
+  models, close to their DC values. Their temperatures in the tables above are too high by about that much:
+  `RPRX_t` 70 K instead of 104 K with the fine mesh.
+- **The transistors change by up to 0.8 mW** each, in both directions; their total is the same (96.4 against
+  95.9 mW).
+- **The conclusions stand:** the resistors carry 35 % instead of 38 % of the power, and the hottest spot of the
+  block is still the VCO's tail resistor.
+
+The models were not rebuilt with the hybrid powers; that would change every number of steps 3 to 5 a little and
+the full-run archive.

@@ -1,0 +1,1031 @@
+* LO core of the 24 GHz radar chip (nySe08/radar-chip-24ghz, phased_chip/blocks/vco_locore_hyb.sp), transient; made by make_post.py
+.lib /foss/pdks/ihp-sg13g2/libs.tech/ngspice/models/cornerHBT.lib hbt_typ
+.lib /foss/pdks/ihp-sg13g2/libs.tech/ngspice/models/cornerRES.lib res_typ
+.lib /foss/pdks/ihp-sg13g2/libs.tech/ngspice/models/cornerMOSlv.lib mos_tt
+.lib /foss/pdks/ihp-sg13g2/libs.tech/ngspice/models/cornerMOShv.lib mos_tt
+.lib /foss/pdks/ihp-sg13g2/libs.tech/ngspice/models/cornerCAP.lib cap_typ
+.temp 27
+.options reltol=1e-4
+Vcc vcc 0 2.5
+Vtune vtune 0 1.25
+Vbsel bsel 0 0.0
+Cx1 pllp pllp_x 10p
+Rx1 pllp_x 0 50
+Cx2 plln plln_x 10p
+Rx2 plln_x 0 50
+.subckt varwrap g1 vtune g2 NX=10
+XV1 g1 vtune g2 0 sg13_hv_svaricap l=0.3u w=9.74u Nx={NX}
+.ends varwrap
+LLvcoa vcc lvco_ma 169p
+RLvcoa lvco_ma vcop_l 1.11
+LLvcob vcc lvco_mb 169p
+RLvcob lvco_mb vcon_l 1.11
+CLvcop vcop vcon 3.1f
+XCvco_cv1 vcop_cv vco_g1 0 cap_rfcmim w=16u l=16u
+XCvco_cv2 vcon_cv vco_g2 0 cap_rfcmim w=16u l=16u
+Vi_Rvco_g1 vco_vgb Rvco_g1_a 0
+XRvco_g1 Rvco_g1_a vco_g1 0 rhigh w=1u l=7.0u
+Vi_Rvco_g2 vco_vgb Rvco_g2_a 0
+XRvco_g2 Rvco_g2_a vco_g2 0 rhigh w=1u l=7.0u
+Vi_Rvco_gb1 vcc Rvco_gb1_a 0
+XRvco_gb1 Rvco_gb1_a vco_vgb 0 rhigh w=1u l=13.3u
+Vi_Rvco_gb2 vco_vgb Rvco_gb2_a 0
+XRvco_gb2 Rvco_gb2_a 0 0 rhigh w=1u l=13.3u
+XCvco_gb vco_vgb 0 0 cap_rfcmim w=33u l=33u
+XCvco_var vco_g1 vtune vco_g2 varwrap NX=7
+XCbs_1 vcop_bs bs_s1 0 cap_rfcmim w=4.5u l=4.5u
+XCbs_2 vcon_bs bs_s2 0 cap_rfcmim w=4.5u l=4.5u
+Vd_Mbs bs_s1 Mbs_d 0
+XMbs Mbs_d bs_g bs_s2 0 sg13_lv_nmos w=24u l=0.13u ng=12
+Vi_Rbs_1 bs_s1 Rbs_1_a 0
+XRbs_1 Rbs_1_a 0 0 rhigh w=1u l=14.0u
+Vi_Rbs_2 bs_s2 Rbs_2_a 0
+XRbs_2 Rbs_2_a 0 0 rhigh w=1u l=14.0u
+Vi_Rbs_g bsel Rbs_g_a 0
+XRbs_g Rbs_g_a bs_g 0 rhigh w=1u l=14.0u
+Vc_Qvco_6 vcop Qvco_6_c 0
+Vb_Qvco_6 vco_b6 Qvco_6_b 0
+XQvco_6 Qvco_6_c Qvco_6_b vco_tail 0 npn13G2 Nx=4
+Vc_Qvco_7 vcon Qvco_7_c 0
+Vb_Qvco_7 vco_b7 Qvco_7_b 0
+XQvco_7 Qvco_7_c Qvco_7_b vco_tail 0 npn13G2 Nx=4
+XCvco_b6 vcon_cb vco_b6 0 cap_rfcmim w=9u l=9u
+XCvco_b7 vcop_cb vco_b7 0 cap_rfcmim w=9u l=9u
+Vi_Rvco_b6 vco_vbb Rvco_b6_a 0
+XRvco_b6 Rvco_b6_a vco_b6 0 rppd w=1u l=7.47u
+Vi_Rvco_b7 vco_vbb Rvco_b7_a 0
+XRvco_b7 Rvco_b7_a vco_b7 0 rppd w=1u l=7.47u
+Vi_Rvco_bb1 vcc Rvco_bb1_a 0
+XRvco_bb1 Rvco_bb1_a vco_vbb 0 rppd w=1u l=15.21u
+Vi_Rvco_bb2 vco_vbb Rvco_bb2_a 0
+XRvco_bb2 Rvco_bb2_a 0 0 rppd w=1u l=22.95u
+XCvco_bb vco_vbb 0 0 cap_rfcmim w=33u l=33u
+Vi_Rvco_tail vco_tail Rvco_tail_a 0
+XRvco_tail Rvco_tail_a 0 0 rppd w=2u l=1.03u
+Vc_Qef_1 vcc Qef_1_c 0
+Vb_Qef_1 vcop_e Qef_1_b 0
+XQef_1 Qef_1_c Qef_1_b efp 0 npn13G2 Nx=2
+Vc_Qef_2 vcc Qef_2_c 0
+Vb_Qef_2 vcon_e Qef_2_b 0
+XQef_2 Qef_2_c Qef_2_b efn 0 npn13G2 Nx=2
+Vi_Ref_1 efp Ref_1_a 0
+XRef_1 Ref_1_a 0 0 rppd w=2u l=5.15u
+Vi_Ref_2 efn Ref_2_a 0
+XRef_2 Ref_2_a 0 0 rppd w=2u l=5.15u
+XCPRX_i1 efp_rx prx_b1 0 cap_rfcmim w=12u l=12u
+XCPRX_i2 efn_rx prx_b2 0 cap_rfcmim w=12u l=12u
+Vi_RPRX_v1 vcc RPRX_v1_a 0
+XRPRX_v1 RPRX_v1_a prx_vbd 0 rppd w=1u l=17.53u
+Vi_RPRX_v2 prx_vbd RPRX_v2_a 0
+XRPRX_v2 RPRX_v2_a 0 0 rppd w=1u l=20.63u
+XCPRX_vb prx_vbd 0 0 cap_rfcmim w=33u l=33u
+Vi_RPRX_b1 prx_vbd RPRX_b1_a 0
+XRPRX_b1 RPRX_b1_a prx_b1 0 rppd w=1u l=19.08u
+Vi_RPRX_b2 prx_vbd RPRX_b2_a 0
+XRPRX_b2 RPRX_b2_a prx_b2 0 rppd w=1u l=19.08u
+Vc_QPRX_a prx_dp QPRX_a_c 0
+Vb_QPRX_a prx_b1 QPRX_a_b 0
+XQPRX_a QPRX_a_c QPRX_a_b prx_t 0 npn13G2 Nx=2
+Vc_QPRX_b prx_dn QPRX_b_c 0
+Vb_QPRX_b prx_b2 QPRX_b_b 0
+XQPRX_b QPRX_b_c QPRX_b_b prx_t 0 npn13G2 Nx=2
+Vi_RPRX_t prx_t RPRX_t_a 0
+XRPRX_t RPRX_t_a 0 0 rppd w=2u l=0.53u
+LLPRXa vcc lprx_ma 257.5p
+RLPRXa lprx_ma prx_dnl 3.63
+LLPRXb vcc lprx_mb 257.5p
+RLPRXb lprx_mb prx_dpl 3.63
+CLPRXp prx_dn prx_dp 8.2f
+Vi_RPRX_d1 vcc RPRX_d1_a 0
+XRPRX_d1 RPRX_d1_a prx_dp 0 rppd w=2u l=2.83u
+Vi_RPRX_d2 vcc RPRX_d2_a 0
+XRPRX_d2 RPRX_d2_a prx_dn 0 rppd w=2u l=2.83u
+XCPRX_c1 prx_dpc rxlop_c 0 cap_rfcmim w=12u l=12u
+XCPRX_c2 prx_dnc rxlon_c 0 cap_rfcmim w=12u l=12u
+Vi_Rbl_r1 rxlop Rbl_r1_a 0
+XRbl_r1 Rbl_r1_a 0 0 rhigh w=1u l=14.0u
+Vi_Rbl_r2 rxlon Rbl_r2_a 0
+XRbl_r2 Rbl_r2_a 0 0 rhigh w=1u l=14.0u
+XCPTX_i1 efp_tx ptx_b1 0 cap_rfcmim w=12u l=12u
+XCPTX_i2 efn_tx ptx_b2 0 cap_rfcmim w=12u l=12u
+Vi_RPTX_v1 vcc RPTX_v1_a 0
+XRPTX_v1 RPTX_v1_a ptx_vbd 0 rppd w=1u l=17.53u
+Vi_RPTX_v2 ptx_vbd RPTX_v2_a 0
+XRPTX_v2 RPTX_v2_a 0 0 rppd w=1u l=20.63u
+XCPTX_vb ptx_vbd 0 0 cap_rfcmim w=33u l=33u
+Vi_RPTX_b1 ptx_vbd RPTX_b1_a 0
+XRPTX_b1 RPTX_b1_a ptx_b1 0 rppd w=1u l=19.08u
+Vi_RPTX_b2 ptx_vbd RPTX_b2_a 0
+XRPTX_b2 RPTX_b2_a ptx_b2 0 rppd w=1u l=19.08u
+Vc_QPTX_a ptx_dp QPTX_a_c 0
+Vb_QPTX_a ptx_b1 QPTX_a_b 0
+XQPTX_a QPTX_a_c QPTX_a_b ptx_t 0 npn13G2 Nx=2
+Vc_QPTX_b ptx_dn QPTX_b_c 0
+Vb_QPTX_b ptx_b2 QPTX_b_b 0
+XQPTX_b QPTX_b_c QPTX_b_b ptx_t 0 npn13G2 Nx=2
+Vi_RPTX_t ptx_t RPTX_t_a 0
+XRPTX_t RPTX_t_a 0 0 rppd w=2u l=1.15u
+LLPTXa vcc lptx_ma 345p
+RLPTXa lptx_ma ptx_dpl 5.13
+LLPTXb vcc lptx_mb 345p
+RLPTXb lptx_mb ptx_dnl 5.13
+CLPTXp ptx_dp ptx_dn 11.6f
+Vi_RPTX_d1 vcc RPTX_d1_a 0
+XRPTX_d1 RPTX_d1_a ptx_dp 0 rppd w=2u l=2.83u
+Vi_RPTX_d2 vcc RPTX_d2_a 0
+XRPTX_d2 RPTX_d2_a ptx_dn 0 rppd w=2u l=2.83u
+XCPTX_c1 ptx_dpc txlop_c 0 cap_rfcmim w=12u l=12u
+XCPTX_c2 ptx_dnc txlon_c 0 cap_rfcmim w=12u l=12u
+Vi_Rbl_t1 txlop Rbl_t1_a 0
+XRbl_t1 Rbl_t1_a 0 0 rhigh w=1u l=14.0u
+Vi_Rbl_t2 txlon Rbl_t2_a 0
+XRbl_t2 Rbl_t2_a 0 0 rhigh w=1u l=14.0u
+XCDDV_i1 efp_dv ddv_b1 0 cap_rfcmim w=12u l=12u
+XCDDV_i2 efn_dv ddv_b2 0 cap_rfcmim w=12u l=12u
+Vi_RDDV_v1 vcc RDDV_v1_a 0
+XRDDV_v1 RDDV_v1_a ddv_vbd 0 rppd w=1u l=17.53u
+Vi_RDDV_v2 ddv_vbd RDDV_v2_a 0
+XRDDV_v2 RDDV_v2_a 0 0 rppd w=1u l=20.63u
+XCDDV_vb ddv_vbd 0 0 cap_rfcmim w=33u l=33u
+Vi_RDDV_b1 ddv_vbd RDDV_b1_a 0
+XRDDV_b1 RDDV_b1_a ddv_b1 0 rppd w=1u l=19.08u
+Vi_RDDV_b2 ddv_vbd RDDV_b2_a 0
+XRDDV_b2 RDDV_b2_a ddv_b2 0 rppd w=1u l=19.08u
+Vc_QDDV_a ddv_dp QDDV_a_c 0
+Vb_QDDV_a ddv_b1 QDDV_a_b 0
+XQDDV_a QDDV_a_c QDDV_a_b ddv_t 0 npn13G2 Nx=2
+Vc_QDDV_b ddv_dn QDDV_b_c 0
+Vb_QDDV_b ddv_b2 QDDV_b_b 0
+XQDDV_b QDDV_b_c QDDV_b_b ddv_t 0 npn13G2 Nx=2
+Vi_RDDV_t ddv_t RDDV_t_a 0
+XRDDV_t RDDV_t_a 0 0 rppd w=4u l=1.0u
+Vi_RDDV_d1 vcc RDDV_d1_a 0
+XRDDV_d1 RDDV_d1_a ddv_dp 0 rppd w=2u l=0.89u
+Vi_RDDV_d2 vcc RDDV_d2_a 0
+XRDDV_d2 RDDV_d2_a ddv_dn 0 rppd w=2u l=0.89u
+XCDDV_c1 ddv_dpc ckp_c 0 cap_rfcmim w=12u l=12u
+XCDDV_c2 ddv_dnc ckn_c 0 cap_rfcmim w=12u l=12u
+Vi_Rdiv_ref vcc Rdiv_ref_a 0
+XRdiv_ref Rdiv_ref_a div_vbt 0 rppd w=1u l=9.5u
+Vc_Qdiv_br div_vbt Qdiv_br_c 0
+Vb_Qdiv_br div_vbt Qdiv_br_b 0
+XQdiv_br Qdiv_br_c Qdiv_br_b div_ebr 0 npn13G2 Nx=1
+Vi_Rdiv_ebr div_ebr Rdiv_ebr_a 0
+XRdiv_ebr Rdiv_ebr_a 0 0 rppd w=2u l=2.05u
+XCdiv_bt div_vbt 0 0 cap_rfcmim w=25u l=25u
+Vi_Rdiv_k1 vcc Rdiv_k1_a 0
+XRdiv_k1 Rdiv_k1_a div_vck 0 rppd w=1u l=15.21u
+Vi_Rdiv_k2 div_vck Rdiv_k2_a 0
+XRdiv_k2 Rdiv_k2_a 0 0 rppd w=1u l=22.95u
+XCdiv_k div_vck 0 0 cap_rfcmim w=33u l=33u
+Vi_Rdiv_ck1 div_vck Rdiv_ck1_a 0
+XRdiv_ck1 Rdiv_ck1_a div_ckp 0 rppd w=1u l=7.47u
+Vi_Rdiv_ck2 div_vck Rdiv_ck2_a 0
+XRdiv_ck2 Rdiv_ck2_a div_ckn 0 rppd w=1u l=7.47u
+Vi_RDM1_lp vcc RDM1_lp_a 0
+XRDM1_lp RDM1_lp_a m1q 0 rppd w=4u l=1.11u
+Vi_RDM1_ln vcc RDM1_ln_a 0
+XRDM1_ln RDM1_ln_a m1qb 0 rppd w=4u l=1.11u
+Vc_QDM1_d1 m1qb QDM1_d1_c 0
+Vb_QDM1_d1 s1qb QDM1_d1_b 0
+XQDM1_d1 QDM1_d1_c QDM1_d1_b dm1_ed 0 npn13G2 Nx=1
+Vc_QDM1_d2 m1q QDM1_d2_c 0
+Vb_QDM1_d2 s1q QDM1_d2_b 0
+XQDM1_d2 QDM1_d2_c QDM1_d2_b dm1_ed 0 npn13G2 Nx=1
+Vc_QDM1_h1 m1qb QDM1_h1_c 0
+Vb_QDM1_h1 m1q QDM1_h1_b 0
+XQDM1_h1 QDM1_h1_c QDM1_h1_b dm1_eh 0 npn13G2 Nx=1
+Vc_QDM1_h2 m1q QDM1_h2_c 0
+Vb_QDM1_h2 m1qb QDM1_h2_b 0
+XQDM1_h2 QDM1_h2_c QDM1_h2_b dm1_eh 0 npn13G2 Nx=1
+Vc_QDM1_c1 dm1_ed QDM1_c1_c 0
+Vb_QDM1_c1 div_ckp QDM1_c1_b 0
+XQDM1_c1 QDM1_c1_c QDM1_c1_b dm1_et 0 npn13G2 Nx=1
+Vc_QDM1_c2 dm1_eh QDM1_c2_c 0
+Vb_QDM1_c2 div_ckn QDM1_c2_b 0
+XQDM1_c2 QDM1_c2_c QDM1_c2_b dm1_et 0 npn13G2 Nx=1
+Vc_QDM1_t dm1_et QDM1_t_c 0
+Vb_QDM1_t div_vbt QDM1_t_b 0
+XQDM1_t QDM1_t_c QDM1_t_b dm1_etr 0 npn13G2 Nx=9
+Vi_RDM1_e dm1_etr RDM1_e_a 0
+XRDM1_e RDM1_e_a 0 0 rppd w=8u l=0.75u
+Vi_RDS1_lp vcc RDS1_lp_a 0
+XRDS1_lp RDS1_lp_a s1q 0 rppd w=4u l=1.11u
+Vi_RDS1_ln vcc RDS1_ln_a 0
+XRDS1_ln RDS1_ln_a s1qb 0 rppd w=4u l=1.11u
+Vc_QDS1_d1 s1qb QDS1_d1_c 0
+Vb_QDS1_d1 m1q QDS1_d1_b 0
+XQDS1_d1 QDS1_d1_c QDS1_d1_b ds1_ed 0 npn13G2 Nx=1
+Vc_QDS1_d2 s1q QDS1_d2_c 0
+Vb_QDS1_d2 m1qb QDS1_d2_b 0
+XQDS1_d2 QDS1_d2_c QDS1_d2_b ds1_ed 0 npn13G2 Nx=1
+Vc_QDS1_h1 s1qb QDS1_h1_c 0
+Vb_QDS1_h1 s1q QDS1_h1_b 0
+XQDS1_h1 QDS1_h1_c QDS1_h1_b ds1_eh 0 npn13G2 Nx=1
+Vc_QDS1_h2 s1q QDS1_h2_c 0
+Vb_QDS1_h2 s1qb QDS1_h2_b 0
+XQDS1_h2 QDS1_h2_c QDS1_h2_b ds1_eh 0 npn13G2 Nx=1
+Vc_QDS1_c1 ds1_ed QDS1_c1_c 0
+Vb_QDS1_c1 div_ckn QDS1_c1_b 0
+XQDS1_c1 QDS1_c1_c QDS1_c1_b ds1_et 0 npn13G2 Nx=1
+Vc_QDS1_c2 ds1_eh QDS1_c2_c 0
+Vb_QDS1_c2 div_ckp QDS1_c2_b 0
+XQDS1_c2 QDS1_c2_c QDS1_c2_b ds1_et 0 npn13G2 Nx=1
+Vc_QDS1_t ds1_et QDS1_t_c 0
+Vb_QDS1_t div_vbt QDS1_t_b 0
+XQDS1_t QDS1_t_c QDS1_t_b ds1_etr 0 npn13G2 Nx=9
+Vi_RDS1_e ds1_etr RDS1_e_a 0
+XRDS1_e RDS1_e_a 0 0 rppd w=8u l=0.75u
+XCdiv_c1 s1q c2p 0 cap_rfcmim w=8u l=8u
+XCdiv_c2 s1qb c2n 0 cap_rfcmim w=8u l=8u
+Vi_Rdiv_b1 div_vck Rdiv_b1_a 0
+XRdiv_b1 Rdiv_b1_a c2p 0 rppd w=1u l=19.08u
+Vi_Rdiv_b2 div_vck Rdiv_b2_a 0
+XRdiv_b2 Rdiv_b2_a c2n 0 rppd w=1u l=19.08u
+Vi_RDM2_lp vcc RDM2_lp_a 0
+XRDM2_lp RDM2_lp_a m2q 0 rppd w=2u l=0.76u
+Vi_RDM2_ln vcc RDM2_ln_a 0
+XRDM2_ln RDM2_ln_a m2qb 0 rppd w=2u l=0.76u
+Vc_QDM2_d1 m2qb QDM2_d1_c 0
+Vb_QDM2_d1 s2qb QDM2_d1_b 0
+XQDM2_d1 QDM2_d1_c QDM2_d1_b dm2_ed 0 npn13G2 Nx=1
+Vc_QDM2_d2 m2q QDM2_d2_c 0
+Vb_QDM2_d2 s2q QDM2_d2_b 0
+XQDM2_d2 QDM2_d2_c QDM2_d2_b dm2_ed 0 npn13G2 Nx=1
+Vc_QDM2_h1 m2qb QDM2_h1_c 0
+Vb_QDM2_h1 m2q QDM2_h1_b 0
+XQDM2_h1 QDM2_h1_c QDM2_h1_b dm2_eh 0 npn13G2 Nx=1
+Vc_QDM2_h2 m2q QDM2_h2_c 0
+Vb_QDM2_h2 m2qb QDM2_h2_b 0
+XQDM2_h2 QDM2_h2_c QDM2_h2_b dm2_eh 0 npn13G2 Nx=1
+Vc_QDM2_c1 dm2_ed QDM2_c1_c 0
+Vb_QDM2_c1 c2p QDM2_c1_b 0
+XQDM2_c1 QDM2_c1_c QDM2_c1_b dm2_et 0 npn13G2 Nx=1
+Vc_QDM2_c2 dm2_eh QDM2_c2_c 0
+Vb_QDM2_c2 c2n QDM2_c2_b 0
+XQDM2_c2 QDM2_c2_c QDM2_c2_b dm2_et 0 npn13G2 Nx=1
+Vc_QDM2_t dm2_et QDM2_t_c 0
+Vb_QDM2_t div_vbt QDM2_t_b 0
+XQDM2_t QDM2_t_c QDM2_t_b dm2_etr 0 npn13G2 Nx=6
+Vi_RDM2_e dm2_etr RDM2_e_a 0
+XRDM2_e RDM2_e_a 0 0 rppd w=8u l=1.28u
+Vi_RDS2_lp vcc RDS2_lp_a 0
+XRDS2_lp RDS2_lp_a s2q 0 rppd w=2u l=0.76u
+Vi_RDS2_ln vcc RDS2_ln_a 0
+XRDS2_ln RDS2_ln_a s2qb 0 rppd w=2u l=0.76u
+Vc_QDS2_d1 s2qb QDS2_d1_c 0
+Vb_QDS2_d1 m2q QDS2_d1_b 0
+XQDS2_d1 QDS2_d1_c QDS2_d1_b ds2_ed 0 npn13G2 Nx=1
+Vc_QDS2_d2 s2q QDS2_d2_c 0
+Vb_QDS2_d2 m2qb QDS2_d2_b 0
+XQDS2_d2 QDS2_d2_c QDS2_d2_b ds2_ed 0 npn13G2 Nx=1
+Vc_QDS2_h1 s2qb QDS2_h1_c 0
+Vb_QDS2_h1 s2q QDS2_h1_b 0
+XQDS2_h1 QDS2_h1_c QDS2_h1_b ds2_eh 0 npn13G2 Nx=1
+Vc_QDS2_h2 s2q QDS2_h2_c 0
+Vb_QDS2_h2 s2qb QDS2_h2_b 0
+XQDS2_h2 QDS2_h2_c QDS2_h2_b ds2_eh 0 npn13G2 Nx=1
+Vc_QDS2_c1 ds2_ed QDS2_c1_c 0
+Vb_QDS2_c1 c2n QDS2_c1_b 0
+XQDS2_c1 QDS2_c1_c QDS2_c1_b ds2_et 0 npn13G2 Nx=1
+Vc_QDS2_c2 ds2_eh QDS2_c2_c 0
+Vb_QDS2_c2 c2p QDS2_c2_b 0
+XQDS2_c2 QDS2_c2_c QDS2_c2_b ds2_et 0 npn13G2 Nx=1
+Vc_QDS2_t ds2_et QDS2_t_c 0
+Vb_QDS2_t div_vbt QDS2_t_b 0
+XQDS2_t QDS2_t_c QDS2_t_b ds2_etr 0 npn13G2 Nx=6
+Vi_RDS2_e ds2_etr RDS2_e_a 0
+XRDS2_e RDS2_e_a 0 0 rppd w=8u l=1.28u
+XCdiv_o1 s2q div_o1 0 cap_rfcmim w=18.2u l=18.2u
+XCdiv_o2 s2qb div_o2 0 cap_rfcmim w=18.2u l=18.2u
+Vi_Rdiv_o1 vcc Rdiv_o1_a 0
+XRdiv_o1 Rdiv_o1_a div_vbo 0 rppd w=1u l=9.5u
+Vi_Rdiv_o2 div_vbo Rdiv_o2_a 0
+XRdiv_o2 Rdiv_o2_a 0 0 rhigh w=1u l=5.53u
+XCdiv_bo div_vbo 0 0 cap_rfcmim w=33u l=33u
+Vi_Rdiv_bo1 div_vbo Rdiv_bo1_a 0
+XRdiv_bo1 Rdiv_bo1_a div_o1 0 rppd w=1u l=19.08u
+Vi_Rdiv_bo2 div_vbo Rdiv_bo2_a 0
+XRdiv_bo2 Rdiv_bo2_a div_o2 0 rppd w=1u l=19.08u
+Vc_Qdiv_o1 plln Qdiv_o1_c 0
+Vb_Qdiv_o1 div_o1 Qdiv_o1_b 0
+XQdiv_o1 Qdiv_o1_c Qdiv_o1_b div_eo 0 npn13G2 Nx=4
+Vc_Qdiv_o2 pllp Qdiv_o2_c 0
+Vb_Qdiv_o2 div_o2 Qdiv_o2_b 0
+XQdiv_o2 Qdiv_o2_c Qdiv_o2_b div_eo 0 npn13G2 Nx=4
+Vc_Qdiv_to1 div_eo Qdiv_to1_c 0
+Vb_Qdiv_to1 div_vbt Qdiv_to1_b 0
+XQdiv_to1 Qdiv_to1_c Qdiv_to1_b div_eto1 0 npn13G2 Nx=10
+Vc_Qdiv_to2 div_eo Qdiv_to2_c 0
+Vb_Qdiv_to2 div_vbt Qdiv_to2_b 0
+XQdiv_to2 Qdiv_to2_c Qdiv_to2_b div_eto2 0 npn13G2 Nx=10
+Vi_Rdiv_eo1 div_eto1 Rdiv_eo1_a 0
+XRdiv_eo1 Rdiv_eo1_a 0 0 rppd w=16u l=0.68u
+Vi_Rdiv_eo2 div_eto2 Rdiv_eo2_a 0
+XRdiv_eo2 Rdiv_eo2_a 0 0 rppd w=16u l=0.68u
+Vi_Rdiv_t1 vcc Rdiv_t1_a 0
+XRdiv_t1 Rdiv_t1_a pllp 0 rppd w=10u l=1.66u
+Vi_Rdiv_t2 vcc Rdiv_t2_a 0
+XRdiv_t2 Rdiv_t2_a plln 0 rppd w=10u l=1.66u
+Ikick_tb vcop 0 pulse(0 1m 0 5p 5p 10p 1)
+L_tkpstub0 vcop_l tkpstub0_m 2.9152e-12
+R_tkpstub0 tkpstub0_m vcop 0.0607
+L_tkp10 vcop tkp10_m 7.4162e-12
+R_tkp10 tkp10_m vcop_x 0.2056
+L_tkpx0 vcop_x tkpx0_m 1.4901e-11
+R_tkpx0 tkpx0_m vcop_cb 0.2004
+L_tkp20 vcop_x tkp20_m 1.0787e-11
+R_tkp20 tkp20_m vcop_v 0.2990
+L_tkpcv0 vcop_v tkpcv0_m 5.7307e-12
+R_tkpcv0 tkpcv0_m vcop_cv 0.1589
+L_tkp30 vcop_v tkp30_m 1.4495e-11
+R_tkp30 tkp30_m vcop_e 0.4018
+L_tkpbs0 vcop_e tkpbs0_m 3.0339e-12
+R_tkpbs0 tkpbs0_m vcop_bs 0.0841
+L_tknstub0 vcon_l tknstub0_m 2.9152e-12
+R_tknstub0 tknstub0_m vcon 0.0607
+L_tkn10 vcon tkn10_m 1.1461e-11
+R_tkn10 tkn10_m vcon_x 0.3177
+L_tknx0 vcon_x tknx0_m 1.4693e-11
+R_tknx0 tknx0_m vcon_cb 0.1976
+L_tkn20 vcon_x tkn20_m 6.7420e-12
+R_tkn20 tkn20_m vcon_v 0.1869
+L_tkncv0 vcon_v tkncv0_m 6.0341e-12
+R_tkncv0 tkncv0_m vcon_cv 0.1673
+L_tkn30 vcon_v tkn30_m 1.4495e-11
+R_tkn30 tkn30_m vcon_e 0.4018
+L_tknbs0 vcon_e tknbs0_m 3.0339e-12
+R_tknbs0 tknbs0_m vcon_bs 0.0841
+L_bp_dv0 efp bp_dv0_m 3.4285e-11
+R_bp_dv0 bp_dv0_m bp_dv_1 9.5872
+L_bp_dv1 bp_dv_1 bp_dv1_m 3.4285e-11
+R_bp_dv1 bp_dv1_m efp_dvd 9.5872
+L_bp_dvd0 efp_dvd bp_dvd0_m 1.0757e-11
+R_bp_dvd0 bp_dvd0_m efp_dv 1.8341
+L_bp_rx0 efp bp_rx0_m 1.1627e-11
+R_bp_rx0 bp_rx0_m efp_rxd 3.2513
+L_bp_rxd0 efp_rxd bp_rxd0_m 1.6136e-11
+R_bp_rxd0 bp_rxd0_m efp_rx 2.7511
+L_bp_tx0 efp bp_tx0_m 2.9813e-11
+R_bp_tx0 bp_tx0_m bp_tx_1 8.3367
+L_bp_tx1 bp_tx_1 bp_tx1_m 2.9813e-11
+R_bp_tx1 bp_tx1_m bp_tx_2 8.3367
+L_bp_tx2 bp_tx_2 bp_tx2_m 2.9813e-11
+R_bp_tx2 bp_tx2_m efp_txd 8.3367
+L_bp_txd0 efp_txd bp_txd0_m 4.4985e-11
+R_bp_txd0 bp_txd0_m efp_tx 7.6697
+L_bn_dv0 efn bn_dv0_m 4.8163e-11
+R_bn_dv0 bn_dv0_m bn_dv_1 8.2116
+L_bn_dv1 bn_dv_1 bn_dv1_m 4.8163e-11
+R_bn_dv1 bn_dv1_m efn_dv 8.2116
+L_bn_rx0 efn bn_rx0_m 3.5695e-11
+R_bn_rx0 bn_rx0_m efn_rx 6.0858
+L_bn_tx0 efn bn_tx0_m 6.6622e-11
+R_bn_tx0 bn_tx0_m bn_tx_1 11.3587
+L_bn_tx1 bn_tx_1 bn_tx1_m 6.6622e-11
+R_bn_tx1 bn_tx1_m bn_tx_2 11.3587
+L_bn_tx2 bn_tx_2 bn_tx2_m 6.6622e-11
+R_bn_tx2 bn_tx2_m bn_tx_3 11.3587
+L_bn_tx3 bn_tx_3 bn_tx3_m 6.6622e-11
+R_bn_tx3 bn_tx3_m efn_tx 11.3587
+L_prxcp0 prx_dp prxcp0_m 2.7642e-11
+R_prxcp0 prxcp0_m prx_dpl 0.7662
+L_prxcn0 prx_dn prxcn0_m 1.8877e-11
+R_prxcn0 prxcn0_m prx_dnl 0.5233
+L_ptxcp0 ptx_dp ptxcp0_m 3.2361e-11
+R_ptxcp0 ptxcp0_m ptx_dpl 0.8970
+L_ptxcn0 ptx_dn ptxcn0_m 3.1013e-11
+R_ptxcn0 ptxcn0_m ptx_dnl 0.8597
+L_prxop0 prx_dp prxop0_m 3.9339e-11
+R_prxop0 prxop0_m prx_dpc 7.5030
+L_prxon0 prx_dn prxon0_m 3.8814e-11
+R_prxon0 prxon0_m prx_dnc 7.4030
+L_ptxop0 ptx_dp ptxop0_m 3.9339e-11
+R_ptxop0 ptxop0_m ptx_dpc 7.5030
+L_ptxon0 ptx_dn ptxon0_m 3.8814e-11
+R_ptxon0 ptxon0_m ptx_dnc 7.4030
+L_ddvop0 ddv_dp ddvop0_m 3.9339e-11
+R_ddvop0 ddvop0_m ddv_dpc 7.5030
+L_ddvon0 ddv_dn ddvon0_m 3.8814e-11
+R_ddvon0 ddvon0_m ddv_dnc 7.4030
+L_oRXLOP0 rxlop_c orxlop0_m 7.2423e-11
+R_oRXLOP0 orxlop0_m rxlop 0.9741
+L_oRXLON0 rxlon_c orxlon0_m 6.9297e-11
+R_oRXLON0 orxlon0_m rxlon 0.9321
+L_oTXLOP0 txlop_c otxlop0_m 8.8054e-11
+R_oTXLOP0 otxlop0_m txlop 1.1844
+L_oTXLON0 txlon_c otxlon0_m 3.2304e-11
+R_oTXLON0 otxlon0_m txlon 0.4345
+L_ckp10 ckp_c ckp10_m 6.0678e-11
+R_ckp10 ckp10_m ckp_b 1.6820
+L_ckp20 ckp_b ckp20_m 3.9339e-11
+R_ckp20 ckp20_m ckp2_1 7.5030
+L_ckp21 ckp2_1 ckp21_m 3.9339e-11
+R_ckp21 ckp21_m div_ckp 7.5030
+L_ckn10 ckn_c ckn10_m 7.4162e-11
+R_ckn10 ckn10_m ckn_b 2.0557
+L_ckn20 ckn_b ckn20_m 2.6358e-11
+R_ckn20 ckn20_m ckn2_1 8.0032
+L_ckn21 ckn2_1 ckn21_m 2.6358e-11
+R_ckn21 ckn21_m div_ckn 8.0032
+Chyb0 prx_dn prx_vbd 0.2620f
+Chyb1 prx_t prx_vbd 0.0310f
+Chyb2 prx_dp prx_vbd 0.3230f
+Chyb3 prx_vbd vcc 0.1910f
+Chyb4 prx_b1 prx_dn 0.3990f
+Chyb5 prx_b1 prx_t 0.3080f
+Chyb6 0 prx_b1 17.9330f
+Chyb7 prx_b1 vcc 0.0020f
+Chyb8 prx_b2 prx_dn 0.8530f
+Chyb9 prx_b2 prx_t 0.3210f
+Chyb10 prx_b2 prx_dp 0.6860f
+Chyb11 0 prx_b2 12.0790f
+Chyb12 prx_dn prx_t 0.2950f
+Chyb13 efn prx_dn 0.2800f
+Chyb14 0 prx_dn 31.1550f
+Chyb15 prx_dn vcc 0.3460f
+Chyb16 prx_dp prx_t 0.3250f
+Chyb17 0 prx_t 9.6470f
+Chyb18 0 prx_dp 27.9090f
+Chyb19 prx_dp vcc 0.9120f
+Chyb20 ddv_t ddv_vbd 0.0510f
+Chyb21 ddv_dp ddv_vbd 0.2620f
+Chyb22 ddv_dn ddv_vbd 0.3230f
+Chyb23 ddv_vbd s2qb 0.0030f
+Chyb24 ddv_vbd vcc 0.1430f
+Chyb25 dm2_et m2q 0.0390f
+Chyb26 dm2_et dm2_etr 0.9190f
+Chyb27 dm2_et m2qb 0.0320f
+Chyb28 dm2_et s2q 0.6180f
+Chyb29 dm2_et s2qb 0.4100f
+Chyb30 div_vbt dm2_et 0.0500f
+Chyb31 c2n dm2_et 0.1920f
+Chyb32 dm2_ed dm2_et 0.1580f
+Chyb33 c2p dm2_et 0.1920f
+Chyb34 dm2_eh dm2_et 0.1640f
+Chyb35 dm2_et 0 16.4530f
+Chyb36 ddv_b1 ddv_t 0.3080f
+Chyb37 ddv_b1 ddv_dp 0.1570f
+Chyb38 bsel ddv_b1 0.4560f
+Chyb39 ddv_b1 0 18.5920f
+Chyb40 ddv_b1 vcc 0.0020f
+Chyb41 ddv_b2 ddv_t 0.3290f
+Chyb42 ddv_b2 ddv_dn 0.3200f
+Chyb43 ddv_b2 efp 0.3700f
+Chyb44 bsel ddv_b2 0.4180f
+Chyb45 ddv_b2 0 12.9700f
+Chyb46 ddv_b2 vcc 0.0280f
+Chyb47 m2q m2qb 1.5470f
+Chyb48 m2q s2q 0.4080f
+Chyb49 m2q s2qb 0.0120f
+Chyb50 div_vbt m2q 0.2110f
+Chyb51 c2n m2q 0.0670f
+Chyb52 dm2_ed m2q 0.8670f
+Chyb53 dm2_eh m2q 1.0030f
+Chyb54 ds2_et m2q 0.4100f
+Chyb55 ds2_ed m2q 0.1660f
+Chyb56 0 m2q 30.2630f
+Chyb57 m2q vcc 0.2720f
+Chyb58 ddv_dp ddv_t 0.2950f
+Chyb59 ddv_dn ddv_t 0.2950f
+Chyb60 ddv_t 0 11.9010f
+Chyb61 ddv_t vcc 0.0040f
+Chyb62 ddv_dp 0 18.2390f
+Chyb63 ddv_dp vcc 0.2890f
+Chyb64 ddv_dn 0 18.8390f
+Chyb65 ddv_dn vcc 0.2350f
+Chyb66 efn efp 4.8950f
+Chyb67 bs_s1 efn 0.0470f
+Chyb68 bs_s2 efn 0.2680f
+Chyb69 efn ptx_vbd 0.0680f
+Chyb70 efn vcon 0.3490f
+Chyb71 efn vco_vgb 1.4700f
+Chyb72 bsel efn 0.5780f
+Chyb73 efn 0 140.9730f
+Chyb74 efn txlon 0.0500f
+Chyb75 efn txlop 0.1880f
+Chyb76 efn vcc 0.5920f
+Chyb77 div_vbt dm2_etr 0.8770f
+Chyb78 c2n dm2_etr 0.0020f
+Chyb79 c2p dm2_etr 0.0090f
+Chyb80 dm2_etr 0 6.4460f
+Chyb81 bs_s1 efp 0.4500f
+Chyb82 bs_s2 efp 0.2450f
+Chyb83 efp ptx_vbd 0.6130f
+Chyb84 bs_g efp 0.2170f
+Chyb85 efp vcop 0.2090f
+Chyb86 efp vco_vgb 1.4840f
+Chyb87 bsel efp 0.9560f
+Chyb88 efp 0 156.7550f
+Chyb89 efp vcc 0.8500f
+Chyb90 m2qb s2q 0.0190f
+Chyb91 m2qb s2qb 0.0100f
+Chyb92 div_vbt m2qb 0.2200f
+Chyb93 c2n m2qb 0.0010f
+Chyb94 dm2_ed m2qb 0.8740f
+Chyb95 dm2_eh m2qb 1.1970f
+Chyb96 ds2_et m2qb 0.6180f
+Chyb97 ds2_ed m2qb 0.1500f
+Chyb98 0 m2qb 29.2080f
+Chyb99 m2qb vcc 0.3880f
+Chyb100 div_eto1 div_o1 0.0080f
+Chyb101 div_o1 div_o2 0.0490f
+Chyb102 div_eo div_o1 1.7020f
+Chyb103 div_o1 div_vbt 0.0010f
+Chyb104 bsel div_o1 0.3900f
+Chyb105 div_o1 0 38.2960f
+Chyb106 div_o1 plln 0.0360f
+Chyb107 div_o1 pllp 0.5800f
+Chyb108 div_o1 vcc 0.7520f
+Chyb109 bs_s1 bs_s2 1.3640f
+Chyb110 bs_g bs_s1 0.7380f
+Chyb111 bs_s1 vcon 0.0020f
+Chyb112 bsel bs_s1 0.0190f
+Chyb113 bs_s1 0 8.5390f
+Chyb114 bs_g bs_s2 0.6940f
+Chyb115 bs_s2 vcop 0.0050f
+Chyb116 bs_s2 0 6.2600f
+Chyb117 dm1_et m1q 0.0390f
+Chyb118 dm1_et m1qb 0.0320f
+Chyb119 div_vbt dm1_et 0.0750f
+Chyb120 dm1_et s1q 0.6180f
+Chyb121 dm1_et s1qb 0.4100f
+Chyb122 dm1_et dm1_etr 1.3490f
+Chyb123 dm1_ed dm1_et 0.1580f
+Chyb124 dm1_eh dm1_et 0.1640f
+Chyb125 div_ckn dm1_et 0.1920f
+Chyb126 div_ckp dm1_et 0.1920f
+Chyb127 dm1_et 0 18.6920f
+Chyb128 ptx_dp ptx_vbd 0.2620f
+Chyb129 ptx_t ptx_vbd 0.0240f
+Chyb130 ptx_dn ptx_vbd 0.3230f
+Chyb131 ptx_vbd vcc 0.1770f
+Chyb132 bs_g vcop 1.0730f
+Chyb133 bs_g vcon 0.1190f
+Chyb134 bs_g vco_vgb 0.0200f
+Chyb135 bsel bs_g 0.0300f
+Chyb136 bs_g 0 7.9100f
+Chyb137 vcon vcop 1.6560f
+Chyb138 vcop vco_vgb 0.2460f
+Chyb139 vcop vco_g2 0.0070f
+Chyb140 vcop vco_vbb 0.5890f
+Chyb141 vcop vco_b6 0.0440f
+Chyb142 vcop vco_tail 0.8250f
+Chyb143 0 vcop 31.0500f
+Chyb144 vcc vcop 2.7670f
+Chyb145 vcop vtune 0.6980f
+Chyb146 vcon vco_vgb 0.2040f
+Chyb147 vcon vco_g1 0.0020f
+Chyb148 vcon vco_vbb 0.4480f
+Chyb149 vcon vco_b7 0.0590f
+Chyb150 vcon vco_tail 0.8380f
+Chyb151 0 vcon 30.2170f
+Chyb152 vcc vcon 3.0880f
+Chyb153 vcon vtune 0.0060f
+Chyb154 div_eo div_eto1 1.4420f
+Chyb155 div_eto1 div_vbt 2.0530f
+Chyb156 bsel div_eto1 0.8460f
+Chyb157 div_eto1 0 10.6910f
+Chyb158 div_eo div_eto2 1.4420f
+Chyb159 div_eto2 div_vbt 2.0110f
+Chyb160 bsel div_eto2 0.8460f
+Chyb161 div_eto2 0 10.7670f
+Chyb162 m1q m1qb 1.5800f
+Chyb163 div_vbt m1q 0.2110f
+Chyb164 m1q s1q 0.4080f
+Chyb165 m1q s1qb 0.0120f
+Chyb166 dm1_ed m1q 0.8670f
+Chyb167 dm1_eh m1q 1.0030f
+Chyb168 div_ckn m1q 0.0670f
+Chyb169 ds1_et m1q 0.4100f
+Chyb170 ds1_ed m1q 0.1660f
+Chyb171 0 m1q 30.2940f
+Chyb172 m1q vcc 0.2520f
+Chyb173 div_eo div_o2 1.6520f
+Chyb174 div_o2 0 18.4760f
+Chyb175 div_o2 pllp 0.0350f
+Chyb176 vco_g1 vco_vgb 0.0120f
+Chyb177 vco_g2 vco_vgb 0.0120f
+Chyb178 vcc vco_vgb 2.4280f
+Chyb179 div_vbt m1qb 0.2200f
+Chyb180 m1qb s1q 0.0190f
+Chyb181 m1qb s1qb 0.0100f
+Chyb182 dm1_ed m1qb 0.8740f
+Chyb183 dm1_eh m1qb 1.1970f
+Chyb184 div_ckn m1qb 0.0010f
+Chyb185 ds1_et m1qb 0.6180f
+Chyb186 ds1_ed m1qb 0.1500f
+Chyb187 0 m1qb 29.4870f
+Chyb188 m1qb vcc 0.3700f
+Chyb189 div_eo div_vbt 0.1670f
+Chyb190 bsel div_eo 0.0170f
+Chyb191 div_eo 0 25.1420f
+Chyb192 div_eo plln 0.5970f
+Chyb193 div_eo pllp 0.5880f
+Chyb194 div_vbt div_vck 0.2820f
+Chyb195 div_vck s1qb 0.0520f
+Chyb196 div_ckn div_vck 1.8620f
+Chyb197 div_ckp div_vck 0.2260f
+Chyb198 div_vck vcc 0.2000f
+Chyb199 vco_g1 vco_g2 11.1860f
+Chyb200 0 vco_g1 17.0340f
+Chyb201 vcc vco_g1 1.1290f
+Chyb202 vco_g1 vtune 0.2700f
+Chyb203 0 vco_g2 18.0880f
+Chyb204 vcc vco_g2 0.9710f
+Chyb205 vco_g2 vtune 0.1060f
+Chyb206 ptx_b1 ptx_dp 0.4800f
+Chyb207 ptx_b1 ptx_t 0.3080f
+Chyb208 0 ptx_b1 17.6540f
+Chyb209 ptx_b1 vcc 0.0020f
+Chyb210 ptx_b2 ptx_t 0.3210f
+Chyb211 ptx_b2 ptx_dn 0.6970f
+Chyb212 0 ptx_b2 12.1150f
+Chyb213 div_ebr div_vbt 0.4300f
+Chyb214 div_ebr 0 3.7160f
+Chyb215 ptx_dp ptx_t 0.2950f
+Chyb216 0 ptx_dp 34.8920f
+Chyb217 ptx_dp vcc 0.4400f
+Chyb218 ptx_dn ptx_t 0.2950f
+Chyb219 0 ptx_t 9.7100f
+Chyb220 ptx_t vcc 0.0110f
+Chyb221 0 ptx_dn 34.8130f
+Chyb222 ptx_dn vcc 1.3630f
+Chyb223 s2q s2qb 4.9970f
+Chyb224 div_vbt s2q 0.2110f
+Chyb225 c2n s2q 0.2410f
+Chyb226 dm2_ed s2q 0.1500f
+Chyb227 c2p s2q 0.2590f
+Chyb228 ds2_et s2q 0.0390f
+Chyb229 ds2_ed s2q 0.8670f
+Chyb230 ds2_eh s2q 1.0200f
+Chyb231 bsel s2q 0.8320f
+Chyb232 0 s2q 66.5460f
+Chyb233 s2q vcc 3.3970f
+Chyb234 div_vbo vcc 0.2030f
+Chyb235 vco_b6 vco_vbb 0.5230f
+Chyb236 vco_b7 vco_vbb 0.5330f
+Chyb237 vco_tail vco_vbb 0.2620f
+Chyb238 vco_vbb vtune 0.2400f
+Chyb239 vco_b6 vco_tail 0.5880f
+Chyb240 0 vco_b6 13.2680f
+Chyb241 vco_b6 vtune 0.2410f
+Chyb242 vco_b7 vco_tail 0.5880f
+Chyb243 0 vco_b7 14.0300f
+Chyb244 0 vco_tail 10.6170f
+Chyb245 div_vbt s2qb 0.2200f
+Chyb246 c2n s2qb 0.3070f
+Chyb247 dm2_ed s2qb 0.1660f
+Chyb248 c2p s2qb 0.3960f
+Chyb249 ds2_et s2qb 0.0320f
+Chyb250 ds2_ed s2qb 0.8740f
+Chyb251 ds2_eh s2qb 1.1990f
+Chyb252 bsel s2qb 0.0150f
+Chyb253 0 s2qb 97.0280f
+Chyb254 s2qb vcc 1.9240f
+Chyb255 div_vbt s1q 0.2110f
+Chyb256 div_vbt s1qb 0.2200f
+Chyb257 c2n div_vbt 1.2350f
+Chyb258 div_vbt dm1_etr 1.4040f
+Chyb259 c2p div_vbt 0.2990f
+Chyb260 div_ckn div_vbt 0.7730f
+Chyb261 div_ckp div_vbt 0.3030f
+Chyb262 div_vbt ds2_et 0.0500f
+Chyb263 div_vbt ds2_etr 0.8770f
+Chyb264 div_vbt ds1_et 0.0750f
+Chyb265 div_vbt ds1_etr 1.4040f
+Chyb266 bsel div_vbt 1.0190f
+Chyb267 div_vbt vcc 0.0220f
+Chyb268 s1q s1qb 2.7730f
+Chyb269 c2n s1q 2.1650f
+Chyb270 dm1_ed s1q 0.1500f
+Chyb271 div_ckn s1q 0.2410f
+Chyb272 div_ckp s1q 0.2590f
+Chyb273 ds1_et s1q 0.0390f
+Chyb274 ds1_ed s1q 0.8670f
+Chyb275 ds1_eh s1q 1.0200f
+Chyb276 0 s1q 53.9120f
+Chyb277 s1q vcc 1.3610f
+Chyb278 dm1_ed s1qb 0.1660f
+Chyb279 div_ckn s1qb 0.3070f
+Chyb280 div_ckp s1qb 0.3960f
+Chyb281 ds1_et s1qb 0.0320f
+Chyb282 ds1_ed s1qb 0.8740f
+Chyb283 ds1_eh s1qb 1.1990f
+Chyb284 0 s1qb 48.8880f
+Chyb285 s1qb vcc 0.2410f
+Chyb286 c2n c2p 5.3840f
+Chyb287 c2n dm2_eh 0.0080f
+Chyb288 c2n div_ckn 0.1540f
+Chyb289 c2n ds2_et 0.1920f
+Chyb290 c2n ds2_ed 0.0080f
+Chyb291 c2n 0 84.7060f
+Chyb292 c2n vcc 1.0030f
+Chyb293 div_ckn dm1_etr 0.0030f
+Chyb294 div_ckp dm1_etr 0.0110f
+Chyb295 dm1_etr 0 6.5430f
+Chyb296 c2p dm2_ed 0.0080f
+Chyb297 dm2_ed 0 6.2850f
+Chyb298 c2p ds2_et 0.1920f
+Chyb299 c2p ds2_eh 0.0080f
+Chyb300 c2p 0 63.8770f
+Chyb301 c2p vcc 0.7550f
+Chyb302 dm2_eh 0 6.1700f
+Chyb303 div_ckp dm1_ed 0.0080f
+Chyb304 dm1_ed 0 6.2740f
+Chyb305 div_ckn dm1_eh 0.0080f
+Chyb306 dm1_eh 0 6.1120f
+Chyb307 div_ckn div_ckp 2.1730f
+Chyb308 div_ckn ds1_et 0.1920f
+Chyb309 div_ckn ds1_ed 0.0080f
+Chyb310 div_ckn 0 81.0370f
+Chyb311 div_ckn vcc 0.0140f
+Chyb312 div_ckp ds1_et 0.1920f
+Chyb313 div_ckp ds1_eh 0.0080f
+Chyb314 div_ckp 0 62.4190f
+Chyb315 ds2_et ds2_etr 0.9190f
+Chyb316 ds2_ed ds2_et 0.1580f
+Chyb317 ds2_eh ds2_et 0.1640f
+Chyb318 ds2_et 0 16.3490f
+Chyb319 ds2_et vcc 0.0320f
+Chyb320 ds2_etr 0 6.4960f
+Chyb321 ds1_et ds1_etr 1.3490f
+Chyb322 ds1_ed ds1_et 0.1580f
+Chyb323 ds1_eh ds1_et 0.1640f
+Chyb324 ds1_et 0 18.6770f
+Chyb325 ds1_etr 0 6.6470f
+Chyb326 ds2_ed 0 6.3050f
+Chyb327 ds2_ed vcc 0.0040f
+Chyb328 ds2_eh 0 6.1660f
+Chyb329 ds1_ed 0 6.3310f
+Chyb330 ds1_eh 0 6.1670f
+Chyb331 bsel 0 78.9520f
+Chyb332 0 plln 12.2340f
+Chyb333 0 pllp 16.5530f
+Chyb334 0 rxlop 20.7190f
+Chyb335 0 rxlon 21.6960f
+Chyb336 0 txlon 14.1080f
+Chyb337 0 txlop 21.5040f
+Chyb338 0 vcc 337.1160f
+Chyb339 0 vtune 73.3700f
+Chyb340 plln pllp 1.2920f
+Chyb341 plln vcc 0.6610f
+Chyb342 pllp vcc 1.3030f
+Chyb343 txlon txlop 1.2170f
+Chyb344 txlop vcc 0.0900f
+Chyb345 vcc vtune 0.0120f
+K_tank10 l_tkp10 l_tkn10 0.172
+K_tank20 l_tkp20 l_tkn20 0.167
+K_tank30 l_tkp30 l_tkn30 0.220
+.control
+pre_osdi /foss/pdks/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi
+set noaskquit
+tran 5e-13 2e-08 1.6e-08 5e-13
+let icc = mean(-i(vcc))
+print icc
+let ptotal = 2.5*icc
+print ptotal
+let vd = v(vcop)-v(vcon)
+let vdpp = maximum(vd)-minimum(vd)
+print vdpp
+meas tran tper trig vd val=0 rise=10 targ vd val=0 rise=30
+let fosc = 20/tper
+print fosc
+let vpll = v(pllp_x)-v(plln_x)
+let pllpp = maximum(vpll)-minimum(vpll)
+print pllpp
+meas tran tdiv trig v(pllp_x) val=0 rise=3 targ v(pllp_x) val=0 rise=8
+let fdiv = 5/tdiv
+print fdiv
+let vtail = mean(v(vco_tail))
+print vtail
+let p_Rvco_g1 = mean(i(vi_Rvco_g1)*(v(vco_vgb)-v(vco_g1)))
+let p_Rvco_g2 = mean(i(vi_Rvco_g2)*(v(vco_vgb)-v(vco_g2)))
+let p_Rvco_gb1 = mean(i(vi_Rvco_gb1)*(v(vcc)-v(vco_vgb)))
+let p_Rvco_gb2 = mean(i(vi_Rvco_gb2)*(v(vco_vgb)-0))
+let p_Mbs = mean(i(vd_Mbs)*(v(bs_s1)-v(bs_s2)))
+let p_Rbs_1 = mean(i(vi_Rbs_1)*(v(bs_s1)-0))
+let p_Rbs_2 = mean(i(vi_Rbs_2)*(v(bs_s2)-0))
+let p_Rbs_g = mean(i(vi_Rbs_g)*(v(bsel)-v(bs_g)))
+let p_Qvco_6 = mean(i(vc_Qvco_6)*(v(vcop)-v(vco_tail)) + i(vb_Qvco_6)*(v(vco_b6)-v(vco_tail)))
+let p_Qvco_7 = mean(i(vc_Qvco_7)*(v(vcon)-v(vco_tail)) + i(vb_Qvco_7)*(v(vco_b7)-v(vco_tail)))
+let p_Rvco_b6 = mean(i(vi_Rvco_b6)*(v(vco_vbb)-v(vco_b6)))
+let p_Rvco_b7 = mean(i(vi_Rvco_b7)*(v(vco_vbb)-v(vco_b7)))
+let p_Rvco_bb1 = mean(i(vi_Rvco_bb1)*(v(vcc)-v(vco_vbb)))
+let p_Rvco_bb2 = mean(i(vi_Rvco_bb2)*(v(vco_vbb)-0))
+let p_Rvco_tail = mean(i(vi_Rvco_tail)*(v(vco_tail)-0))
+let p_Qef_1 = mean(i(vc_Qef_1)*(v(vcc)-v(efp)) + i(vb_Qef_1)*(v(vcop_e)-v(efp)))
+let p_Qef_2 = mean(i(vc_Qef_2)*(v(vcc)-v(efn)) + i(vb_Qef_2)*(v(vcon_e)-v(efn)))
+let p_Ref_1 = mean(i(vi_Ref_1)*(v(efp)-0))
+let p_Ref_2 = mean(i(vi_Ref_2)*(v(efn)-0))
+let p_RPRX_v1 = mean(i(vi_RPRX_v1)*(v(vcc)-v(prx_vbd)))
+let p_RPRX_v2 = mean(i(vi_RPRX_v2)*(v(prx_vbd)-0))
+let p_RPRX_b1 = mean(i(vi_RPRX_b1)*(v(prx_vbd)-v(prx_b1)))
+let p_RPRX_b2 = mean(i(vi_RPRX_b2)*(v(prx_vbd)-v(prx_b2)))
+let p_QPRX_a = mean(i(vc_QPRX_a)*(v(prx_dp)-v(prx_t)) + i(vb_QPRX_a)*(v(prx_b1)-v(prx_t)))
+let p_QPRX_b = mean(i(vc_QPRX_b)*(v(prx_dn)-v(prx_t)) + i(vb_QPRX_b)*(v(prx_b2)-v(prx_t)))
+let p_RPRX_t = mean(i(vi_RPRX_t)*(v(prx_t)-0))
+let p_RPRX_d1 = mean(i(vi_RPRX_d1)*(v(vcc)-v(prx_dp)))
+let p_RPRX_d2 = mean(i(vi_RPRX_d2)*(v(vcc)-v(prx_dn)))
+let p_Rbl_r1 = mean(i(vi_Rbl_r1)*(v(rxlop)-0))
+let p_Rbl_r2 = mean(i(vi_Rbl_r2)*(v(rxlon)-0))
+let p_RPTX_v1 = mean(i(vi_RPTX_v1)*(v(vcc)-v(ptx_vbd)))
+let p_RPTX_v2 = mean(i(vi_RPTX_v2)*(v(ptx_vbd)-0))
+let p_RPTX_b1 = mean(i(vi_RPTX_b1)*(v(ptx_vbd)-v(ptx_b1)))
+let p_RPTX_b2 = mean(i(vi_RPTX_b2)*(v(ptx_vbd)-v(ptx_b2)))
+let p_QPTX_a = mean(i(vc_QPTX_a)*(v(ptx_dp)-v(ptx_t)) + i(vb_QPTX_a)*(v(ptx_b1)-v(ptx_t)))
+let p_QPTX_b = mean(i(vc_QPTX_b)*(v(ptx_dn)-v(ptx_t)) + i(vb_QPTX_b)*(v(ptx_b2)-v(ptx_t)))
+let p_RPTX_t = mean(i(vi_RPTX_t)*(v(ptx_t)-0))
+let p_RPTX_d1 = mean(i(vi_RPTX_d1)*(v(vcc)-v(ptx_dp)))
+let p_RPTX_d2 = mean(i(vi_RPTX_d2)*(v(vcc)-v(ptx_dn)))
+let p_Rbl_t1 = mean(i(vi_Rbl_t1)*(v(txlop)-0))
+let p_Rbl_t2 = mean(i(vi_Rbl_t2)*(v(txlon)-0))
+let p_RDDV_v1 = mean(i(vi_RDDV_v1)*(v(vcc)-v(ddv_vbd)))
+let p_RDDV_v2 = mean(i(vi_RDDV_v2)*(v(ddv_vbd)-0))
+let p_RDDV_b1 = mean(i(vi_RDDV_b1)*(v(ddv_vbd)-v(ddv_b1)))
+let p_RDDV_b2 = mean(i(vi_RDDV_b2)*(v(ddv_vbd)-v(ddv_b2)))
+let p_QDDV_a = mean(i(vc_QDDV_a)*(v(ddv_dp)-v(ddv_t)) + i(vb_QDDV_a)*(v(ddv_b1)-v(ddv_t)))
+let p_QDDV_b = mean(i(vc_QDDV_b)*(v(ddv_dn)-v(ddv_t)) + i(vb_QDDV_b)*(v(ddv_b2)-v(ddv_t)))
+let p_RDDV_t = mean(i(vi_RDDV_t)*(v(ddv_t)-0))
+let p_RDDV_d1 = mean(i(vi_RDDV_d1)*(v(vcc)-v(ddv_dp)))
+let p_RDDV_d2 = mean(i(vi_RDDV_d2)*(v(vcc)-v(ddv_dn)))
+let p_Rdiv_ref = mean(i(vi_Rdiv_ref)*(v(vcc)-v(div_vbt)))
+let p_Qdiv_br = mean(i(vc_Qdiv_br)*(v(div_vbt)-v(div_ebr)) + i(vb_Qdiv_br)*(v(div_vbt)-v(div_ebr)))
+let p_Rdiv_ebr = mean(i(vi_Rdiv_ebr)*(v(div_ebr)-0))
+let p_Rdiv_k1 = mean(i(vi_Rdiv_k1)*(v(vcc)-v(div_vck)))
+let p_Rdiv_k2 = mean(i(vi_Rdiv_k2)*(v(div_vck)-0))
+let p_Rdiv_ck1 = mean(i(vi_Rdiv_ck1)*(v(div_vck)-v(div_ckp)))
+let p_Rdiv_ck2 = mean(i(vi_Rdiv_ck2)*(v(div_vck)-v(div_ckn)))
+let p_RDM1_lp = mean(i(vi_RDM1_lp)*(v(vcc)-v(m1q)))
+let p_RDM1_ln = mean(i(vi_RDM1_ln)*(v(vcc)-v(m1qb)))
+let p_QDM1_d1 = mean(i(vc_QDM1_d1)*(v(m1qb)-v(dm1_ed)) + i(vb_QDM1_d1)*(v(s1qb)-v(dm1_ed)))
+let p_QDM1_d2 = mean(i(vc_QDM1_d2)*(v(m1q)-v(dm1_ed)) + i(vb_QDM1_d2)*(v(s1q)-v(dm1_ed)))
+let p_QDM1_h1 = mean(i(vc_QDM1_h1)*(v(m1qb)-v(dm1_eh)) + i(vb_QDM1_h1)*(v(m1q)-v(dm1_eh)))
+let p_QDM1_h2 = mean(i(vc_QDM1_h2)*(v(m1q)-v(dm1_eh)) + i(vb_QDM1_h2)*(v(m1qb)-v(dm1_eh)))
+let p_QDM1_c1 = mean(i(vc_QDM1_c1)*(v(dm1_ed)-v(dm1_et)) + i(vb_QDM1_c1)*(v(div_ckp)-v(dm1_et)))
+let p_QDM1_c2 = mean(i(vc_QDM1_c2)*(v(dm1_eh)-v(dm1_et)) + i(vb_QDM1_c2)*(v(div_ckn)-v(dm1_et)))
+let p_QDM1_t = mean(i(vc_QDM1_t)*(v(dm1_et)-v(dm1_etr)) + i(vb_QDM1_t)*(v(div_vbt)-v(dm1_etr)))
+let p_RDM1_e = mean(i(vi_RDM1_e)*(v(dm1_etr)-0))
+let p_RDS1_lp = mean(i(vi_RDS1_lp)*(v(vcc)-v(s1q)))
+let p_RDS1_ln = mean(i(vi_RDS1_ln)*(v(vcc)-v(s1qb)))
+let p_QDS1_d1 = mean(i(vc_QDS1_d1)*(v(s1qb)-v(ds1_ed)) + i(vb_QDS1_d1)*(v(m1q)-v(ds1_ed)))
+let p_QDS1_d2 = mean(i(vc_QDS1_d2)*(v(s1q)-v(ds1_ed)) + i(vb_QDS1_d2)*(v(m1qb)-v(ds1_ed)))
+let p_QDS1_h1 = mean(i(vc_QDS1_h1)*(v(s1qb)-v(ds1_eh)) + i(vb_QDS1_h1)*(v(s1q)-v(ds1_eh)))
+let p_QDS1_h2 = mean(i(vc_QDS1_h2)*(v(s1q)-v(ds1_eh)) + i(vb_QDS1_h2)*(v(s1qb)-v(ds1_eh)))
+let p_QDS1_c1 = mean(i(vc_QDS1_c1)*(v(ds1_ed)-v(ds1_et)) + i(vb_QDS1_c1)*(v(div_ckn)-v(ds1_et)))
+let p_QDS1_c2 = mean(i(vc_QDS1_c2)*(v(ds1_eh)-v(ds1_et)) + i(vb_QDS1_c2)*(v(div_ckp)-v(ds1_et)))
+let p_QDS1_t = mean(i(vc_QDS1_t)*(v(ds1_et)-v(ds1_etr)) + i(vb_QDS1_t)*(v(div_vbt)-v(ds1_etr)))
+let p_RDS1_e = mean(i(vi_RDS1_e)*(v(ds1_etr)-0))
+let p_Rdiv_b1 = mean(i(vi_Rdiv_b1)*(v(div_vck)-v(c2p)))
+let p_Rdiv_b2 = mean(i(vi_Rdiv_b2)*(v(div_vck)-v(c2n)))
+let p_RDM2_lp = mean(i(vi_RDM2_lp)*(v(vcc)-v(m2q)))
+let p_RDM2_ln = mean(i(vi_RDM2_ln)*(v(vcc)-v(m2qb)))
+let p_QDM2_d1 = mean(i(vc_QDM2_d1)*(v(m2qb)-v(dm2_ed)) + i(vb_QDM2_d1)*(v(s2qb)-v(dm2_ed)))
+let p_QDM2_d2 = mean(i(vc_QDM2_d2)*(v(m2q)-v(dm2_ed)) + i(vb_QDM2_d2)*(v(s2q)-v(dm2_ed)))
+let p_QDM2_h1 = mean(i(vc_QDM2_h1)*(v(m2qb)-v(dm2_eh)) + i(vb_QDM2_h1)*(v(m2q)-v(dm2_eh)))
+let p_QDM2_h2 = mean(i(vc_QDM2_h2)*(v(m2q)-v(dm2_eh)) + i(vb_QDM2_h2)*(v(m2qb)-v(dm2_eh)))
+let p_QDM2_c1 = mean(i(vc_QDM2_c1)*(v(dm2_ed)-v(dm2_et)) + i(vb_QDM2_c1)*(v(c2p)-v(dm2_et)))
+let p_QDM2_c2 = mean(i(vc_QDM2_c2)*(v(dm2_eh)-v(dm2_et)) + i(vb_QDM2_c2)*(v(c2n)-v(dm2_et)))
+let p_QDM2_t = mean(i(vc_QDM2_t)*(v(dm2_et)-v(dm2_etr)) + i(vb_QDM2_t)*(v(div_vbt)-v(dm2_etr)))
+let p_RDM2_e = mean(i(vi_RDM2_e)*(v(dm2_etr)-0))
+let p_RDS2_lp = mean(i(vi_RDS2_lp)*(v(vcc)-v(s2q)))
+let p_RDS2_ln = mean(i(vi_RDS2_ln)*(v(vcc)-v(s2qb)))
+let p_QDS2_d1 = mean(i(vc_QDS2_d1)*(v(s2qb)-v(ds2_ed)) + i(vb_QDS2_d1)*(v(m2q)-v(ds2_ed)))
+let p_QDS2_d2 = mean(i(vc_QDS2_d2)*(v(s2q)-v(ds2_ed)) + i(vb_QDS2_d2)*(v(m2qb)-v(ds2_ed)))
+let p_QDS2_h1 = mean(i(vc_QDS2_h1)*(v(s2qb)-v(ds2_eh)) + i(vb_QDS2_h1)*(v(s2q)-v(ds2_eh)))
+let p_QDS2_h2 = mean(i(vc_QDS2_h2)*(v(s2q)-v(ds2_eh)) + i(vb_QDS2_h2)*(v(s2qb)-v(ds2_eh)))
+let p_QDS2_c1 = mean(i(vc_QDS2_c1)*(v(ds2_ed)-v(ds2_et)) + i(vb_QDS2_c1)*(v(c2n)-v(ds2_et)))
+let p_QDS2_c2 = mean(i(vc_QDS2_c2)*(v(ds2_eh)-v(ds2_et)) + i(vb_QDS2_c2)*(v(c2p)-v(ds2_et)))
+let p_QDS2_t = mean(i(vc_QDS2_t)*(v(ds2_et)-v(ds2_etr)) + i(vb_QDS2_t)*(v(div_vbt)-v(ds2_etr)))
+let p_RDS2_e = mean(i(vi_RDS2_e)*(v(ds2_etr)-0))
+let p_Rdiv_o1 = mean(i(vi_Rdiv_o1)*(v(vcc)-v(div_vbo)))
+let p_Rdiv_o2 = mean(i(vi_Rdiv_o2)*(v(div_vbo)-0))
+let p_Rdiv_bo1 = mean(i(vi_Rdiv_bo1)*(v(div_vbo)-v(div_o1)))
+let p_Rdiv_bo2 = mean(i(vi_Rdiv_bo2)*(v(div_vbo)-v(div_o2)))
+let p_Qdiv_o1 = mean(i(vc_Qdiv_o1)*(v(plln)-v(div_eo)) + i(vb_Qdiv_o1)*(v(div_o1)-v(div_eo)))
+let p_Qdiv_o2 = mean(i(vc_Qdiv_o2)*(v(pllp)-v(div_eo)) + i(vb_Qdiv_o2)*(v(div_o2)-v(div_eo)))
+let p_Qdiv_to1 = mean(i(vc_Qdiv_to1)*(v(div_eo)-v(div_eto1)) + i(vb_Qdiv_to1)*(v(div_vbt)-v(div_eto1)))
+let p_Qdiv_to2 = mean(i(vc_Qdiv_to2)*(v(div_eo)-v(div_eto2)) + i(vb_Qdiv_to2)*(v(div_vbt)-v(div_eto2)))
+let p_Rdiv_eo1 = mean(i(vi_Rdiv_eo1)*(v(div_eto1)-0))
+let p_Rdiv_eo2 = mean(i(vi_Rdiv_eo2)*(v(div_eto2)-0))
+let p_Rdiv_t1 = mean(i(vi_Rdiv_t1)*(v(vcc)-v(pllp)))
+let p_Rdiv_t2 = mean(i(vi_Rdiv_t2)*(v(vcc)-v(plln)))
+echo POWER Rvco_g1 rhigh w=1u l=7.0u $&p_Rvco_g1
+echo POWER Rvco_g2 rhigh w=1u l=7.0u $&p_Rvco_g2
+echo POWER Rvco_gb1 rhigh w=1u l=13.3u $&p_Rvco_gb1
+echo POWER Rvco_gb2 rhigh w=1u l=13.3u $&p_Rvco_gb2
+echo POWER Mbs sg13_lv_nmos w=24u ng=12 $&p_Mbs
+echo POWER Rbs_1 rhigh w=1u l=14.0u $&p_Rbs_1
+echo POWER Rbs_2 rhigh w=1u l=14.0u $&p_Rbs_2
+echo POWER Rbs_g rhigh w=1u l=14.0u $&p_Rbs_g
+echo POWER Qvco_6 npn13G2 Nx=4 $&p_Qvco_6
+echo POWER Qvco_7 npn13G2 Nx=4 $&p_Qvco_7
+echo POWER Rvco_b6 rppd w=1u l=7.47u $&p_Rvco_b6
+echo POWER Rvco_b7 rppd w=1u l=7.47u $&p_Rvco_b7
+echo POWER Rvco_bb1 rppd w=1u l=15.21u $&p_Rvco_bb1
+echo POWER Rvco_bb2 rppd w=1u l=22.95u $&p_Rvco_bb2
+echo POWER Rvco_tail rppd w=2u l=1.03u $&p_Rvco_tail
+echo POWER Qef_1 npn13G2 Nx=2 $&p_Qef_1
+echo POWER Qef_2 npn13G2 Nx=2 $&p_Qef_2
+echo POWER Ref_1 rppd w=2u l=5.15u $&p_Ref_1
+echo POWER Ref_2 rppd w=2u l=5.15u $&p_Ref_2
+echo POWER RPRX_v1 rppd w=1u l=17.53u $&p_RPRX_v1
+echo POWER RPRX_v2 rppd w=1u l=20.63u $&p_RPRX_v2
+echo POWER RPRX_b1 rppd w=1u l=19.08u $&p_RPRX_b1
+echo POWER RPRX_b2 rppd w=1u l=19.08u $&p_RPRX_b2
+echo POWER QPRX_a npn13G2 Nx=2 $&p_QPRX_a
+echo POWER QPRX_b npn13G2 Nx=2 $&p_QPRX_b
+echo POWER RPRX_t rppd w=2u l=0.53u $&p_RPRX_t
+echo POWER RPRX_d1 rppd w=2u l=2.83u $&p_RPRX_d1
+echo POWER RPRX_d2 rppd w=2u l=2.83u $&p_RPRX_d2
+echo POWER Rbl_r1 rhigh w=1u l=14.0u $&p_Rbl_r1
+echo POWER Rbl_r2 rhigh w=1u l=14.0u $&p_Rbl_r2
+echo POWER RPTX_v1 rppd w=1u l=17.53u $&p_RPTX_v1
+echo POWER RPTX_v2 rppd w=1u l=20.63u $&p_RPTX_v2
+echo POWER RPTX_b1 rppd w=1u l=19.08u $&p_RPTX_b1
+echo POWER RPTX_b2 rppd w=1u l=19.08u $&p_RPTX_b2
+echo POWER QPTX_a npn13G2 Nx=2 $&p_QPTX_a
+echo POWER QPTX_b npn13G2 Nx=2 $&p_QPTX_b
+echo POWER RPTX_t rppd w=2u l=1.15u $&p_RPTX_t
+echo POWER RPTX_d1 rppd w=2u l=2.83u $&p_RPTX_d1
+echo POWER RPTX_d2 rppd w=2u l=2.83u $&p_RPTX_d2
+echo POWER Rbl_t1 rhigh w=1u l=14.0u $&p_Rbl_t1
+echo POWER Rbl_t2 rhigh w=1u l=14.0u $&p_Rbl_t2
+echo POWER RDDV_v1 rppd w=1u l=17.53u $&p_RDDV_v1
+echo POWER RDDV_v2 rppd w=1u l=20.63u $&p_RDDV_v2
+echo POWER RDDV_b1 rppd w=1u l=19.08u $&p_RDDV_b1
+echo POWER RDDV_b2 rppd w=1u l=19.08u $&p_RDDV_b2
+echo POWER QDDV_a npn13G2 Nx=2 $&p_QDDV_a
+echo POWER QDDV_b npn13G2 Nx=2 $&p_QDDV_b
+echo POWER RDDV_t rppd w=4u l=1.0u $&p_RDDV_t
+echo POWER RDDV_d1 rppd w=2u l=0.89u $&p_RDDV_d1
+echo POWER RDDV_d2 rppd w=2u l=0.89u $&p_RDDV_d2
+echo POWER Rdiv_ref rppd w=1u l=9.5u $&p_Rdiv_ref
+echo POWER Qdiv_br npn13G2 Nx=1 $&p_Qdiv_br
+echo POWER Rdiv_ebr rppd w=2u l=2.05u $&p_Rdiv_ebr
+echo POWER Rdiv_k1 rppd w=1u l=15.21u $&p_Rdiv_k1
+echo POWER Rdiv_k2 rppd w=1u l=22.95u $&p_Rdiv_k2
+echo POWER Rdiv_ck1 rppd w=1u l=7.47u $&p_Rdiv_ck1
+echo POWER Rdiv_ck2 rppd w=1u l=7.47u $&p_Rdiv_ck2
+echo POWER RDM1_lp rppd w=4u l=1.11u $&p_RDM1_lp
+echo POWER RDM1_ln rppd w=4u l=1.11u $&p_RDM1_ln
+echo POWER QDM1_d1 npn13G2 Nx=1 $&p_QDM1_d1
+echo POWER QDM1_d2 npn13G2 Nx=1 $&p_QDM1_d2
+echo POWER QDM1_h1 npn13G2 Nx=1 $&p_QDM1_h1
+echo POWER QDM1_h2 npn13G2 Nx=1 $&p_QDM1_h2
+echo POWER QDM1_c1 npn13G2 Nx=1 $&p_QDM1_c1
+echo POWER QDM1_c2 npn13G2 Nx=1 $&p_QDM1_c2
+echo POWER QDM1_t npn13G2 Nx=9 $&p_QDM1_t
+echo POWER RDM1_e rppd w=8u l=0.75u $&p_RDM1_e
+echo POWER RDS1_lp rppd w=4u l=1.11u $&p_RDS1_lp
+echo POWER RDS1_ln rppd w=4u l=1.11u $&p_RDS1_ln
+echo POWER QDS1_d1 npn13G2 Nx=1 $&p_QDS1_d1
+echo POWER QDS1_d2 npn13G2 Nx=1 $&p_QDS1_d2
+echo POWER QDS1_h1 npn13G2 Nx=1 $&p_QDS1_h1
+echo POWER QDS1_h2 npn13G2 Nx=1 $&p_QDS1_h2
+echo POWER QDS1_c1 npn13G2 Nx=1 $&p_QDS1_c1
+echo POWER QDS1_c2 npn13G2 Nx=1 $&p_QDS1_c2
+echo POWER QDS1_t npn13G2 Nx=9 $&p_QDS1_t
+echo POWER RDS1_e rppd w=8u l=0.75u $&p_RDS1_e
+echo POWER Rdiv_b1 rppd w=1u l=19.08u $&p_Rdiv_b1
+echo POWER Rdiv_b2 rppd w=1u l=19.08u $&p_Rdiv_b2
+echo POWER RDM2_lp rppd w=2u l=0.76u $&p_RDM2_lp
+echo POWER RDM2_ln rppd w=2u l=0.76u $&p_RDM2_ln
+echo POWER QDM2_d1 npn13G2 Nx=1 $&p_QDM2_d1
+echo POWER QDM2_d2 npn13G2 Nx=1 $&p_QDM2_d2
+echo POWER QDM2_h1 npn13G2 Nx=1 $&p_QDM2_h1
+echo POWER QDM2_h2 npn13G2 Nx=1 $&p_QDM2_h2
+echo POWER QDM2_c1 npn13G2 Nx=1 $&p_QDM2_c1
+echo POWER QDM2_c2 npn13G2 Nx=1 $&p_QDM2_c2
+echo POWER QDM2_t npn13G2 Nx=6 $&p_QDM2_t
+echo POWER RDM2_e rppd w=8u l=1.28u $&p_RDM2_e
+echo POWER RDS2_lp rppd w=2u l=0.76u $&p_RDS2_lp
+echo POWER RDS2_ln rppd w=2u l=0.76u $&p_RDS2_ln
+echo POWER QDS2_d1 npn13G2 Nx=1 $&p_QDS2_d1
+echo POWER QDS2_d2 npn13G2 Nx=1 $&p_QDS2_d2
+echo POWER QDS2_h1 npn13G2 Nx=1 $&p_QDS2_h1
+echo POWER QDS2_h2 npn13G2 Nx=1 $&p_QDS2_h2
+echo POWER QDS2_c1 npn13G2 Nx=1 $&p_QDS2_c1
+echo POWER QDS2_c2 npn13G2 Nx=1 $&p_QDS2_c2
+echo POWER QDS2_t npn13G2 Nx=6 $&p_QDS2_t
+echo POWER RDS2_e rppd w=8u l=1.28u $&p_RDS2_e
+echo POWER Rdiv_o1 rppd w=1u l=9.5u $&p_Rdiv_o1
+echo POWER Rdiv_o2 rhigh w=1u l=5.53u $&p_Rdiv_o2
+echo POWER Rdiv_bo1 rppd w=1u l=19.08u $&p_Rdiv_bo1
+echo POWER Rdiv_bo2 rppd w=1u l=19.08u $&p_Rdiv_bo2
+echo POWER Qdiv_o1 npn13G2 Nx=4 $&p_Qdiv_o1
+echo POWER Qdiv_o2 npn13G2 Nx=4 $&p_Qdiv_o2
+echo POWER Qdiv_to1 npn13G2 Nx=10 $&p_Qdiv_to1
+echo POWER Qdiv_to2 npn13G2 Nx=10 $&p_Qdiv_to2
+echo POWER Rdiv_eo1 rppd w=16u l=0.68u $&p_Rdiv_eo1
+echo POWER Rdiv_eo2 rppd w=16u l=0.68u $&p_Rdiv_eo2
+echo POWER Rdiv_t1 rppd w=10u l=1.66u $&p_Rdiv_t1
+echo POWER Rdiv_t2 rppd w=10u l=1.66u $&p_Rdiv_t2
+let psum = p_Rvco_g1 + p_Rvco_g2 + p_Rvco_gb1 + p_Rvco_gb2 + p_Mbs + p_Rbs_1 + p_Rbs_2 + p_Rbs_g + p_Qvco_6 + p_Qvco_7 + p_Rvco_b6 + p_Rvco_b7 + p_Rvco_bb1 + p_Rvco_bb2 + p_Rvco_tail + p_Qef_1 + p_Qef_2 + p_Ref_1 + p_Ref_2 + p_RPRX_v1 + p_RPRX_v2 + p_RPRX_b1 + p_RPRX_b2 + p_QPRX_a + p_QPRX_b + p_RPRX_t + p_RPRX_d1 + p_RPRX_d2 + p_Rbl_r1 + p_Rbl_r2 + p_RPTX_v1 + p_RPTX_v2 + p_RPTX_b1 + p_RPTX_b2 + p_QPTX_a + p_QPTX_b + p_RPTX_t + p_RPTX_d1 + p_RPTX_d2 + p_Rbl_t1 + p_Rbl_t2 + p_RDDV_v1 + p_RDDV_v2 + p_RDDV_b1 + p_RDDV_b2 + p_QDDV_a + p_QDDV_b + p_RDDV_t + p_RDDV_d1 + p_RDDV_d2 + p_Rdiv_ref + p_Qdiv_br + p_Rdiv_ebr + p_Rdiv_k1 + p_Rdiv_k2 + p_Rdiv_ck1 + p_Rdiv_ck2 + p_RDM1_lp + p_RDM1_ln + p_QDM1_d1 + p_QDM1_d2 + p_QDM1_h1 + p_QDM1_h2 + p_QDM1_c1 + p_QDM1_c2 + p_QDM1_t + p_RDM1_e + p_RDS1_lp + p_RDS1_ln + p_QDS1_d1 + p_QDS1_d2 + p_QDS1_h1 + p_QDS1_h2 + p_QDS1_c1 + p_QDS1_c2 + p_QDS1_t + p_RDS1_e + p_Rdiv_b1 + p_Rdiv_b2 + p_RDM2_lp + p_RDM2_ln + p_QDM2_d1 + p_QDM2_d2 + p_QDM2_h1 + p_QDM2_h2 + p_QDM2_c1 + p_QDM2_c2 + p_QDM2_t + p_RDM2_e + p_RDS2_lp + p_RDS2_ln + p_QDS2_d1 + p_QDS2_d2 + p_QDS2_h1 + p_QDS2_h2 + p_QDS2_c1 + p_QDS2_c2 + p_QDS2_t + p_RDS2_e + p_Rdiv_o1 + p_Rdiv_o2 + p_Rdiv_bo1 + p_Rdiv_bo2 + p_Qdiv_o1 + p_Qdiv_o2 + p_Qdiv_to1 + p_Qdiv_to2 + p_Rdiv_eo1 + p_Rdiv_eo2 + p_Rdiv_t1 + p_Rdiv_t2
+print psum
+let itot = -i(vcc)
+set wr_singlescale
+set wr_vecnames
+wrdata lo_hyb_waves.txt vd vpll itot
+.endc
+.end

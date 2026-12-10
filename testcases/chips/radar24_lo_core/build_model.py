@@ -37,13 +37,19 @@ import testcase_tools  # noqa: E402
 
 CELL = "lo_core"
 COMMIT = "6cfe295ac8202d5d6d94fb9a81c20bd26b2ffc8e"
-RAW = f"https://github.com/nySe08/radar-chip-24ghz/raw/{COMMIT}/lo_core/layout/"
+RAW = f"https://github.com/nySe08/radar-chip-24ghz/raw/{COMMIT}/"
 LAYOUT = os.path.join(HERE, "layout")
-FILES = {     # file in layout/: (path under lo_core/layout/ of the repo, SHA-256)
-    "lo_core.gds": ("lo_core.gds", "5e7bde4cae11f3685cd69b54a17901a70f129948b30e5112fd4671cb809beaaa"),
-    "lo_core.lvsdb": ("lvs_lo_core_042642/lo_core.lvsdb",
+FILES = {     # file in layout/: (path in the repo, SHA-256)
+    "lo_core.gds": ("lo_core/layout/lo_core.gds", "5e7bde4cae11f3685cd69b54a17901a70f129948b30e5112fd4671cb809beaaa"),
+    "lo_core.lvsdb": ("lo_core/layout/lvs_lo_core_042642/lo_core.lvsdb",
                       "987ec2b7215b957985be1446f5acade3ac101273d0b9d23146501449b823f798"),
-    "lo_core_lvs.cdl": ("lo_core_lvs.cdl", "da0b9249a231a3e9eba8a093a1cb50e1aa2dbbf0bcba050efa8dcf3827295431"),
+    "lo_core_lvs.cdl": ("lo_core/layout/lo_core_lvs.cdl",
+                        "da0b9249a231a3e9eba8a093a1cb50e1aa2dbbf0bcba050efa8dcf3827295431"),
+    # the designer's post-layout netlists, for the circuit runs dc/lo_post.cir and dc/lo_hyb.cir (README, verification)
+    "vco_locore_post.sp": ("phased_chip/blocks/vco_locore_post.sp",
+                           "ed7d6b0358046ec919009b57c2ffa1c5a5652e042ad9c0bc369c37cd0021592f"),
+    "vco_locore_hyb.sp": ("phased_chip/blocks/vco_locore_hyb.sp",
+                          "c034a219d62b32cdcbbe59d5792cb7843a2dcc5a1f318be927489661f0733c0b"),
 }
 DESIGN = os.path.join(LAYOUT, "lo_core.gds")
 LVSDB = os.path.join(LAYOUT, "lo_core.lvsdb")

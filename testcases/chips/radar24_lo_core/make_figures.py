@@ -1,7 +1,8 @@
 """Figures of the LO core test case (img/) and powers.csv, from the layout, the circuit runs (dc/) and the results
 of models/lo/lo_all and lo_nores.
 
-  powers.csv                 per device: its power at DC (dc/lo_dc.log) and in the running circuit (dc/lo_tran.log)
+  powers.csv                 per device: its power at DC (dc/lo_dc.log) and in the running circuit (dc/lo_tran.log,
+                             and with the designer's post-layout and hybrid netlists: lo_post.log, lo_hyb.log)
   dc/lo_tran_waves.csv       the last 0.4 ns of dc/lo_tran_waves.txt (ngspice's output, not in git), for lo_waves.png
   img/lo_layout.png          the layout (thermal export), the device of highest power named in each cluster above 2 mW
   img/lo_probe.png           sketch: how the circuit run gets the power of one device
@@ -63,12 +64,15 @@ def read_powers(log):
 
 def write_powers():
     dc, tran = read_powers("lo_dc.log"), read_powers("lo_tran.log")
+    post, hyb = read_powers("lo_post.log"), read_powers("lo_hyb.log")
     with open(os.path.join(HERE, "powers.csv"), "w", encoding="utf-8", newline="") as f:
-        f.write("# power per device of lo_core: at the DC operating point (dc/lo_dc.log) and averaged over 4 ns of the "
-                "running circuit (dc/lo_tran.log, used in the models)\n")
-        f.write("instance,device,parameters,P_dc_mW,P_running_mW\n")
+        f.write("# power per device of lo_core: at the DC operating point (dc/lo_dc.log); averaged over 4 ns of the "
+                "running circuit from the LVS netlist (dc/lo_tran.log, used in the models); the same with the "
+                "designer's post-layout netlist (dc/lo_post.log) and hybrid netlist (dc/lo_hyb.log)\n")
+        f.write("instance,device,parameters,P_dc_mW,P_running_mW,P_post_layout_mW,P_hybrid_mW\n")
         for name, (device, par, p) in sorted(tran.items(), key=lambda item: -item[1][2]):
-            f.write(f"{name},{device},{par},{dc[name][2] * 1e3:.4f},{p * 1e3:.4f}\n")
+            f.write(f"{name},{device},{par},{dc[name][2] * 1e3:.4f},{p * 1e3:.4f},{post[name][2] * 1e3:.4f},"
+                    f"{hyb[name][2] * 1e3:.4f}\n")
     return tran
 
 

@@ -1,0 +1,1106 @@
+[INFO] Final PATH variable: /headless/.local/bin:/foss/tools/bin:/foss/tools/sak:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/foss/tools/kactus2:/foss/tools/klayout:/foss/tools/osic-multitool
+[INFO] Final PYTHONPATH variable: /headless/.local/lib/python3.12/site-packages:/usr/lib/python312.zip:/usr/lib/python3.12:/usr/lib/python3.12/lib-dynload:/usr/local/lib/python3.12/dist-packages:/usr/lib/python3/dist-packages:/foss/tools/ngspyce/local/lib/python3.12/dist-packages:/foss/tools/openems/local/lib/python3.12/dist-packages:/foss/tools/pyopus/local/lib/python3.12/dist-packages:/foss/tools/yosys/share/yosys/python3:/foss/tools/klayout/pymod:/foss/tools/vacask/lib/vacask/python
+Note: Starting dynamic gmin stepping
+
+
+The temperature limiting function received NaN.
+Please check your power dissipation and improve your heat sink Rth!
+    This message will be shown only once.
+
+Warning: Dynamic gmin stepping failed
+Note: Starting true gmin stepping
+Warning: True gmin stepping failed
+Note: Starting source stepping
+Note: Source stepping completed
+
+Note: No compatibility mode selected!
+
+
+Circuit: * lo core of the 24 ghz radar chip (nyse08/radar-chip-24ghz, phased_chip/blocks/vco_locore_post.sp), transient; made by make_post.py
+
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+Initial Transient Solution
+--------------------------
+
+Node                                   Voltage
+----                                   -------
+vcc                                        2.5
+vtune                                     1.25
+bsel                                         0
+pllp                                   2.05227
+pllp_x                                       0
+plln                                   2.05227
+plln_x                                       0
+lvco_ma                                    2.5
+vcop_l                                 2.49779
+lvco_mb                                    2.5
+vcon_l                                 2.49779
+vcop                                   2.49767
+vcon                                   2.49767
+vcop_cv                                2.49767
+vco_g1                                 1.24996
+xcvco_cv1.2                            2.49767
+xcvco_cv1.3                            2.49767
+xcvco_cv1.4                            2.49767
+xcvco_cv1.5                            1.24996
+xcvco_cv1.51                                 0
+vcon_cv                                2.49767
+vco_g2                                 1.24996
+xcvco_cv2.2                            2.49767
+xcvco_cv2.3                            2.49767
+xcvco_cv2.4                            2.49767
+xcvco_cv2.5                            1.24996
+xcvco_cv2.51                                 0
+vco_vgb                                1.24997
+rvco_g1_a                              1.24997
+xrvco_g1.dt                                  0
+rvco_g2_a                              1.24997
+xrvco_g2.dt                                  0
+rvco_gb1_a                                 2.5
+xrvco_gb1.dt                                 0
+rvco_gb2_a                             1.24997
+xrvco_gb2.dt                                 0
+xcvco_gb.2                             1.24997
+xcvco_gb.3                             1.24997
+xcvco_gb.4                             1.24997
+xcvco_gb.5                                   0
+xcvco_gb.51                                  0
+xcvco_var.xv1.w0                          1.25
+xcvco_var.xv1.2                           1.25
+xcvco_var.xv1.4                              0
+xcvco_var.xv1.bi1                         1.25
+xcvco_var.xv1.bi2                         1.25
+xcvco_var.xv1.w1                   1.80031e-10
+xcvco_var.xv1.g2a                      1.24996
+vcop_bs                                2.49767
+bs_s1                                        0
+xcbs_1.2                               2.49767
+xcbs_1.3                               2.49767
+xcbs_1.4                               2.49767
+xcbs_1.5                                     0
+xcbs_1.51                                    0
+vcon_bs                                2.49767
+bs_s2                                        0
+xcbs_2.2                               2.49767
+xcbs_2.3                               2.49767
+xcbs_2.4                               2.49767
+xcbs_2.5                                     0
+xcbs_2.51                                    0
+mbs_d                                        0
+bs_g                                         0
+rbs_1_a                                      0
+xrbs_1.dt                                    0
+rbs_2_a                                      0
+xrbs_2.dt                                    0
+rbs_g_a                                      0
+xrbs_g.dt                                    0
+qvco_6_c                               2.49767
+vco_b6                                 1.50662
+qvco_6_b                               1.50662
+vco_tail                              0.668395
+xqvco_6.s1                         1.74974e-09
+xqvco_6.t                              11.8285
+qvco_7_c                               2.49767
+vco_b7                                 1.50662
+qvco_7_b                               1.50662
+xqvco_7.s1                         1.74974e-09
+xqvco_7.t                              11.8285
+vcon_cb                                2.49767
+xcvco_b6.2                             2.49767
+xcvco_b6.3                             2.49767
+xcvco_b6.4                             2.49767
+xcvco_b6.5                             1.50662
+xcvco_b6.51                                  0
+vcop_cb                                2.49767
+xcvco_b7.2                             2.49767
+xcvco_b7.3                             2.49767
+xcvco_b7.4                             2.49767
+xcvco_b7.5                             1.50662
+xcvco_b7.51                                  0
+vco_vbb                                1.50467
+rvco_b6_a                              1.50467
+xrvco_b6.dt                                  0
+rvco_b7_a                              1.50467
+xrvco_b7.dt                                  0
+rvco_bb1_a                                 2.5
+xrvco_bb1.dt                                 0
+rvco_bb2_a                             1.50467
+xrvco_bb2.dt                                 0
+xcvco_bb.2                             1.50467
+xcvco_bb.3                             1.50467
+xcvco_bb.4                             1.50467
+xcvco_bb.5                                   0
+xcvco_bb.51                                  0
+rvco_tail_a                           0.668395
+xrvco_tail.dt                                0
+qef_1_c                                    2.5
+vcop_e                                 2.49767
+qef_1_b                                2.49767
+efp                                    1.61299
+xqef_1.s1                          1.22811e-09
+xqef_1.t                               12.3884
+qef_2_c                                    2.5
+vcon_e                                 2.49767
+qef_2_b                                2.49767
+efn                                    1.61299
+xqef_2.s1                          1.22811e-09
+xqef_2.t                               12.3884
+ref_1_a                                1.61299
+xref_1.dt                                    0
+ref_2_a                                1.61299
+xref_2.dt                                    0
+efp_rx                                 1.61299
+prx_b1                                 1.36959
+xcprx_i1.2                             1.61299
+xcprx_i1.3                             1.61299
+xcprx_i1.4                             1.61299
+xcprx_i1.5                             1.36959
+xcprx_i1.51                                  0
+efn_rx                                 1.61299
+prx_b2                                 1.36965
+xcprx_i2.2                             1.61299
+xcprx_i2.3                             1.61299
+xcprx_i2.4                             1.61299
+xcprx_i2.5                             1.36965
+xcprx_i2.51                                  0
+rprx_v1_a                                  2.5
+prx_vbd                                1.35984
+xrprx_v1.dt                                  0
+rprx_v2_a                              1.35984
+xrprx_v2.dt                                  0
+xcprx_vb.2                             1.35984
+xcprx_vb.3                             1.35984
+xcprx_vb.4                             1.35984
+xcprx_vb.5                                   0
+xcprx_vb.51                                  0
+rprx_b1_a                              1.35984
+xrprx_b1.dt                                  0
+rprx_b2_a                              1.35984
+xrprx_b2.dt                                  0
+prx_dp                                 2.48961
+qprx_a_c                               2.48961
+qprx_a_b                               1.36959
+prx_t                                 0.495452
+xqprx_a.s1                         1.27021e-09
+xqprx_a.t                              28.9718
+prx_dn                                 2.49017
+qprx_b_c                               2.49017
+qprx_b_b                               1.36965
+xqprx_b.s1                         1.27074e-09
+xqprx_b.t                              29.0164
+rprx_t_a                              0.495452
+xrprx_t.dt                                   0
+lprx_ma                                    2.5
+prx_dnl                                2.49141
+lprx_mb                                    2.5
+prx_dpl                                2.49142
+rprx_d1_a                                  2.5
+xrprx_d1.dt                                  0
+rprx_d2_a                                  2.5
+xrprx_d2.dt                                  0
+prx_dpc                                2.48961
+rxlop_c                                      0
+xcprx_c1.2                             2.48961
+xcprx_c1.3                             2.48961
+xcprx_c1.4                             2.48961
+xcprx_c1.5                                   0
+xcprx_c1.51                                  0
+prx_dnc                                2.49017
+rxlon_c                                      0
+xcprx_c2.2                             2.49017
+xcprx_c2.3                             2.49017
+xcprx_c2.4                             2.49017
+xcprx_c2.5                                   0
+xcprx_c2.51                                  0
+rxlop                                        0
+rbl_r1_a                                     0
+xrbl_r1.dt                                   0
+rxlon                                        0
+rbl_r2_a                                     0
+xrbl_r2.dt                                   0
+efp_tx                                 1.61299
+ptx_b1                                 1.37408
+xcptx_i1.2                             1.61299
+xcptx_i1.3                             1.61299
+xcptx_i1.4                             1.61299
+xcptx_i1.5                             1.37408
+xcptx_i1.51                                  0
+efn_tx                                 1.61299
+ptx_b2                                 1.37408
+xcptx_i2.2                             1.61299
+xcptx_i2.3                             1.61299
+xcptx_i2.4                             1.61299
+xcptx_i2.5                             1.37408
+xcptx_i2.51                                  0
+rptx_v1_a                                  2.5
+ptx_vbd                                1.36206
+xrptx_v1.dt                                  0
+rptx_v2_a                              1.36206
+xrptx_v2.dt                                  0
+xcptx_vb.2                             1.36206
+xcptx_vb.3                             1.36206
+xcptx_vb.4                             1.36206
+xcptx_vb.5                                   0
+xcptx_vb.51                                  0
+rptx_b1_a                              1.36206
+xrptx_b1.dt                                  0
+rptx_b2_a                              1.36206
+xrptx_b2.dt                                  0
+ptx_dp                                 2.49156
+qptx_a_c                               2.49156
+qptx_a_b                               1.37408
+ptx_t                                 0.522479
+xqptx_a.s1                         1.24123e-09
+xqptx_a.t                              17.0156
+ptx_dn                                 2.49161
+qptx_b_c                               2.49161
+qptx_b_b                               1.37408
+xqptx_b.s1                         1.24125e-09
+xqptx_b.t                              17.0183
+rptx_t_a                              0.522479
+xrptx_t.dt                                   0
+lptx_ma                                    2.5
+ptx_dpl                                2.49282
+lptx_mb                                    2.5
+ptx_dnl                                2.49281
+rptx_d1_a                                  2.5
+xrptx_d1.dt                                  0
+rptx_d2_a                                  2.5
+xrptx_d2.dt                                  0
+ptx_dpc                                2.49156
+txlop_c                                      0
+xcptx_c1.2                             2.49156
+xcptx_c1.3                             2.49156
+xcptx_c1.4                             2.49156
+xcptx_c1.5                                   0
+xcptx_c1.51                                  0
+ptx_dnc                                2.49161
+txlon_c                                      0
+xcptx_c2.2                             2.49161
+xcptx_c2.3                             2.49161
+xcptx_c2.4                             2.49161
+xcptx_c2.5                                   0
+xcptx_c2.51                                  0
+txlop                                        0
+rbl_t1_a                                     0
+xrbl_t1.dt                                   0
+txlon                                        0
+rbl_t2_a                                     0
+xrbl_t2.dt                                   0
+efp_dv                                 1.61299
+ddv_b1                                 1.31018
+xcddv_i1.2                             1.61299
+xcddv_i1.3                             1.61299
+xcddv_i1.4                             1.61299
+xcddv_i1.5                             1.31018
+xcddv_i1.51                                  0
+efn_dv                                 1.61299
+ddv_b2                                 1.31018
+xcddv_i2.2                             1.61299
+xcddv_i2.3                             1.61299
+xcddv_i2.4                             1.61299
+xcddv_i2.5                             1.31018
+xcddv_i2.51                                  0
+rddv_v1_a                                  2.5
+ddv_vbd                                1.33021
+xrddv_v1.dt                                  0
+rddv_v2_a                              1.33021
+xrddv_v2.dt                                  0
+xcddv_vb.2                             1.33021
+xcddv_vb.3                             1.33021
+xcddv_vb.4                             1.33021
+xcddv_vb.5                                   0
+xcddv_vb.51                                  0
+rddv_b1_a                              1.33021
+xrddv_b1.dt                                  0
+rddv_b2_a                              1.33021
+xrddv_b2.dt                                  0
+ddv_dp                                  2.1103
+qddv_a_c                                2.1103
+qddv_a_b                               1.31018
+ddv_t                                 0.427815
+xqddv_a.s1                         1.06395e-09
+xqddv_a.t                              26.5475
+ddv_dn                                  2.1103
+qddv_b_c                                2.1103
+qddv_b_b                               1.31018
+xqddv_b.s1                         1.06395e-09
+xqddv_b.t                              26.5475
+rddv_t_a                              0.427815
+xrddv_t.dt                                   0
+rddv_d1_a                                  2.5
+xrddv_d1.dt                                  0
+rddv_d2_a                                  2.5
+xrddv_d2.dt                                  0
+ddv_dpc                                 2.1103
+ckp_c                                  1.39353
+xcddv_c1.2                              2.1103
+xcddv_c1.3                              2.1103
+xcddv_c1.4                              2.1103
+xcddv_c1.5                             1.39353
+xcddv_c1.51                                  0
+ddv_dnc                                 2.1103
+ckn_c                                  1.39353
+xcddv_c2.2                              2.1103
+xcddv_c2.3                              2.1103
+xcddv_c2.4                              2.1103
+xcddv_c2.5                             1.39353
+xcddv_c2.51                                  0
+rdiv_ref_a                                 2.5
+div_vbt                                1.01045
+xrdiv_ref.dt                                 0
+qdiv_br_c                              1.01045
+qdiv_br_b                              1.01045
+div_ebr                                0.16249
+xqdiv_br.s1                         3.9443e-10
+xqdiv_br.t                             5.20153
+rdiv_ebr_a                             0.16249
+xrdiv_ebr.dt                                 0
+xcdiv_bt.2                             1.01045
+xcdiv_bt.3                             1.01045
+xcdiv_bt.4                             1.01045
+xcdiv_bt.5                                   0
+xcdiv_bt.51                                  0
+rdiv_k1_a                                  2.5
+div_vck                                1.41627
+xrdiv_k1.dt                                  0
+rdiv_k2_a                              1.41627
+xrdiv_k2.dt                                  0
+xcdiv_k.2                              1.41627
+xcdiv_k.3                              1.41627
+xcdiv_k.4                              1.41627
+xcdiv_k.5                                    0
+xcdiv_k.51                                   0
+rdiv_ck1_a                             1.41627
+div_ckp                                1.39353
+xrdiv_ck1.dt                                 0
+rdiv_ck2_a                             1.41627
+div_ckn                                1.39353
+xrdiv_ck2.dt                                 0
+rdm1_lp_a                                  2.5
+m1q                                    2.28417
+xrdm1_lp.dt                                  0
+rdm1_ln_a                                  2.5
+m1qb                                   2.28417
+xrdm1_ln.dt                                  0
+qdm1_d1_c                              2.28417
+s1qb                                   2.28417
+qdm1_d1_b                              2.28417
+dm1_ed                                 1.39595
+xqdm1_d1.s1                        8.91942e-10
+xqdm1_d1.t                             12.1513
+qdm1_d2_c                              2.28417
+s1q                                    2.28417
+qdm1_d2_b                              2.28417
+xqdm1_d2.s1                        8.91942e-10
+xqdm1_d2.t                             12.1513
+qdm1_h1_c                              2.28417
+qdm1_h1_b                              2.28417
+dm1_eh                                 1.39595
+xqdm1_h1.s1                        8.91942e-10
+xqdm1_h1.t                             12.1513
+qdm1_h2_c                              2.28417
+qdm1_h2_b                              2.28417
+xqdm1_h2.s1                        8.91942e-10
+xqdm1_h2.t                             12.1513
+qdm1_c1_c                              1.39595
+qdm1_c1_b                              1.39353
+dm1_et                                0.454463
+xqdm1_c1.s1                        5.25424e-10
+xqdm1_c1.t                             25.8207
+qdm1_c2_c                              1.39595
+qdm1_c2_b                              1.39353
+xqdm1_c2.s1                        5.25424e-10
+xqdm1_c2.t                             25.8207
+qdm1_t_c                              0.454463
+qdm1_t_b                               1.01045
+dm1_etr                               0.160189
+xqdm1_t.s1                         3.41314e-07
+xqdm1_t.t                              2.24297
+rdm1_e_a                              0.160189
+xrdm1_e.dt                                   0
+rds1_lp_a                                  2.5
+xrds1_lp.dt                                  0
+rds1_ln_a                                  2.5
+xrds1_ln.dt                                  0
+qds1_d1_c                              2.28417
+qds1_d1_b                              2.28417
+ds1_ed                                 1.39595
+xqds1_d1.s1                        8.91942e-10
+xqds1_d1.t                             12.1513
+qds1_d2_c                              2.28417
+qds1_d2_b                              2.28417
+xqds1_d2.s1                        8.91942e-10
+xqds1_d2.t                             12.1513
+qds1_h1_c                              2.28417
+qds1_h1_b                              2.28417
+ds1_eh                                 1.39595
+xqds1_h1.s1                        8.91942e-10
+xqds1_h1.t                             12.1513
+qds1_h2_c                              2.28417
+qds1_h2_b                              2.28417
+xqds1_h2.s1                        8.91942e-10
+xqds1_h2.t                             12.1513
+qds1_c1_c                              1.39595
+qds1_c1_b                              1.39353
+ds1_et                                0.454463
+xqds1_c1.s1                        5.25424e-10
+xqds1_c1.t                             25.8207
+qds1_c2_c                              1.39595
+qds1_c2_b                              1.39353
+xqds1_c2.s1                        5.25424e-10
+xqds1_c2.t                             25.8207
+qds1_t_c                              0.454463
+qds1_t_b                               1.01045
+ds1_etr                               0.160189
+xqds1_t.s1                         3.41314e-07
+xqds1_t.t                              2.24297
+rds1_e_a                              0.160189
+xrds1_e.dt                                   0
+c2p                                    1.38594
+xcdiv_c1.2                             2.28417
+xcdiv_c1.3                             2.28417
+xcdiv_c1.4                             2.28417
+xcdiv_c1.5                             1.38594
+xcdiv_c1.51                                  0
+c2n                                    1.38594
+xcdiv_c2.2                             2.28417
+xcdiv_c2.3                             2.28417
+xcdiv_c2.4                             2.28417
+xcdiv_c2.5                             1.38594
+xcdiv_c2.51                                  0
+rdiv_b1_a                              1.41627
+xrdiv_b1.dt                                  0
+rdiv_b2_a                              1.41627
+xrdiv_b2.dt                                  0
+rdm2_lp_a                                  2.5
+m2q                                    2.28748
+xrdm2_lp.dt                                  0
+rdm2_ln_a                                  2.5
+m2qb                                   2.28748
+xrdm2_ln.dt                                  0
+qdm2_d1_c                              2.28748
+s2qb                                   2.28748
+qdm2_d1_b                              2.28748
+dm2_ed                                 1.42184
+xqdm2_d1.s1                        9.00452e-10
+xqdm2_d1.t                             7.82084
+qdm2_d2_c                              2.28748
+s2q                                    2.28748
+qdm2_d2_b                              2.28748
+xqdm2_d2.s1                        9.00452e-10
+xqdm2_d2.t                             7.82084
+qdm2_h1_c                              2.28748
+qdm2_h1_b                              2.28748
+dm2_eh                                 1.42184
+xqdm2_h1.s1                        9.00452e-10
+xqdm2_h1.t                             7.82084
+qdm2_h2_c                              2.28748
+qdm2_h2_b                              2.28748
+xqdm2_h2.s1                        9.00452e-10
+xqdm2_h2.t                             7.82084
+qdm2_c1_c                              1.42184
+qdm2_c1_b                              1.38594
+dm2_et                                0.480048
+xqdm2_c1.s1                        5.41571e-10
+xqdm2_c1.t                             17.0489
+qdm2_c2_c                              1.42184
+qdm2_c2_b                              1.38594
+xqdm2_c2.s1                        5.41571e-10
+xqdm2_c2.t                             17.0489
+qdm2_t_c                              0.480048
+qdm2_t_b                               1.01045
+dm2_etr                               0.160717
+xqdm2_t.s1                         6.63969e-08
+xqdm2_t.t                              2.31358
+rdm2_e_a                              0.160717
+xrdm2_e.dt                                   0
+rds2_lp_a                                  2.5
+xrds2_lp.dt                                  0
+rds2_ln_a                                  2.5
+xrds2_ln.dt                                  0
+qds2_d1_c                              2.28748
+qds2_d1_b                              2.28748
+ds2_ed                                 1.42184
+xqds2_d1.s1                        9.00452e-10
+xqds2_d1.t                             7.82084
+qds2_d2_c                              2.28748
+qds2_d2_b                              2.28748
+xqds2_d2.s1                        9.00452e-10
+xqds2_d2.t                             7.82084
+qds2_h1_c                              2.28748
+qds2_h1_b                              2.28748
+ds2_eh                                 1.42184
+xqds2_h1.s1                        9.00452e-10
+xqds2_h1.t                             7.82084
+qds2_h2_c                              2.28748
+qds2_h2_b                              2.28748
+xqds2_h2.s1                        9.00452e-10
+xqds2_h2.t                             7.82084
+qds2_c1_c                              1.42184
+qds2_c1_b                              1.38594
+ds2_et                                0.480048
+xqds2_c1.s1                        5.41571e-10
+xqds2_c1.t                             17.0489
+qds2_c2_c                              1.42184
+qds2_c2_b                              1.38594
+xqds2_c2.s1                        5.41571e-10
+xqds2_c2.t                             17.0489
+qds2_t_c                              0.480048
+qds2_t_b                               1.01045
+ds2_etr                               0.160717
+xqds2_t.s1                         6.63969e-08
+xqds2_t.t                              2.31358
+rds2_e_a                              0.160717
+xrds2_e.dt                                   0
+div_o1                                 1.70607
+xcdiv_o1.2                             2.28748
+xcdiv_o1.3                             2.28748
+xcdiv_o1.4                             2.28748
+xcdiv_o1.5                             1.70607
+xcdiv_o1.51                                  0
+div_o2                                 1.70607
+xcdiv_o2.2                             2.28748
+xcdiv_o2.3                             2.28748
+xcdiv_o2.4                             2.28748
+xcdiv_o2.5                             1.70607
+xcdiv_o2.51                                  0
+rdiv_o1_a                                  2.5
+div_vbo                                1.81574
+xrdiv_o1.dt                                  0
+rdiv_o2_a                              1.81574
+xrdiv_o2.dt                                  0
+xcdiv_bo.2                             1.81574
+xcdiv_bo.3                             1.81574
+xcdiv_bo.4                             1.81574
+xcdiv_bo.5                                   0
+xcdiv_bo.51                                  0
+rdiv_bo1_a                             1.81574
+xrdiv_bo1.dt                                 0
+rdiv_bo2_a                             1.81574
+xrdiv_bo2.dt                                 0
+qdiv_o1_c                              2.05227
+qdiv_o1_b                              1.70607
+div_eo                                0.783418
+xqdiv_o1.s1                        1.69852e-09
+xqdiv_o1.t                             37.0043
+qdiv_o2_c                              2.05227
+qdiv_o2_b                              1.70607
+xqdiv_o2.s1                        1.69852e-09
+xqdiv_o2.t                             37.0043
+qdiv_to1_c                            0.783418
+qdiv_to1_b                             1.01045
+div_eto1                              0.138263
+xqdiv_to1.s1                       1.02066e-09
+xqdiv_to1.t                            8.27089
+qdiv_to2_c                            0.783418
+qdiv_to2_b                             1.01045
+div_eto2                              0.138263
+xqdiv_to2.s1                       1.02066e-09
+xqdiv_to2.t                            8.27089
+rdiv_eo1_a                            0.138263
+xrdiv_eo1.dt                                 0
+rdiv_eo2_a                            0.138263
+xrdiv_eo2.dt                                 0
+rdiv_t1_a                                  2.5
+xrdiv_t1.dt                                  0
+rdiv_t2_a                                  2.5
+xrdiv_t2.dt                                  0
+tkpstub0_m                             2.49779
+tkp10_m                                2.49767
+vcop_x                                 2.49767
+tkpx0_m                                2.49767
+tkp20_m                                2.49767
+vcop_v                                 2.49767
+tkpcv0_m                               2.49767
+tkp30_m                                2.49767
+tkpbs0_m                               2.49767
+tknstub0_m                             2.49779
+tkn10_m                                2.49767
+vcon_x                                 2.49767
+tknx0_m                                2.49767
+tkn20_m                                2.49767
+vcon_v                                 2.49767
+tkncv0_m                               2.49767
+tkn30_m                                2.49767
+tknbs0_m                               2.49767
+bp_dv0_m                               1.61299
+bp_dv_1                                1.61299
+bp_dv1_m                               1.61299
+efp_dvd                                1.61299
+bp_dvd0_m                              1.61299
+bp_rx0_m                               1.61299
+efp_rxd                                1.61299
+bp_rxd0_m                              1.61299
+bp_tx0_m                               1.61299
+bp_tx_1                                1.61299
+bp_tx1_m                               1.61299
+bp_tx_2                                1.61299
+bp_tx2_m                               1.61299
+efp_txd                                1.61299
+bp_txd0_m                              1.61299
+bn_dv0_m                               1.61299
+bn_dv_1                                1.61299
+bn_dv1_m                               1.61299
+bn_rx0_m                               1.61299
+bn_tx0_m                               1.61299
+bn_tx_1                                1.61299
+bn_tx1_m                               1.61299
+bn_tx_2                                1.61299
+bn_tx2_m                               1.61299
+bn_tx_3                                1.61299
+bn_tx3_m                               1.61299
+prxcp0_m                               2.48961
+prxcn0_m                               2.49017
+ptxcp0_m                               2.49156
+ptxcn0_m                               2.49161
+prxop0_m                               2.48961
+prxon0_m                               2.49017
+ptxop0_m                               2.49156
+ptxon0_m                               2.49161
+ddvop0_m                                2.1103
+ddvon0_m                                2.1103
+orxlop0_m                                    0
+orxlon0_m                                    0
+otxlop0_m                                    0
+otxlon0_m                                    0
+ckp10_m                                1.39353
+ckp_b                                  1.39353
+ckp20_m                                1.39353
+ckp2_1                                 1.39353
+ckp21_m                                1.39353
+ckn10_m                                1.39353
+ckn_b                                  1.39353
+ckn20_m                                1.39353
+ckn2_1                                 1.39353
+ckn21_m                                1.39353
+l_ckn21#branch                    -1.39353e-09
+l_ckn20#branch                    -1.39353e-09
+l_ckn10#branch                    -1.39353e-09
+l_ckp21#branch                    -1.39353e-09
+l_ckp20#branch                    -1.39353e-09
+l_ckp10#branch                    -1.39353e-09
+l_otxlon0#branch                             0
+l_otxlop0#branch                             0
+l_orxlon0#branch                             0
+l_orxlop0#branch                             0
+l_ddvon0#branch                   -4.44089e-16
+l_ddvop0#branch                    1.38778e-15
+l_ptxon0#branch                   -4.44089e-16
+l_ptxop0#branch                    1.66533e-15
+l_prxon0#branch                   -5.55112e-16
+l_prxop0#branch                    1.66533e-15
+l_ptxcn0#branch                    -0.00140083
+l_ptxcp0#branch                    -0.00140051
+l_prxcn0#branch                    -0.00236752
+l_prxcp0#branch                    -0.00236302
+l_bn_tx3#branch                   -6.38378e-16
+l_bn_tx2#branch                   -6.10623e-16
+l_bn_tx1#branch                   -5.82867e-16
+l_bn_tx0#branch                   -6.03684e-16
+l_bn_rx0#branch                   -8.32667e-16
+l_bn_dv1#branch                    7.21645e-16
+l_bn_dv0#branch                    7.35523e-16
+l_bp_txd0#branch                  -8.88178e-16
+l_bp_tx2#branch                   -8.88178e-16
+l_bp_tx1#branch                   -9.71445e-16
+l_bp_tx0#branch                    -9.4369e-16
+l_bp_rxd0#branch                   1.11022e-16
+l_bp_rx0#branch                    2.22045e-16
+l_bp_dvd0#branch                   9.71445e-16
+l_bp_dv1#branch                    9.71445e-16
+l_bp_dv0#branch                    9.85323e-16
+l_tknbs0#branch                   -3.55271e-15
+l_tkn30#branch                      3.8473e-06
+l_tkncv0#branch                              0
+l_tkn20#branch                      3.8473e-06
+l_tknx0#branch                               0
+l_tkn10#branch                      3.8473e-06
+l_tknstub0#branch                    0.0019878
+l_tkpbs0#branch                   -3.55271e-15
+l_tkp30#branch                      3.8473e-06
+l_tkpcv0#branch                   -5.32907e-15
+l_tkp20#branch                      3.8473e-06
+l_tkpx0#branch                               0
+l_tkp10#branch                      3.8473e-06
+l_tkpstub0#branch                    0.0019878
+l.xcdiv_bo.lfeed#branch                      0
+l.xcdiv_bo.lmim#branch                       0
+l.xcdiv_bo.lskin#branch                      0
+l.xcdiv_o2.lfeed#branch           -1.70607e-09
+l.xcdiv_o2.lmim#branch                       0
+l.xcdiv_o2.lskin#branch                      0
+l.xcdiv_o1.lfeed#branch           -1.70607e-09
+l.xcdiv_o1.lmim#branch                       0
+l.xcdiv_o1.lskin#branch                      0
+l.xcdiv_c2.lfeed#branch           -1.38594e-09
+l.xcdiv_c2.lmim#branch                       0
+l.xcdiv_c2.lskin#branch                      0
+l.xcdiv_c1.lfeed#branch           -1.38594e-09
+l.xcdiv_c1.lmim#branch                       0
+l.xcdiv_c1.lskin#branch                      0
+l.xcdiv_k.lfeed#branch                       0
+l.xcdiv_k.lmim#branch                        0
+l.xcdiv_k.lskin#branch                       0
+l.xcdiv_bt.lfeed#branch                      0
+l.xcdiv_bt.lmim#branch                       0
+l.xcdiv_bt.lskin#branch            3.39823e-16
+l.xcddv_c2.lfeed#branch           -1.39353e-09
+l.xcddv_c2.lmim#branch                       0
+l.xcddv_c2.lskin#branch           -5.55112e-17
+l.xcddv_c1.lfeed#branch           -1.39353e-09
+l.xcddv_c1.lmim#branch                       0
+l.xcddv_c1.lskin#branch             9.4369e-16
+l.xcddv_vb.lfeed#branch                      0
+l.xcddv_vb.lmim#branch                       0
+l.xcddv_vb.lskin#branch                      0
+l.xcddv_i2.lfeed#branch           -1.31018e-09
+l.xcddv_i2.lmim#branch                       0
+l.xcddv_i2.lskin#branch                      0
+l.xcddv_i1.lfeed#branch           -1.31018e-09
+l.xcddv_i1.lmim#branch                       0
+l.xcddv_i1.lskin#branch            8.32667e-17
+l.xcptx_c2.lfeed#branch                      0
+l.xcptx_c2.lmim#branch                       0
+l.xcptx_c2.lskin#branch           -1.11022e-16
+l.xcptx_c1.lfeed#branch                      0
+l.xcptx_c1.lmim#branch                       0
+l.xcptx_c1.lskin#branch            1.11022e-15
+llptxb#branch                       0.00140083
+llptxa#branch                       0.00140051
+l.xcptx_vb.lfeed#branch                      0
+l.xcptx_vb.lmim#branch                       0
+l.xcptx_vb.lskin#branch                      0
+l.xcptx_i2.lfeed#branch           -1.37408e-09
+l.xcptx_i2.lmim#branch                       0
+l.xcptx_i2.lskin#branch            2.08167e-16
+l.xcptx_i1.lfeed#branch           -1.37408e-09
+l.xcptx_i1.lmim#branch                       0
+l.xcptx_i1.lskin#branch           -2.56739e-16
+l.xcprx_c2.lfeed#branch                      0
+l.xcprx_c2.lmim#branch                       0
+l.xcprx_c2.lskin#branch           -1.66533e-16
+l.xcprx_c1.lfeed#branch                      0
+l.xcprx_c1.lmim#branch                       0
+l.xcprx_c1.lskin#branch            1.11022e-15
+llprxb#branch                       0.00236302
+llprxa#branch                       0.00236752
+l.xcprx_vb.lfeed#branch                      0
+l.xcprx_vb.lmim#branch                       0
+l.xcprx_vb.lskin#branch                      0
+l.xcprx_i2.lfeed#branch           -1.36965e-09
+l.xcprx_i2.lmim#branch                       0
+l.xcprx_i2.lskin#branch           -1.66533e-16
+l.xcprx_i1.lfeed#branch           -1.36959e-09
+l.xcprx_i1.lmim#branch                       0
+l.xcprx_i1.lskin#branch           -1.11022e-16
+l.xcvco_bb.lfeed#branch                      0
+l.xcvco_bb.lmim#branch                       0
+l.xcvco_bb.lskin#branch                      0
+l.xcvco_b7.lfeed#branch           -1.50662e-09
+l.xcvco_b7.lmim#branch                       0
+l.xcvco_b7.lskin#branch                      0
+l.xcvco_b6.lfeed#branch           -1.50662e-09
+l.xcvco_b6.lmim#branch                       0
+l.xcvco_b6.lskin#branch                      0
+l.xcbs_2.lfeed#branch                        0
+l.xcbs_2.lmim#branch                         0
+l.xcbs_2.lskin#branch                        0
+l.xcbs_1.lfeed#branch                        0
+l.xcbs_1.lmim#branch                         0
+l.xcbs_1.lskin#branch             -3.55271e-15
+l.xcvco_gb.lfeed#branch                      0
+l.xcvco_gb.lmim#branch                       0
+l.xcvco_gb.lskin#branch                      0
+l.xcvco_cv2.lfeed#branch          -1.24996e-09
+l.xcvco_cv2.lmim#branch                      0
+l.xcvco_cv2.lskin#branch                     0
+l.xcvco_cv1.lfeed#branch          -1.24996e-09
+l.xcvco_cv1.lmim#branch           -1.77636e-15
+l.xcvco_cv1.lskin#branch          -3.55271e-15
+llvcob#branch                        0.0019878
+llvcoa#branch                        0.0019878
+vi_rdiv_t2#branch                   0.00893007
+vi_rdiv_t1#branch                   0.00893007
+vi_rdiv_eo2#branch                   0.0089658
+vi_rdiv_eo1#branch                   0.0089658
+vb_qdiv_to2#branch                 1.38066e-05
+vc_qdiv_to2#branch                  0.00895199
+vb_qdiv_to1#branch                 1.38066e-05
+vc_qdiv_to1#branch                  0.00895199
+vb_qdiv_o2#branch                  2.19259e-05
+vc_qdiv_o2#branch                   0.00893007
+vb_qdiv_o1#branch                  2.19259e-05
+vc_qdiv_o1#branch                   0.00893007
+vi_rdiv_bo2#branch                 2.19276e-05
+vi_rdiv_bo1#branch                 2.19276e-05
+vi_rdiv_o2#branch                  0.000227107
+vi_rdiv_o1#branch                  0.000270962
+vi_rds2_e#branch                    0.00319394
+vb_qds2_t#branch                   4.34261e-06
+vc_qds2_t#branch                     0.0031896
+vb_qds2_c2#branch                  3.03215e-06
+vc_qds2_c2#branch                   0.00159177
+vb_qds2_c1#branch                  3.03215e-06
+vc_qds2_c1#branch                   0.00159177
+vb_qds2_h2#branch                  1.19309e-06
+vc_qds2_h2#branch                   0.00079469
+vb_qds2_h1#branch                  1.19309e-06
+vc_qds2_h1#branch                   0.00079469
+vb_qds2_d2#branch                  1.19309e-06
+vc_qds2_d2#branch                   0.00079469
+vb_qds2_d1#branch                  1.19309e-06
+vc_qds2_d1#branch                   0.00079469
+vi_rds2_ln#branch                   0.00159177
+vi_rds2_lp#branch                   0.00159177
+vi_rdm2_e#branch                    0.00319394
+vb_qdm2_t#branch                   4.34261e-06
+vc_qdm2_t#branch                     0.0031896
+vb_qdm2_c2#branch                  3.03215e-06
+vc_qdm2_c2#branch                   0.00159177
+vb_qdm2_c1#branch                  3.03215e-06
+vc_qdm2_c1#branch                   0.00159177
+vb_qdm2_h2#branch                  1.19309e-06
+vc_qdm2_h2#branch                   0.00079469
+vb_qdm2_h1#branch                  1.19309e-06
+vc_qdm2_h1#branch                   0.00079469
+vb_qdm2_d2#branch                  1.19309e-06
+vc_qdm2_d2#branch                   0.00079469
+vb_qdm2_d1#branch                  1.19309e-06
+vc_qdm2_d1#branch                   0.00079469
+vi_rdm2_ln#branch                   0.00159177
+vi_rdm2_lp#branch                   0.00159177
+vi_rdiv_b2#branch                  6.06569e-06
+vi_rdiv_b1#branch                  6.06569e-06
+vi_rds1_e#branch                    0.00483846
+vb_qds1_t#branch                   6.58796e-06
+vc_qds1_t#branch                    0.00483187
+vb_qds1_c2#branch                   5.6842e-06
+vc_qds1_c2#branch                   0.00241025
+vb_qds1_c1#branch                   5.6842e-06
+vc_qds1_c1#branch                   0.00241025
+vb_qds1_h2#branch                  2.04124e-06
+vc_qds1_h2#branch                   0.00120309
+vb_qds1_h1#branch                  2.04124e-06
+vc_qds1_h1#branch                   0.00120309
+vb_qds1_d2#branch                  2.04124e-06
+vc_qds1_d2#branch                   0.00120309
+vb_qds1_d1#branch                  2.04124e-06
+vc_qds1_d1#branch                   0.00120309
+vi_rds1_ln#branch                   0.00241025
+vi_rds1_lp#branch                   0.00241025
+vi_rdm1_e#branch                    0.00483846
+vb_qdm1_t#branch                   6.58796e-06
+vc_qdm1_t#branch                    0.00483187
+vb_qdm1_c2#branch                   5.6842e-06
+vc_qdm1_c2#branch                   0.00241025
+vb_qdm1_c1#branch                   5.6842e-06
+vc_qdm1_c1#branch                   0.00241025
+vb_qdm1_h2#branch                  2.04124e-06
+vc_qdm1_h2#branch                   0.00120309
+vb_qdm1_h1#branch                  2.04124e-06
+vc_qdm1_h1#branch                   0.00120309
+vb_qdm1_d2#branch                  2.04124e-06
+vc_qdm1_d2#branch                   0.00120309
+vb_qdm1_d1#branch                  2.04124e-06
+vc_qdm1_d1#branch                   0.00120309
+vi_rdm1_ln#branch                   0.00241025
+vi_rdm1_lp#branch                   0.00241025
+vi_rdiv_ck2#branch                 1.13698e-05
+vi_rdiv_ck1#branch                 1.13698e-05
+vi_rdiv_k2#branch                  0.000235989
+vi_rdiv_k1#branch                   0.00027086
+vi_rdiv_ebr#branch                 0.000540363
+vb_qdiv_br#branch                  7.49686e-07
+vc_qdiv_br#branch                  0.000539613
+vi_rdiv_ref#branch                 0.000589837
+vi_rddv_d2#branch                   0.00259162
+vi_rddv_d1#branch                   0.00259162
+vi_rddv_t#branch                    0.00519126
+vb_qddv_b#branch                   4.00504e-06
+vc_qddv_b#branch                    0.00259162
+vb_qddv_a#branch                   4.00504e-06
+vc_qddv_a#branch                    0.00259162
+vi_rddv_b2#branch                  4.00635e-06
+vi_rddv_b1#branch                  4.00635e-06
+vi_rddv_v2#branch                  0.000246252
+vi_rddv_v1#branch                  0.000254264
+vi_rbl_t2#branch                             0
+vi_rbl_t1#branch                             0
+vi_rptx_d2#branch                  2.08822e-05
+vi_rptx_d1#branch                  2.10075e-05
+vi_rptx_t#branch                    0.00283841
+vb_qptx_b#branch                  -2.40496e-06
+vc_qptx_b#branch                    0.00142171
+vb_qptx_a#branch                  -2.40394e-06
+vc_qptx_a#branch                    0.00142151
+vi_rptx_b2#branch                 -2.40359e-06
+vi_rptx_b1#branch                 -2.40256e-06
+vi_rptx_v2#branch                  0.000252148
+vi_rptx_v1#branch                  0.000247342
+vi_rbl_r2#branch                             0
+vi_rbl_r1#branch                             0
+vi_rprx_d2#branch                  2.44723e-05
+vi_rprx_d1#branch                  2.58543e-05
+vi_rprx_t#branch                    0.00477696
+vb_qprx_b#branch                  -1.96232e-06
+vc_qprx_b#branch                    0.00239199
+vb_qprx_a#branch                  -1.95099e-06
+vc_qprx_a#branch                    0.00238888
+vi_rprx_b2#branch                 -1.96095e-06
+vi_rprx_b1#branch                 -1.94962e-06
+vi_rprx_v2#branch                  0.000251736
+vi_rprx_v1#branch                  0.000247825
+vi_ref_2#branch                     0.00229586
+vi_ref_1#branch                     0.00229586
+vb_qef_2#branch                     3.8473e-06
+vc_qef_2#branch                     0.00229201
+vb_qef_1#branch                     3.8473e-06
+vc_qef_1#branch                     0.00229201
+vi_rvco_tail#branch                 0.00396595
+vi_rvco_bb2#branch                 0.000250718
+vi_rvco_bb1#branch                 0.000248766
+vi_rvco_b7#branch                  -9.7582e-07
+vi_rvco_b6#branch                  -9.7582e-07
+vb_qvco_7#branch                  -9.77326e-07
+vc_qvco_7#branch                    0.00198395
+vb_qvco_6#branch                  -9.77326e-07
+vc_qvco_6#branch                    0.00198395
+vi_rbs_g#branch                              0
+vi_rbs_2#branch                              0
+vi_rbs_1#branch                              0
+vd_mbs#branch                                0
+vi_rvco_gb2#branch                 6.57815e-05
+vi_rvco_gb1#branch                  6.5784e-05
+vi_rvco_g2#branch                  1.24996e-09
+vi_rvco_g1#branch                  1.24996e-09
+vbsel#branch                                 0
+vtune#branch                      -1.19928e-12
+vcc#branch                          -0.0574308
+
+No. of Data Rows : 17855
+icc = 6.020798e-02
+ptotal = 1.505200e-01
+vdpp = 3.930688e+00
+tper                =  8.27309e-10 targ=  1.71999e-08 trig=  1.63726e-08
+fosc = 2.417475e+10
+pllpp = 8.238704e-01
+tdiv                =  8.27305e-10 targ=  1.72048e-08 trig=  1.63775e-08
+fdiv = 6.043722e+09
+vtail = 9.952103e-01
+POWER Rvco_g1 rhigh w=1u l=7.0u 2.94123E-05
+POWER Rvco_g2 rhigh w=1u l=7.0u 2.87966E-05
+POWER Rvco_gb1 rhigh w=1u l=13.3u 8.2525E-05
+POWER Rvco_gb2 rhigh w=1u l=13.3u 8.21855E-05
+POWER Mbs sg13_lv_nmos w=24u ng=12 0.00019812
+POWER Rbs_1 rhigh w=1u l=14.0u 7.90719E-06
+POWER Rbs_2 rhigh w=1u l=14.0u 8.18248E-06
+POWER Rbs_g rhigh w=1u l=14.0u 2.94633E-07
+POWER Qvco_6 npn13G2 Nx=4 0.00262821
+POWER Qvco_7 npn13G2 Nx=4 0.00250034
+POWER Rvco_b6 rppd w=1u l=7.47u 0.000135799
+POWER Rvco_b7 rppd w=1u l=7.47u 0.000132819
+POWER Rvco_bb1 rppd w=1u l=15.21u 0.000265261
+POWER Rvco_bb2 rppd w=1u l=22.95u 0.00036058
+POWER Rvco_tail rppd w=2u l=1.03u 0.00595186
+POWER Qef_1 npn13G2 Nx=2 0.00158842
+POWER Qef_2 npn13G2 Nx=2 0.0016904
+POWER Ref_1 rppd w=2u l=5.15u 0.00616789
+POWER Ref_2 rppd w=2u l=5.15u 0.00609789
+POWER RPRX_v1 rppd w=1u l=17.53u 0.000287306
+POWER RPRX_v2 rppd w=1u l=20.63u 0.000337533
+POWER RPRX_b1 rppd w=1u l=19.08u 1.07162E-06
+POWER RPRX_b2 rppd w=1u l=19.08u 1.43711E-06
+POWER QPRX_a npn13G2 Nx=2 0.00468442
+POWER QPRX_b npn13G2 Nx=2 0.00462396
+POWER RPRX_t rppd w=2u l=0.53u 0.00236419
+POWER RPRX_d1 rppd w=2u l=2.83u 5.86225E-05
+POWER RPRX_d2 rppd w=2u l=2.83u 5.97156E-05
+POWER Rbl_r1 rhigh w=1u l=14.0u 1.4872E-06
+POWER Rbl_r2 rhigh w=1u l=14.0u 1.46499E-06
+POWER RPTX_v1 rppd w=1u l=17.53u 0.000285717
+POWER RPTX_v2 rppd w=1u l=20.63u 0.000339134
+POWER RPTX_b1 rppd w=1u l=19.08u 1.28574E-06
+POWER RPTX_b2 rppd w=1u l=19.08u 2.04775E-06
+POWER QPTX_a npn13G2 Nx=2 0.00269112
+POWER QPTX_b npn13G2 Nx=2 0.00258946
+POWER RPTX_t rppd w=2u l=1.15u 0.00157728
+POWER RPTX_d1 rppd w=2u l=2.83u 0.000119607
+POWER RPTX_d2 rppd w=2u l=2.83u 0.000103224
+POWER Rbl_t1 rhigh w=1u l=14.0u 2.24827E-06
+POWER Rbl_t2 rhigh w=1u l=14.0u 1.98888E-06
+POWER RDDV_v1 rppd w=1u l=17.53u 0.000299341
+POWER RDDV_v2 rppd w=1u l=20.63u 0.000325725
+POWER RDDV_b1 rppd w=1u l=19.08u 1.25243E-06
+POWER RDDV_b2 rppd w=1u l=19.08u 1.72061E-06
+POWER QDDV_a npn13G2 Nx=2 0.00427843
+POWER QDDV_b npn13G2 Nx=2 0.00422386
+POWER RDDV_t rppd w=4u l=1.0u 0.00230424
+POWER RDDV_d1 rppd w=2u l=0.89u 0.00113897
+POWER RDDV_d2 rppd w=2u l=0.89u 0.00113194
+POWER Rdiv_ref rppd w=1u l=9.5u 0.000878543
+POWER Qdiv_br npn13G2 Nx=1 0.000458114
+POWER Rdiv_ebr rppd w=2u l=2.05u 8.78505E-05
+POWER Rdiv_k1 rppd w=1u l=15.21u 0.000300948
+POWER Rdiv_k2 rppd w=1u l=22.95u 0.000327837
+POWER Rdiv_ck1 rppd w=1u l=7.47u 5.68985E-06
+POWER Rdiv_ck2 rppd w=1u l=7.47u 3.98109E-06
+POWER RDM1_lp rppd w=4u l=1.11u 0.000858119
+POWER RDM1_ln rppd w=4u l=1.11u 0.000838868
+POWER QDM1_d1 npn13G2 Nx=1 0.000909542
+POWER QDM1_d2 npn13G2 Nx=1 0.000930719
+POWER QDM1_h1 npn13G2 Nx=1 0.000790163
+POWER QDM1_h2 npn13G2 Nx=1 0.000806665
+POWER QDM1_c1 npn13G2 Nx=1 0.00229146
+POWER QDM1_c2 npn13G2 Nx=1 0.00248932
+POWER QDM1_t npn13G2 Nx=9 0.00141104
+POWER RDM1_e rppd w=8u l=0.75u 0.000775781
+POWER RDS1_lp rppd w=4u l=1.11u 0.000679728
+POWER RDS1_ln rppd w=4u l=1.11u 0.000692659
+POWER QDS1_d1 npn13G2 Nx=1 0.00101177
+POWER QDS1_d2 npn13G2 Nx=1 0.00103656
+POWER QDS1_h1 npn13G2 Nx=1 0.000862908
+POWER QDS1_h2 npn13G2 Nx=1 0.000844669
+POWER QDS1_c1 npn13G2 Nx=1 0.00250363
+POWER QDS1_c2 npn13G2 Nx=1 0.00229271
+POWER QDS1_t npn13G2 Nx=9 0.00141129
+POWER RDS1_e rppd w=8u l=0.75u 0.000775784
+POWER Rdiv_b1 rppd w=1u l=19.08u 9.68457E-07
+POWER Rdiv_b2 rppd w=1u l=19.08u 7.89304E-07
+POWER RDM2_lp rppd w=2u l=0.76u 0.000565661
+POWER RDM2_ln rppd w=2u l=0.76u 0.000570976
+POWER QDM2_d1 npn13G2 Nx=1 0.00056626
+POWER QDM2_d2 npn13G2 Nx=1 0.000554069
+POWER QDM2_h1 npn13G2 Nx=1 0.000466622
+POWER QDM2_h2 npn13G2 Nx=1 0.000468403
+POWER QDM2_c1 npn13G2 Nx=1 0.0015884
+POWER QDM2_c2 npn13G2 Nx=1 0.00167286
+POWER QDM2_t npn13G2 Nx=6 0.000997297
+POWER RDM2_e rppd w=8u l=1.28u 0.000513328
+POWER RDS2_lp rppd w=2u l=0.76u 0.000433067
+POWER RDS2_ln rppd w=2u l=0.76u 0.000422311
+POWER QDS2_d1 npn13G2 Nx=1 0.000609626
+POWER QDS2_d2 npn13G2 Nx=1 0.000607173
+POWER QDS2_h1 npn13G2 Nx=1 0.000548364
+POWER QDS2_h2 npn13G2 Nx=1 0.000559986
+POWER QDS2_c1 npn13G2 Nx=1 0.00167377
+POWER QDS2_c2 npn13G2 Nx=1 0.00158887
+POWER QDS2_t npn13G2 Nx=6 0.00099731
+POWER RDS2_e rppd w=8u l=1.28u 0.000513329
+POWER Rdiv_o1 rppd w=1u l=9.5u 0.000193842
+POWER Rdiv_o2 rhigh w=1u l=5.53u 0.000405408
+POWER Rdiv_bo1 rppd w=1u l=19.08u 5.16971E-06
+POWER Rdiv_bo2 rppd w=1u l=19.08u 5.11648E-06
+POWER Qdiv_o1 npn13G2 Nx=4 0.0103282
+POWER Qdiv_o2 npn13G2 Nx=4 0.0104337
+POWER Qdiv_to1 npn13G2 Nx=10 0.00560409
+POWER Qdiv_to2 npn13G2 Nx=10 0.00560409
+POWER Rdiv_eo1 rppd w=16u l=0.68u 0.00123827
+POWER Rdiv_eo2 rppd w=16u l=0.68u 0.00123827
+POWER Rdiv_t1 rppd w=10u l=1.66u 0.00458921
+POWER Rdiv_t2 rppd w=10u l=1.66u 0.00454411
+psum = 1.481820e-01
+Note: Simulation executed from .control section 
