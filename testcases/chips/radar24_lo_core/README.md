@@ -172,8 +172,9 @@ In `lo_all` ten resistors are hotter than the hottest transistor. The VCO's tail
 the block: 5.7 mW in 2 × 1.03 µm of polysilicon, 164 K above the backside at its hottest point. The two `Ref`
 resistors follow with 86 K.
 
-Read these numbers as a pointer, not as a result. Resistor temperatures are not validated yet, and a 2 µm mesh
-does not resolve a resistor of 1 to 2 µm (see Limits). The power density alone says that this resistor deserves
+A 2 µm mesh does not resolve a resistor of 1 to 2 µm, so these numbers are a pointer only. The last section,
+"Verification: the hot resistors", repeats the model with a fine mesh at the resistors and compares with the PDK's
+own thermal model: the resistors come out hotter still. The power density alone says that this resistor deserves
 a look: 2.8 mW/µm².
 
 ![Temperature at the level of the hottest point with all devices heated, from above](img/lo_temperature_all.png)
@@ -230,8 +231,9 @@ code:
   much faster. The designer's post-layout netlist adds the routes; it was not used, since its device names would
   have to be mapped back to the LVS names.
 - **Typical corner, 27 °C.** The circuit simulation does not know the temperatures of this model.
-- **Resistor temperatures are not validated,** and the mesh is too coarse for them: a heated resistor needs a
-  mesh of about an eighth of its width for its own peak, here it is 2 µm on resistors 1 to 10 µm wide.
+- **Resistor temperatures are not validated against measurement.** In `lo_all` the mesh is also too coarse for
+  them (2 µm on resistors 0.5 to 16 µm wide); see the verification section for the fine mesh and the PDK's
+  values.
 - **The wafer thickness (200 µm) is assumed.**
 - The density fill is not an issue here (the block has none), but the block is modelled alone, with adiabatic
   edges: on the chip its neighbours add heat.
@@ -247,9 +249,13 @@ python build_model.py
 
 # 2. Mesh, solve and write the device temperatures (models/lo/<model>/<model>_temperatures.csv); about
 #    13 and 7 minutes. Or skip it: python get_full_run.py
-python ../../../run_models.py models/lo/*
+python ../../../run_models.py models/lo/lo_all models/lo/lo_nores
 
-# 3. Figures (img/), powers.csv, transistors.csv; the temperature views need the result fields of step 2
+# 2b. The verification model with the fine mesh at the resistors: about 19 minutes, 6 GB of memory
+python ../../../run_models.py models/lo/lo_all_fine
+
+# 3. Figures (img/), powers.csv, transistors.csv, resistors.csv; the temperature views need the result fields of
+#    step 2
 python make_figures.py
 ```
 
@@ -274,6 +280,72 @@ keeps their last 0.4 ns in `lo_tran_waves.csv`).
 | `dc/lo_dc.cir`, `.log`, `dc/lo_tran.cir`, `.log`, `dc/lo_tran_waves.csv` | the two circuit runs |
 | `powers.csv` | power per device, at DC and running |
 | `make_figures.py`, `img/`, `transistors.csv` | the figures, and the device temperature rise per transistor in both models |
+| `resistors.csv` | per resistor: power, the PDK model's Rth and rise, the simulated rise at 2 µm and with the fine mesh |
 | `get_full_run.py` | downloads the full run (meshes, result fields) from the release |
 | `SG13G2_FEM_200um.xml` | the stackup (copy from `../../sio2_thermalcond`) |
 | `layout/`, `models/` | made by `build_model.py`, not in git apart from the model scripts and results |
+
+## Verification: the hot resistors
+
+Step 5 found resistors far hotter than any transistor, with a mesh too coarse for them. Two checks: the same
+model with a fine mesh at the resistors, and the temperature the PDK's own resistor model gives.
+
+**The fine mesh.** `lo_all_fine` is `lo_all` with the mesh that setupThermal sets at a heated resistor: an
+eighth of its narrow side (gds2palace's device data; at this size the resistor study
+`../../resistors/Rth_vs_PDK` found Rth 2 to 6 % below its fine-mesh limit). Here that is 0.07 to 0.25 µm at the
+67 resistors instead of 2 µm.
+
+| | `lo_all` | `lo_all_fine` |
+| --- | ---: | ---: |
+| Mesh at the resistors | 2 µm | 0.07 to 0.25 µm |
+| Mesh nodes | 171,500 | 870,943 |
+| Mesh, solve and device temperatures | 12 min 51 s | 19 min 17 s |
+| Memory | 2.4 GB | 6.2 GB |
+| Hottest mesh node | 462.4 K | 485.7 K |
+| npn13G2 device temperature rise | 4.1 to 33.5 K | the same within −0.02 to +0.07 K |
+
+**The PDK model.** The PDK's resistors (`r3_cmc`) carry a thermal conductance per area and per perimeter, the
+same for rsil, rppd and rhigh: `gtha` = 6·10⁻⁶ W/K per µm², `gthp` = 2·10⁻⁶ W/K per µm
+(`resistors_mod.lib`). With the drawn w and l, Rth = 1 / (gtha · w·l + gthp · 2(w + l)), and the temperature rise
+is the power times Rth. The models have self-heating switched off by default (`sw_et=0`), and it was off in the
+circuit runs of step 2: the circuit simulation did not use these temperatures.
+
+![Mean temperature rise of the resistors above 1 mW: 2 um mesh, fine mesh and the PDK model](img/lo_verify.png)
+
+The 13 resistors above 1 mW, mean temperature rise of the resistor body. `resistors.csv` has all 67, also with
+the hottest point.
+
+| Resistor | w × l (µm) | Power | PDK model | Simulated, 2 µm | Simulated, fine | Fine over PDK |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| `Rvco_tail` | 2 × 1.03 | 5.7 mW | 233 K | 118 K | 158 K | 0.68 |
+| `Ref_1`, `Ref_2` | 2 × 5.15 | 5.4 mW | 60 K | 61 K | 76 K | 1.25 |
+| `Rdiv_t1`, `Rdiv_t2` | 10 × 1.66 | 4.9 mW | 33 K | 27 to 28 K | 34 to 35 K | 1.04 |
+| `RDDV_t` | 4 × 1.0 | 3.5 mW | 80 K | 45 K | 58 K | 0.72 |
+| `RPRX_t` | 2 × 0.53 | 3.5 mW | 214 K | 72 K | 104 K | 0.49 |
+| `RDDV_d1`, `RDDV_d2` | 2 × 0.89 | 2.6 mW | 117 to 118 K | 57 K | 75 to 77 K | 0.64 to 0.65 |
+| `RPTX_t` | 2 × 1.15 | 2.5 mW | 94 K | 50 K | 67 K | 0.71 |
+| `Rdiv_eo1`, `Rdiv_eo2` | 16 × 0.68 | 1.2 mW | 9 K | 8 to 9 K | 10 to 11 K | 1.08 to 1.12 |
+| `RDM1_lp` | 4 × 1.11 | 1.0 mW | 21 K | 15 K | 19 K | 0.88 |
+
+What the two checks say:
+
+- **The 2 µm mesh reads the resistors too cool.** With the fine mesh the mean rise is 1.2 to 1.4 times higher.
+  The hottest point of `Rvco_tail` goes from 164 to 188 K above the backside, 486 K.
+- **The transistors do not care.** Their device temperatures are the same within 0.07 K. The fine mesh is only
+  needed when the resistor temperatures themselves are wanted.
+- **The PDK model agrees that these resistors are hot.** For the short resistors (l about 1 µm or less) it gives
+  even more than the simulation: the simulation is at 0.5 to 0.7 of the PDK value. For the longer `Ref`
+  resistors the simulation is 1.25 times above it; the wide ones agree within 12 %.
+- **This is the pattern of the resistor study.** `../../resistors/Rth_vs_PDK` found the same on single
+  resistors with wiring: simulation at 0.44 to 0.61 of the PDK value for 0.5 × 0.5 and 1 × 1 µm, and 1.19 to
+  1.27 for 1 × 4 and 4 × 4 µm. Short resistors lose much of their heat through their contacts into the metal,
+  which a model with only area and perimeter terms does not have.
+- **Either way the VCO tail resistor is far too hot** in this operating point: 158 K (simulation) to 233 K (PDK)
+  above the backside on average. Its power is the uncertain part: 5.7 mW with the VCO running without wiring
+  parasitics at 30.8 GHz, 2.7 mW at DC (see Limits). At the DC power the same Rth values give 74 to 108 K.
+
+Two things to keep in mind. The simulated rise is above the backside and contains the heat of the neighbours
+(the transistors' footprints nearby rise 1 to 9 K); the PDK value is the resistor's own heating only. And
+neither is a measurement.
+
+`lo_all_fine` is not in the full-run archive (806 MB); git has its model and small results.

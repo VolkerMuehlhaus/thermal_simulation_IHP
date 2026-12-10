@@ -1,0 +1,3239 @@
+{
+  "note": "layer = marker layer of the heat source in the exported GDS and the .tsimcfg; device = the layout device (pcell name@x,y in dbu of its cell); instance = its name in the schematic (from LVS), if known, lvs_name = the same as in the LVS database (no element letters, upper case). area_um2 = heat area; heat_area_from: shapes (the PDK's heat shapes), rule (none drawn, e.g. an older PDK: the same rectangles from the device's layers) or bbox (the device's bounding box: a larger area, a lower peak temperature); from_pdk = not bbox. outline_layer: the region outline, for boundaries chosen in setupThermal. unheated_poly_um2 = a resistor's polysilicon outside its heated body (the heads, without the contacts), drawn unheated on its target layer; 0 when not drawn (other devices, or a stackup without that layer). emitter_contact_um2 = an npn's emitter windows, drawn on the stackup's emitter contact layer (the emitter's direct connection to Metal1); 0 when not drawn (other devices, or a stackup without that layer). footprint (only devices with one) = the rectangle that replaces the heat shapes in a coarse thermal model: rect_um in the exported GDS's coordinates, target_layer, from: shape (a shape the PDK draws, for IHP TRANS) or bbox (the heat shapes' bounding box grown to a minimum size); cut_by_region only when the region cut it (no coarse model for that device).",
+  "format": 1,
+  "technology": "ihp_sg13",
+  "gds": "thermal_lo_all.gds",
+  "cellname": "lo_core",
+  "target_layer": "Activ",
+  "outline_layer": 201,
+  "lvsdb": "D:/github/thermal_simulation_IHP/testcases/chips/radar24_lo_core/layout/lo_core.lvsdb",
+  "user_markers": [],
+  "sources": [
+    {
+      "layer": 202,
+      "device": "npn13G2$2@30000,50000",
+      "pcell": "npn13G2",
+      "params": {
+        "Nx": "1",
+        "Ny": "1",
+        "we": "0.07u",
+        "le": "0.90u"
+      },
+      "bbox_um": [
+        26.65,
+        46.67,
+        33.35,
+        53.78
+      ],
+      "area_um2": 0.17,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_TRANSISTOR",
+      "unheated_poly_um2": 0.0,
+      "emitter_contact_um2": 0.063,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "QDM2_C1",
+      "lvs_name": "DM2_C1",
+      "footprint": {
+        "rect_um": [
+          27.55,
+          47.57,
+          32.45,
+          52.88
+        ],
+        "target_layer": "Activ",
+        "from": "shape"
+      }
+    },
+    {
+      "layer": 203,
+      "device": "npn13G2$2@30000,98000",
+      "pcell": "npn13G2",
+      "params": {
+        "Nx": "1",
+        "Ny": "1",
+        "we": "0.07u",
+        "le": "0.90u"
+      },
+      "bbox_um": [
+        26.65,
+        94.67,
+        33.35,
+        101.78
+      ],
+      "area_um2": 0.17,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_TRANSISTOR",
+      "unheated_poly_um2": 0.0,
+      "emitter_contact_um2": 0.063,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "QDS2_C1",
+      "lvs_name": "DS2_C1",
+      "footprint": {
+        "rect_um": [
+          27.55,
+          95.57,
+          32.45,
+          100.88
+        ],
+        "target_layer": "Activ",
+        "from": "shape"
+      }
+    },
+    {
+      "layer": 204,
+      "device": "npn13G2$5@34000,290000",
+      "pcell": "npn13G2",
+      "params": {
+        "Nx": "10",
+        "Ny": "1",
+        "we": "0.07u",
+        "le": "0.90u"
+      },
+      "bbox_um": [
+        30.65,
+        286.67,
+        54.0,
+        293.78
+      ],
+      "area_um2": 1.7,
+      "polygons": 10,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_TRANSISTOR",
+      "unheated_poly_um2": 0.0,
+      "emitter_contact_um2": 0.63,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "QDIV_TO1",
+      "lvs_name": "DIV_TO1",
+      "footprint": {
+        "rect_um": [
+          31.55,
+          287.57,
+          53.1,
+          292.88
+        ],
+        "target_layer": "Activ",
+        "from": "shape"
+      }
+    },
+    {
+      "layer": 205,
+      "device": "npn13G2@40000,306000",
+      "pcell": "npn13G2",
+      "params": {
+        "Nx": "4",
+        "Ny": "1",
+        "we": "0.07u",
+        "le": "0.90u"
+      },
+      "bbox_um": [
+        36.65,
+        302.67,
+        48.9,
+        309.78
+      ],
+      "area_um2": 0.68,
+      "polygons": 4,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_TRANSISTOR",
+      "unheated_poly_um2": 0.0,
+      "emitter_contact_um2": 0.252,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "QDIV_O1",
+      "lvs_name": "DIV_O1",
+      "footprint": {
+        "rect_um": [
+          37.55,
+          303.57,
+          48.0,
+          308.88
+        ],
+        "target_layer": "Activ",
+        "from": "shape"
+      }
+    },
+    {
+      "layer": 206,
+      "device": "npn13G2$2@41000,50000",
+      "pcell": "npn13G2",
+      "params": {
+        "Nx": "1",
+        "Ny": "1",
+        "we": "0.07u",
+        "le": "0.90u"
+      },
+      "bbox_um": [
+        37.65,
+        46.67,
+        44.35,
+        53.78
+      ],
+      "area_um2": 0.17,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_TRANSISTOR",
+      "unheated_poly_um2": 0.0,
+      "emitter_contact_um2": 0.063,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "QDM2_D1",
+      "lvs_name": "DM2_D1",
+      "footprint": {
+        "rect_um": [
+          38.55,
+          47.57,
+          43.45,
+          52.88
+        ],
+        "target_layer": "Activ",
+        "from": "shape"
+      }
+    },
+    {
+      "layer": 207,
+      "device": "npn13G2$2@41000,98000",
+      "pcell": "npn13G2",
+      "params": {
+        "Nx": "1",
+        "Ny": "1",
+        "we": "0.07u",
+        "le": "0.90u"
+      },
+      "bbox_um": [
+        37.65,
+        94.67,
+        44.35,
+        101.78
+      ],
+      "area_um2": 0.17,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_TRANSISTOR",
+      "unheated_poly_um2": 0.0,
+      "emitter_contact_um2": 0.063,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "QDS2_D1",
+      "lvs_name": "DS2_D1",
+      "footprint": {
+        "rect_um": [
+          38.55,
+          95.57,
+          43.45,
+          100.88
+        ],
+        "target_layer": "Activ",
+        "from": "shape"
+      }
+    },
+    {
+      "layer": 208,
+      "device": "rppd$41@38000,318000",
+      "pcell": "rppd",
+      "params": {
+        "label": "rppd r=50.134"
+      },
+      "bbox_um": [
+        37.8,
+        317.39,
+        48.2,
+        320.27
+      ],
+      "area_um2": 16.6,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_RESISTOR",
+      "unheated_poly_um2": 5.4448,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "RDIV_T2",
+      "lvs_name": "DIV_T2"
+    },
+    {
+      "layer": 209,
+      "device": "rppd$39@40000,278000",
+      "pcell": "rppd",
+      "params": {
+        "label": "rppd r=15.421"
+      },
+      "bbox_um": [
+        39.8,
+        277.39,
+        56.2,
+        279.29
+      ],
+      "area_um2": 10.88,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_RESISTOR",
+      "unheated_poly_um2": 8.6848,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "RDIV_EO1",
+      "lvs_name": "DIV_EO1"
+    },
+    {
+      "layer": 210,
+      "device": "rppd$29@46000,64000",
+      "pcell": "rppd",
+      "params": {
+        "label": "rppd r=133.504"
+      },
+      "bbox_um": [
+        45.8,
+        63.39,
+        48.2,
+        65.37
+      ],
+      "area_um2": 1.52,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_RESISTOR",
+      "unheated_poly_um2": 1.1248,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "RDM2_LN",
+      "lvs_name": "DM2_LN"
+    },
+    {
+      "layer": 211,
+      "device": "rppd$29@46000,112000",
+      "pcell": "rppd",
+      "params": {
+        "label": "rppd r=133.504"
+      },
+      "bbox_um": [
+        45.8,
+        111.39,
+        48.2,
+        113.37
+      ],
+      "area_um2": 1.52,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_RESISTOR",
+      "unheated_poly_um2": 1.1248,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "RDS2_LN",
+      "lvs_name": "DS2_LN"
+    },
+    {
+      "layer": 212,
+      "device": "npn13G2$2@52000,50000",
+      "pcell": "npn13G2",
+      "params": {
+        "Nx": "1",
+        "Ny": "1",
+        "we": "0.07u",
+        "le": "0.90u"
+      },
+      "bbox_um": [
+        48.65,
+        46.67,
+        55.35,
+        53.78
+      ],
+      "area_um2": 0.17,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_TRANSISTOR",
+      "unheated_poly_um2": 0.0,
+      "emitter_contact_um2": 0.063,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "QDM2_D2",
+      "lvs_name": "DM2_D2",
+      "footprint": {
+        "rect_um": [
+          49.55,
+          47.57,
+          54.45,
+          52.88
+        ],
+        "target_layer": "Activ",
+        "from": "shape"
+      }
+    },
+    {
+      "layer": 213,
+      "device": "npn13G2$2@52000,98000",
+      "pcell": "npn13G2",
+      "params": {
+        "Nx": "1",
+        "Ny": "1",
+        "we": "0.07u",
+        "le": "0.90u"
+      },
+      "bbox_um": [
+        48.65,
+        94.67,
+        55.35,
+        101.78
+      ],
+      "area_um2": 0.17,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_TRANSISTOR",
+      "unheated_poly_um2": 0.0,
+      "emitter_contact_um2": 0.063,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "QDS2_D2",
+      "lvs_name": "DS2_D2",
+      "footprint": {
+        "rect_um": [
+          49.55,
+          95.57,
+          54.45,
+          100.88
+        ],
+        "target_layer": "Activ",
+        "from": "shape"
+      }
+    },
+    {
+      "layer": 214,
+      "device": "npn13G2$3@55500,34000",
+      "pcell": "npn13G2",
+      "params": {
+        "Nx": "6",
+        "Ny": "1",
+        "we": "0.07u",
+        "le": "0.90u"
+      },
+      "bbox_um": [
+        52.15,
+        30.67,
+        68.1,
+        37.78
+      ],
+      "area_um2": 1.02,
+      "polygons": 6,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_TRANSISTOR",
+      "unheated_poly_um2": 0.0,
+      "emitter_contact_um2": 0.378,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "QDM2_T",
+      "lvs_name": "DM2_T",
+      "footprint": {
+        "rect_um": [
+          53.05,
+          31.57,
+          67.2,
+          36.88
+        ],
+        "target_layer": "Activ",
+        "from": "shape"
+      }
+    },
+    {
+      "layer": 215,
+      "device": "npn13G2$3@55500,82000",
+      "pcell": "npn13G2",
+      "params": {
+        "Nx": "6",
+        "Ny": "1",
+        "we": "0.07u",
+        "le": "0.90u"
+      },
+      "bbox_um": [
+        52.15,
+        78.67,
+        68.1,
+        85.78
+      ],
+      "area_um2": 1.02,
+      "polygons": 6,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_TRANSISTOR",
+      "unheated_poly_um2": 0.0,
+      "emitter_contact_um2": 0.378,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "QDS2_T",
+      "lvs_name": "DS2_T",
+      "footprint": {
+        "rect_um": [
+          53.05,
+          79.57,
+          67.2,
+          84.88
+        ],
+        "target_layer": "Activ",
+        "from": "shape"
+      }
+    },
+    {
+      "layer": 216,
+      "device": "rppd$29@57000,64000",
+      "pcell": "rppd",
+      "params": {
+        "label": "rppd r=133.504"
+      },
+      "bbox_um": [
+        56.8,
+        63.39,
+        59.2,
+        65.37
+      ],
+      "area_um2": 1.52,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_RESISTOR",
+      "unheated_poly_um2": 1.1248,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "RDM2_LP",
+      "lvs_name": "DM2_LP"
+    },
+    {
+      "layer": 217,
+      "device": "rppd$29@57000,112000",
+      "pcell": "rppd",
+      "params": {
+        "label": "rppd r=133.504"
+      },
+      "bbox_um": [
+        56.8,
+        111.39,
+        59.2,
+        113.37
+      ],
+      "area_um2": 1.52,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_RESISTOR",
+      "unheated_poly_um2": 1.1248,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "RDS2_LP",
+      "lvs_name": "DS2_LP"
+    },
+    {
+      "layer": 218,
+      "device": "npn13G2$2@63000,50000",
+      "pcell": "npn13G2",
+      "params": {
+        "Nx": "1",
+        "Ny": "1",
+        "we": "0.07u",
+        "le": "0.90u"
+      },
+      "bbox_um": [
+        59.65,
+        46.67,
+        66.35,
+        53.78
+      ],
+      "area_um2": 0.17,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_TRANSISTOR",
+      "unheated_poly_um2": 0.0,
+      "emitter_contact_um2": 0.063,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "QDM2_H1",
+      "lvs_name": "DM2_H1",
+      "footprint": {
+        "rect_um": [
+          60.55,
+          47.57,
+          65.45,
+          52.88
+        ],
+        "target_layer": "Activ",
+        "from": "shape"
+      }
+    },
+    {
+      "layer": 219,
+      "device": "npn13G2$2@63000,98000",
+      "pcell": "npn13G2",
+      "params": {
+        "Nx": "1",
+        "Ny": "1",
+        "we": "0.07u",
+        "le": "0.90u"
+      },
+      "bbox_um": [
+        59.65,
+        94.67,
+        66.35,
+        101.78
+      ],
+      "area_um2": 0.17,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_TRANSISTOR",
+      "unheated_poly_um2": 0.0,
+      "emitter_contact_um2": 0.063,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "QDS2_H1",
+      "lvs_name": "DS2_H1",
+      "footprint": {
+        "rect_um": [
+          60.55,
+          95.57,
+          65.45,
+          100.88
+        ],
+        "target_layer": "Activ",
+        "from": "shape"
+      }
+    },
+    {
+      "layer": 220,
+      "device": "rppd$35@62000,336000",
+      "pcell": "rppd",
+      "params": {
+        "label": "rppd r=2525.268"
+      },
+      "bbox_um": [
+        61.8,
+        335.39,
+        63.2,
+        346.11
+      ],
+      "area_um2": 9.5,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_RESISTOR",
+      "unheated_poly_um2": 0.5848,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "RDIV_O1",
+      "lvs_name": "DIV_O1"
+    },
+    {
+      "layer": 221,
+      "device": "npn13G2$5@68000,290000",
+      "pcell": "npn13G2",
+      "params": {
+        "Nx": "10",
+        "Ny": "1",
+        "we": "0.07u",
+        "le": "0.90u"
+      },
+      "bbox_um": [
+        64.65,
+        286.67,
+        88.0,
+        293.78
+      ],
+      "area_um2": 1.7,
+      "polygons": 10,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_TRANSISTOR",
+      "unheated_poly_um2": 0.0,
+      "emitter_contact_um2": 0.63,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "QDIV_TO2",
+      "lvs_name": "DIV_TO2",
+      "footprint": {
+        "rect_um": [
+          65.55,
+          287.57,
+          87.1,
+          292.88
+        ],
+        "target_layer": "Activ",
+        "from": "shape"
+      }
+    },
+    {
+      "layer": 222,
+      "device": "rhigh$7@68000,336000",
+      "pcell": "rhigh",
+      "params": {
+        "label": "rhigh r=7994.167"
+      },
+      "bbox_um": [
+        67.8,
+        335.39,
+        69.2,
+        342.14
+      ],
+      "area_um2": 5.53,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_RESISTOR",
+      "unheated_poly_um2": 0.5848,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "RDIV_O2",
+      "lvs_name": "DIV_O2"
+    },
+    {
+      "layer": 223,
+      "device": "rppd$27@69500,26000",
+      "pcell": "rppd",
+      "params": {
+        "label": "rppd r=50.319"
+      },
+      "bbox_um": [
+        69.3,
+        25.39,
+        77.7,
+        27.89
+      ],
+      "area_um2": 10.24,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_RESISTOR",
+      "unheated_poly_um2": 4.3648,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "RDM2_E",
+      "lvs_name": "DM2_E"
+    },
+    {
+      "layer": 224,
+      "device": "rppd$27@69500,74000",
+      "pcell": "rppd",
+      "params": {
+        "label": "rppd r=50.319"
+      },
+      "bbox_um": [
+        69.3,
+        73.39,
+        77.7,
+        75.89
+      ],
+      "area_um2": 10.24,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_RESISTOR",
+      "unheated_poly_um2": 4.3648,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "RDS2_E",
+      "lvs_name": "DS2_E"
+    },
+    {
+      "layer": 225,
+      "device": "npn13G2$2@74000,50000",
+      "pcell": "npn13G2",
+      "params": {
+        "Nx": "1",
+        "Ny": "1",
+        "we": "0.07u",
+        "le": "0.90u"
+      },
+      "bbox_um": [
+        70.65,
+        46.67,
+        77.35,
+        53.78
+      ],
+      "area_um2": 0.17,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_TRANSISTOR",
+      "unheated_poly_um2": 0.0,
+      "emitter_contact_um2": 0.063,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "QDM2_H2",
+      "lvs_name": "DM2_H2",
+      "footprint": {
+        "rect_um": [
+          71.55,
+          47.57,
+          76.45,
+          52.88
+        ],
+        "target_layer": "Activ",
+        "from": "shape"
+      }
+    },
+    {
+      "layer": 226,
+      "device": "npn13G2$2@74000,98000",
+      "pcell": "npn13G2",
+      "params": {
+        "Nx": "1",
+        "Ny": "1",
+        "we": "0.07u",
+        "le": "0.90u"
+      },
+      "bbox_um": [
+        70.65,
+        94.67,
+        77.35,
+        101.78
+      ],
+      "area_um2": 0.17,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_TRANSISTOR",
+      "unheated_poly_um2": 0.0,
+      "emitter_contact_um2": 0.063,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "QDS2_H2",
+      "lvs_name": "DS2_H2",
+      "footprint": {
+        "rect_um": [
+          71.55,
+          95.57,
+          76.45,
+          100.88
+        ],
+        "target_layer": "Activ",
+        "from": "shape"
+      }
+    },
+    {
+      "layer": 227,
+      "device": "npn13G2@74000,306000",
+      "pcell": "npn13G2",
+      "params": {
+        "Nx": "4",
+        "Ny": "1",
+        "we": "0.07u",
+        "le": "0.90u"
+      },
+      "bbox_um": [
+        70.65,
+        302.67,
+        82.9,
+        309.78
+      ],
+      "area_um2": 0.68,
+      "polygons": 4,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_TRANSISTOR",
+      "unheated_poly_um2": 0.0,
+      "emitter_contact_um2": 0.252,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "QDIV_O2",
+      "lvs_name": "DIV_O2",
+      "footprint": {
+        "rect_um": [
+          71.55,
+          303.57,
+          82.0,
+          308.88
+        ],
+        "target_layer": "Activ",
+        "from": "shape"
+      }
+    },
+    {
+      "layer": 228,
+      "device": "rppd$41@72000,318000",
+      "pcell": "rppd",
+      "params": {
+        "label": "rppd r=50.134"
+      },
+      "bbox_um": [
+        71.8,
+        317.39,
+        82.2,
+        320.27
+      ],
+      "area_um2": 16.6,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_RESISTOR",
+      "unheated_poly_um2": 5.4448,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "RDIV_T1",
+      "lvs_name": "DIV_T1"
+    },
+    {
+      "layer": 229,
+      "device": "rppd$39@74000,278000",
+      "pcell": "rppd",
+      "params": {
+        "label": "rppd r=15.421"
+      },
+      "bbox_um": [
+        73.8,
+        277.39,
+        90.2,
+        279.29
+      ],
+      "area_um2": 10.88,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_RESISTOR",
+      "unheated_poly_um2": 8.6848,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "RDIV_EO2",
+      "lvs_name": "DIV_EO2"
+    },
+    {
+      "layer": 230,
+      "device": "npn13G2$2@85000,50000",
+      "pcell": "npn13G2",
+      "params": {
+        "Nx": "1",
+        "Ny": "1",
+        "we": "0.07u",
+        "le": "0.90u"
+      },
+      "bbox_um": [
+        81.65,
+        46.67,
+        88.35,
+        53.78
+      ],
+      "area_um2": 0.17,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_TRANSISTOR",
+      "unheated_poly_um2": 0.0,
+      "emitter_contact_um2": 0.063,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "QDM2_C2",
+      "lvs_name": "DM2_C2",
+      "footprint": {
+        "rect_um": [
+          82.55,
+          47.57,
+          87.45,
+          52.88
+        ],
+        "target_layer": "Activ",
+        "from": "shape"
+      }
+    },
+    {
+      "layer": 231,
+      "device": "npn13G2$2@85000,98000",
+      "pcell": "npn13G2",
+      "params": {
+        "Nx": "1",
+        "Ny": "1",
+        "we": "0.07u",
+        "le": "0.90u"
+      },
+      "bbox_um": [
+        81.65,
+        94.67,
+        88.35,
+        101.78
+      ],
+      "area_um2": 0.17,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_TRANSISTOR",
+      "unheated_poly_um2": 0.0,
+      "emitter_contact_um2": 0.063,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "QDS2_C2",
+      "lvs_name": "DS2_C2",
+      "footprint": {
+        "rect_um": [
+          82.55,
+          95.57,
+          87.45,
+          100.88
+        ],
+        "target_layer": "Activ",
+        "from": "shape"
+      }
+    },
+    {
+      "layer": 232,
+      "device": "rppd$11@88000,336000",
+      "pcell": "rppd",
+      "params": {
+        "label": "rppd r=5001.213"
+      },
+      "bbox_um": [
+        87.8,
+        335.39,
+        89.2,
+        355.69
+      ],
+      "area_um2": 19.08,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_RESISTOR",
+      "unheated_poly_um2": 0.5848,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "RDIV_BO1",
+      "lvs_name": "DIV_BO1"
+    },
+    {
+      "layer": 233,
+      "device": "rppd$11@94000,336000",
+      "pcell": "rppd",
+      "params": {
+        "label": "rppd r=5001.213"
+      },
+      "bbox_um": [
+        93.8,
+        335.39,
+        95.2,
+        355.69
+      ],
+      "area_um2": 19.08,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_RESISTOR",
+      "unheated_poly_um2": 0.5848,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "RDIV_BO2",
+      "lvs_name": "DIV_BO2"
+    },
+    {
+      "layer": 234,
+      "device": "npn13G2$2@140000,50000",
+      "pcell": "npn13G2",
+      "params": {
+        "Nx": "1",
+        "Ny": "1",
+        "we": "0.07u",
+        "le": "0.90u"
+      },
+      "bbox_um": [
+        136.65,
+        46.67,
+        143.35,
+        53.78
+      ],
+      "area_um2": 0.17,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_TRANSISTOR",
+      "unheated_poly_um2": 0.0,
+      "emitter_contact_um2": 0.063,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "QDM1_C1",
+      "lvs_name": "DM1_C1",
+      "footprint": {
+        "rect_um": [
+          137.55,
+          47.57,
+          142.45,
+          52.88
+        ],
+        "target_layer": "Activ",
+        "from": "shape"
+      }
+    },
+    {
+      "layer": 235,
+      "device": "npn13G2$2@140000,98000",
+      "pcell": "npn13G2",
+      "params": {
+        "Nx": "1",
+        "Ny": "1",
+        "we": "0.07u",
+        "le": "0.90u"
+      },
+      "bbox_um": [
+        136.65,
+        94.67,
+        143.35,
+        101.78
+      ],
+      "area_um2": 0.17,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_TRANSISTOR",
+      "unheated_poly_um2": 0.0,
+      "emitter_contact_um2": 0.063,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "QDS1_C1",
+      "lvs_name": "DS1_C1",
+      "footprint": {
+        "rect_um": [
+          137.55,
+          95.57,
+          142.45,
+          100.88
+        ],
+        "target_layer": "Activ",
+        "from": "shape"
+      }
+    },
+    {
+      "layer": 236,
+      "device": "npn13G2$2@151000,50000",
+      "pcell": "npn13G2",
+      "params": {
+        "Nx": "1",
+        "Ny": "1",
+        "we": "0.07u",
+        "le": "0.90u"
+      },
+      "bbox_um": [
+        147.65,
+        46.67,
+        154.35,
+        53.78
+      ],
+      "area_um2": 0.17,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_TRANSISTOR",
+      "unheated_poly_um2": 0.0,
+      "emitter_contact_um2": 0.063,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "QDM1_D1",
+      "lvs_name": "DM1_D1",
+      "footprint": {
+        "rect_um": [
+          148.55,
+          47.57,
+          153.45,
+          52.88
+        ],
+        "target_layer": "Activ",
+        "from": "shape"
+      }
+    },
+    {
+      "layer": 237,
+      "device": "npn13G2$2@151000,98000",
+      "pcell": "npn13G2",
+      "params": {
+        "Nx": "1",
+        "Ny": "1",
+        "we": "0.07u",
+        "le": "0.90u"
+      },
+      "bbox_um": [
+        147.65,
+        94.67,
+        154.35,
+        101.78
+      ],
+      "area_um2": 0.17,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_TRANSISTOR",
+      "unheated_poly_um2": 0.0,
+      "emitter_contact_um2": 0.063,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "QDS1_D1",
+      "lvs_name": "DS1_D1",
+      "footprint": {
+        "rect_um": [
+          148.55,
+          95.57,
+          153.45,
+          100.88
+        ],
+        "target_layer": "Activ",
+        "from": "shape"
+      }
+    },
+    {
+      "layer": 238,
+      "device": "rppd$33@155000,64000",
+      "pcell": "rppd",
+      "params": {
+        "label": "rppd r=89.542"
+      },
+      "bbox_um": [
+        154.8,
+        63.39,
+        159.2,
+        65.72
+      ],
+      "area_um2": 4.44,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_RESISTOR",
+      "unheated_poly_um2": 2.2048,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "RDM1_LN",
+      "lvs_name": "DM1_LN"
+    },
+    {
+      "layer": 239,
+      "device": "rppd$33@155000,112000",
+      "pcell": "rppd",
+      "params": {
+        "label": "rppd r=89.542"
+      },
+      "bbox_um": [
+        154.8,
+        111.39,
+        159.2,
+        113.72
+      ],
+      "area_um2": 4.44,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_RESISTOR",
+      "unheated_poly_um2": 2.2048,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "RDS1_LN",
+      "lvs_name": "DS1_LN"
+    },
+    {
+      "layer": 240,
+      "device": "npn13G2$2@162000,50000",
+      "pcell": "npn13G2",
+      "params": {
+        "Nx": "1",
+        "Ny": "1",
+        "we": "0.07u",
+        "le": "0.90u"
+      },
+      "bbox_um": [
+        158.65,
+        46.67,
+        165.35,
+        53.78
+      ],
+      "area_um2": 0.17,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_TRANSISTOR",
+      "unheated_poly_um2": 0.0,
+      "emitter_contact_um2": 0.063,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "QDM1_D2",
+      "lvs_name": "DM1_D2",
+      "footprint": {
+        "rect_um": [
+          159.55,
+          47.57,
+          164.45,
+          52.88
+        ],
+        "target_layer": "Activ",
+        "from": "shape"
+      }
+    },
+    {
+      "layer": 241,
+      "device": "npn13G2$2@162000,98000",
+      "pcell": "npn13G2",
+      "params": {
+        "Nx": "1",
+        "Ny": "1",
+        "we": "0.07u",
+        "le": "0.90u"
+      },
+      "bbox_um": [
+        158.65,
+        94.67,
+        165.35,
+        101.78
+      ],
+      "area_um2": 0.17,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_TRANSISTOR",
+      "unheated_poly_um2": 0.0,
+      "emitter_contact_um2": 0.063,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "QDS1_D2",
+      "lvs_name": "DS1_D2",
+      "footprint": {
+        "rect_um": [
+          159.55,
+          95.57,
+          164.45,
+          100.88
+        ],
+        "target_layer": "Activ",
+        "from": "shape"
+      }
+    },
+    {
+      "layer": 242,
+      "device": "npn13G2$4@165500,34000",
+      "pcell": "npn13G2",
+      "params": {
+        "Nx": "9",
+        "Ny": "1",
+        "we": "0.07u",
+        "le": "0.90u"
+      },
+      "bbox_um": [
+        162.15,
+        30.67,
+        183.65,
+        37.78
+      ],
+      "area_um2": 1.53,
+      "polygons": 9,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_TRANSISTOR",
+      "unheated_poly_um2": 0.0,
+      "emitter_contact_um2": 0.567,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "QDM1_T",
+      "lvs_name": "DM1_T",
+      "footprint": {
+        "rect_um": [
+          163.05,
+          31.57,
+          182.75,
+          36.88
+        ],
+        "target_layer": "Activ",
+        "from": "shape"
+      }
+    },
+    {
+      "layer": 243,
+      "device": "npn13G2$4@165500,82000",
+      "pcell": "npn13G2",
+      "params": {
+        "Nx": "9",
+        "Ny": "1",
+        "we": "0.07u",
+        "le": "0.90u"
+      },
+      "bbox_um": [
+        162.15,
+        78.67,
+        183.65,
+        85.78
+      ],
+      "area_um2": 1.53,
+      "polygons": 9,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_TRANSISTOR",
+      "unheated_poly_um2": 0.0,
+      "emitter_contact_um2": 0.567,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "QDS1_T",
+      "lvs_name": "DS1_T",
+      "footprint": {
+        "rect_um": [
+          163.05,
+          79.57,
+          182.75,
+          84.88
+        ],
+        "target_layer": "Activ",
+        "from": "shape"
+      }
+    },
+    {
+      "layer": 244,
+      "device": "rppd$33@166000,64000",
+      "pcell": "rppd",
+      "params": {
+        "label": "rppd r=89.542"
+      },
+      "bbox_um": [
+        165.8,
+        63.39,
+        170.2,
+        65.72
+      ],
+      "area_um2": 4.44,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_RESISTOR",
+      "unheated_poly_um2": 2.2048,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "RDM1_LP",
+      "lvs_name": "DM1_LP"
+    },
+    {
+      "layer": 245,
+      "device": "rppd$33@166000,112000",
+      "pcell": "rppd",
+      "params": {
+        "label": "rppd r=89.542"
+      },
+      "bbox_um": [
+        165.8,
+        111.39,
+        170.2,
+        113.72
+      ],
+      "area_um2": 4.44,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_RESISTOR",
+      "unheated_poly_um2": 2.2048,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "RDS1_LP",
+      "lvs_name": "DS1_LP"
+    },
+    {
+      "layer": 246,
+      "device": "rppd$11@166000,134000",
+      "pcell": "rppd",
+      "params": {
+        "label": "rppd r=5001.213"
+      },
+      "bbox_um": [
+        165.8,
+        133.39,
+        167.2,
+        153.69
+      ],
+      "area_um2": 19.08,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_RESISTOR",
+      "unheated_poly_um2": 0.5848,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "RDIV_B1",
+      "lvs_name": "DIV_B1"
+    },
+    {
+      "layer": 247,
+      "device": "npn13G2$2@173000,50000",
+      "pcell": "npn13G2",
+      "params": {
+        "Nx": "1",
+        "Ny": "1",
+        "we": "0.07u",
+        "le": "0.90u"
+      },
+      "bbox_um": [
+        169.65,
+        46.67,
+        176.35,
+        53.78
+      ],
+      "area_um2": 0.17,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_TRANSISTOR",
+      "unheated_poly_um2": 0.0,
+      "emitter_contact_um2": 0.063,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "QDM1_H1",
+      "lvs_name": "DM1_H1",
+      "footprint": {
+        "rect_um": [
+          170.55,
+          47.57,
+          175.45,
+          52.88
+        ],
+        "target_layer": "Activ",
+        "from": "shape"
+      }
+    },
+    {
+      "layer": 248,
+      "device": "npn13G2$2@173000,98000",
+      "pcell": "npn13G2",
+      "params": {
+        "Nx": "1",
+        "Ny": "1",
+        "we": "0.07u",
+        "le": "0.90u"
+      },
+      "bbox_um": [
+        169.65,
+        94.67,
+        176.35,
+        101.78
+      ],
+      "area_um2": 0.17,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_TRANSISTOR",
+      "unheated_poly_um2": 0.0,
+      "emitter_contact_um2": 0.063,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "QDS1_H1",
+      "lvs_name": "DS1_H1",
+      "footprint": {
+        "rect_um": [
+          170.55,
+          95.57,
+          175.45,
+          100.88
+        ],
+        "target_layer": "Activ",
+        "from": "shape"
+      }
+    },
+    {
+      "layer": 249,
+      "device": "rppd$11@171000,134000",
+      "pcell": "rppd",
+      "params": {
+        "label": "rppd r=5001.213"
+      },
+      "bbox_um": [
+        170.8,
+        133.39,
+        172.2,
+        153.69
+      ],
+      "area_um2": 19.08,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_RESISTOR",
+      "unheated_poly_um2": 0.5848,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "RDIV_B2",
+      "lvs_name": "DIV_B2"
+    },
+    {
+      "layer": 252,
+      "device": "rppd$17@176000,200000",
+      "pcell": "rppd",
+      "params": {
+        "label": "rppd r=4600.616"
+      },
+      "bbox_um": [
+        175.8,
+        199.39,
+        177.2,
+        218.14
+      ],
+      "area_um2": 17.53,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_RESISTOR",
+      "unheated_poly_um2": 0.5848,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "RDDV_V1",
+      "lvs_name": "DDV_V1"
+    },
+    {
+      "layer": 253,
+      "device": "rppd$31@179500,26000",
+      "pcell": "rppd",
+      "params": {
+        "label": "rppd r=33.107"
+      },
+      "bbox_um": [
+        179.3,
+        25.39,
+        187.7,
+        27.36
+      ],
+      "area_um2": 6.0,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_RESISTOR",
+      "unheated_poly_um2": 4.3648,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "RDM1_E",
+      "lvs_name": "DM1_E"
+    },
+    {
+      "layer": 254,
+      "device": "rppd$31@179500,74000",
+      "pcell": "rppd",
+      "params": {
+        "label": "rppd r=33.107"
+      },
+      "bbox_um": [
+        179.3,
+        73.39,
+        187.7,
+        75.36
+      ],
+      "area_um2": 6.0,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_RESISTOR",
+      "unheated_poly_um2": 4.3648,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "RDS1_E",
+      "lvs_name": "DS1_E"
+    },
+    {
+      "layer": 255,
+      "device": "npn13G2$2@184000,50000",
+      "pcell": "npn13G2",
+      "params": {
+        "Nx": "1",
+        "Ny": "1",
+        "we": "0.07u",
+        "le": "0.90u"
+      },
+      "bbox_um": [
+        180.65,
+        46.67,
+        187.35,
+        53.78
+      ],
+      "area_um2": 0.17,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_TRANSISTOR",
+      "unheated_poly_um2": 0.0,
+      "emitter_contact_um2": 0.063,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "QDM1_H2",
+      "lvs_name": "DM1_H2",
+      "footprint": {
+        "rect_um": [
+          181.55,
+          47.57,
+          186.45,
+          52.88
+        ],
+        "target_layer": "Activ",
+        "from": "shape"
+      }
+    },
+    {
+      "layer": 256,
+      "device": "npn13G2$2@184000,98000",
+      "pcell": "npn13G2",
+      "params": {
+        "Nx": "1",
+        "Ny": "1",
+        "we": "0.07u",
+        "le": "0.90u"
+      },
+      "bbox_um": [
+        180.65,
+        94.67,
+        187.35,
+        101.78
+      ],
+      "area_um2": 0.17,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_TRANSISTOR",
+      "unheated_poly_um2": 0.0,
+      "emitter_contact_um2": 0.063,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "QDS1_H2",
+      "lvs_name": "DS1_H2",
+      "footprint": {
+        "rect_um": [
+          181.55,
+          95.57,
+          186.45,
+          100.88
+        ],
+        "target_layer": "Activ",
+        "from": "shape"
+      }
+    },
+    {
+      "layer": 257,
+      "device": "rppd$19@181000,200000",
+      "pcell": "rppd",
+      "params": {
+        "label": "rppd r=5401.809"
+      },
+      "bbox_um": [
+        180.8,
+        199.39,
+        182.2,
+        221.24
+      ],
+      "area_um2": 20.63,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_RESISTOR",
+      "unheated_poly_um2": 0.5848,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "RDDV_V2",
+      "lvs_name": "DDV_V2"
+    },
+    {
+      "layer": 258,
+      "device": "npn13G2$2@195000,50000",
+      "pcell": "npn13G2",
+      "params": {
+        "Nx": "1",
+        "Ny": "1",
+        "we": "0.07u",
+        "le": "0.90u"
+      },
+      "bbox_um": [
+        191.65,
+        46.67,
+        198.35,
+        53.78
+      ],
+      "area_um2": 0.17,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_TRANSISTOR",
+      "unheated_poly_um2": 0.0,
+      "emitter_contact_um2": 0.063,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "QDM1_C2",
+      "lvs_name": "DM1_C2",
+      "footprint": {
+        "rect_um": [
+          192.55,
+          47.57,
+          197.45,
+          52.88
+        ],
+        "target_layer": "Activ",
+        "from": "shape"
+      }
+    },
+    {
+      "layer": 259,
+      "device": "npn13G2$2@195000,98000",
+      "pcell": "npn13G2",
+      "params": {
+        "Nx": "1",
+        "Ny": "1",
+        "we": "0.07u",
+        "le": "0.90u"
+      },
+      "bbox_um": [
+        191.65,
+        94.67,
+        198.35,
+        101.78
+      ],
+      "area_um2": 0.17,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_TRANSISTOR",
+      "unheated_poly_um2": 0.0,
+      "emitter_contact_um2": 0.063,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "QDS1_C2",
+      "lvs_name": "DS1_C2",
+      "footprint": {
+        "rect_um": [
+          192.55,
+          95.57,
+          197.45,
+          100.88
+        ],
+        "target_layer": "Activ",
+        "from": "shape"
+      }
+    },
+    {
+      "layer": 260,
+      "device": "rppd$25@210000,248000",
+      "pcell": "rppd",
+      "params": {
+        "label": "rppd r=150.354"
+      },
+      "bbox_um": [
+        209.8,
+        247.39,
+        212.2,
+        249.5
+      ],
+      "area_um2": 1.78,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_RESISTOR",
+      "unheated_poly_um2": 1.1248,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "RDDV_D1",
+      "lvs_name": "DDV_D1"
+    },
+    {
+      "layer": 261,
+      "device": "rppd$1@216000,24000",
+      "pcell": "rppd",
+      "params": {
+        "label": "rppd r=2000.616"
+      },
+      "bbox_um": [
+        215.8,
+        23.39,
+        217.2,
+        32.08
+      ],
+      "area_um2": 7.47,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_RESISTOR",
+      "unheated_poly_um2": 0.5848,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "RDIV_CK1",
+      "lvs_name": "DIV_CK1"
+    },
+    {
+      "layer": 262,
+      "device": "rppd$11@216000,222000",
+      "pcell": "rppd",
+      "params": {
+        "label": "rppd r=5001.213"
+      },
+      "bbox_um": [
+        215.8,
+        221.39,
+        217.2,
+        241.69
+      ],
+      "area_um2": 19.08,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_RESISTOR",
+      "unheated_poly_um2": 0.5848,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "RDDV_B1",
+      "lvs_name": "DDV_B1"
+    },
+    {
+      "layer": 263,
+      "device": "rppd$1@220000,24000",
+      "pcell": "rppd",
+      "params": {
+        "label": "rppd r=2000.616"
+      },
+      "bbox_um": [
+        219.8,
+        23.39,
+        221.2,
+        32.08
+      ],
+      "area_um2": 7.47,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_RESISTOR",
+      "unheated_poly_um2": 0.5848,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "RDIV_CK2",
+      "lvs_name": "DIV_CK2"
+    },
+    {
+      "layer": 264,
+      "device": "npn13G2$1@226000,250000",
+      "pcell": "npn13G2",
+      "params": {
+        "Nx": "2",
+        "Ny": "1",
+        "we": "0.07u",
+        "le": "0.90u"
+      },
+      "bbox_um": [
+        222.65,
+        246.67,
+        231.2,
+        253.78
+      ],
+      "area_um2": 0.34,
+      "polygons": 2,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_TRANSISTOR",
+      "unheated_poly_um2": 0.0,
+      "emitter_contact_um2": 0.126,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "QDDV_A",
+      "lvs_name": "DDV_A",
+      "footprint": {
+        "rect_um": [
+          223.55,
+          247.57,
+          230.3,
+          252.88
+        ],
+        "target_layer": "Activ",
+        "from": "shape"
+      }
+    },
+    {
+      "layer": 265,
+      "device": "rppd$23@239000,226000",
+      "pcell": "rppd",
+      "params": {
+        "label": "rppd r=82.403"
+      },
+      "bbox_um": [
+        238.8,
+        225.39,
+        243.2,
+        227.61
+      ],
+      "area_um2": 4.0,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_RESISTOR",
+      "unheated_poly_um2": 2.2048,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "RDDV_T",
+      "lvs_name": "DDV_T"
+    },
+    {
+      "layer": 266,
+      "device": "npn13G2$1@248000,250000",
+      "pcell": "npn13G2",
+      "params": {
+        "Nx": "2",
+        "Ny": "1",
+        "we": "0.07u",
+        "le": "0.90u"
+      },
+      "bbox_um": [
+        244.65,
+        246.67,
+        253.2,
+        253.78
+      ],
+      "area_um2": 0.34,
+      "polygons": 2,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_TRANSISTOR",
+      "unheated_poly_um2": 0.0,
+      "emitter_contact_um2": 0.126,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "QDDV_B",
+      "lvs_name": "DDV_B",
+      "footprint": {
+        "rect_um": [
+          245.55,
+          247.57,
+          252.3,
+          252.88
+        ],
+        "target_layer": "Activ",
+        "from": "shape"
+      }
+    },
+    {
+      "layer": 267,
+      "device": "rppd$11@263000,222000",
+      "pcell": "rppd",
+      "params": {
+        "label": "rppd r=5001.213"
+      },
+      "bbox_um": [
+        262.8,
+        221.39,
+        264.2,
+        241.69
+      ],
+      "area_um2": 19.08,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_RESISTOR",
+      "unheated_poly_um2": 0.5848,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "RDDV_B2",
+      "lvs_name": "DDV_B2"
+    },
+    {
+      "layer": 268,
+      "device": "rppd$25@267000,248000",
+      "pcell": "rppd",
+      "params": {
+        "label": "rppd r=150.354"
+      },
+      "bbox_um": [
+        266.8,
+        247.39,
+        269.2,
+        249.5
+      ],
+      "area_um2": 1.78,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_RESISTOR",
+      "unheated_poly_um2": 1.1248,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "RDDV_D2",
+      "lvs_name": "DDV_D2"
+    },
+    {
+      "layer": 269,
+      "device": "rppd$5@284000,20000",
+      "pcell": "rppd",
+      "params": {
+        "label": "rppd r=4001.014"
+      },
+      "bbox_um": [
+        283.8,
+        19.39,
+        285.2,
+        35.82
+      ],
+      "area_um2": 15.21,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_RESISTOR",
+      "unheated_poly_um2": 0.5848,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "RDIV_K1",
+      "lvs_name": "DIV_K1"
+    },
+    {
+      "layer": 270,
+      "device": "rppd$7@289000,20000",
+      "pcell": "rppd",
+      "params": {
+        "label": "rppd r=6001.412"
+      },
+      "bbox_um": [
+        288.8,
+        19.39,
+        290.2,
+        43.56
+      ],
+      "area_um2": 22.95,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_RESISTOR",
+      "unheated_poly_um2": 0.5848,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "RDIV_K2",
+      "lvs_name": "DIV_K2"
+    },
+    {
+      "layer": 271,
+      "device": "rppd$35@302000,30000",
+      "pcell": "rppd",
+      "params": {
+        "label": "rppd r=2525.268"
+      },
+      "bbox_um": [
+        301.8,
+        29.39,
+        303.2,
+        40.11
+      ],
+      "area_um2": 9.5,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_RESISTOR",
+      "unheated_poly_um2": 0.5848,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "RDIV_REF",
+      "lvs_name": "DIV_REF"
+    },
+    {
+      "layer": 272,
+      "device": "npn13G2$2@312000,36000",
+      "pcell": "npn13G2",
+      "params": {
+        "Nx": "1",
+        "Ny": "1",
+        "we": "0.07u",
+        "le": "0.90u"
+      },
+      "bbox_um": [
+        308.65,
+        32.67,
+        315.35,
+        39.78
+      ],
+      "area_um2": 0.17,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_TRANSISTOR",
+      "unheated_poly_um2": 0.0,
+      "emitter_contact_um2": 0.063,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "QDIV_BR",
+      "lvs_name": "DIV_BR",
+      "footprint": {
+        "rect_um": [
+          309.55,
+          33.57,
+          314.45,
+          38.88
+        ],
+        "target_layer": "Activ",
+        "from": "shape"
+      }
+    },
+    {
+      "layer": 273,
+      "device": "rppd$37@318000,26000",
+      "pcell": "rppd",
+      "params": {
+        "label": "rppd r=300.703"
+      },
+      "bbox_um": [
+        317.8,
+        25.39,
+        320.2,
+        28.66
+      ],
+      "area_um2": 4.1,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_RESISTOR",
+      "unheated_poly_um2": 1.1248,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "RDIV_EBR",
+      "lvs_name": "DIV_EBR"
+    },
+    {
+      "layer": 274,
+      "device": "rhigh$3@347000,330000",
+      "pcell": "rhigh",
+      "params": {
+        "label": "rhigh r=19001.667"
+      },
+      "bbox_um": [
+        346.8,
+        329.39,
+        348.2,
+        343.91
+      ],
+      "area_um2": 13.3,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_RESISTOR",
+      "unheated_poly_um2": 0.5848,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "RVCO_GB1",
+      "lvs_name": "VCO_GB1"
+    },
+    {
+      "layer": 275,
+      "device": "rhigh$3@351000,330000",
+      "pcell": "rhigh",
+      "params": {
+        "label": "rhigh r=19001.667"
+      },
+      "bbox_um": [
+        350.8,
+        329.39,
+        352.2,
+        343.91
+      ],
+      "area_um2": 13.3,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_RESISTOR",
+      "unheated_poly_um2": 0.5848,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "RVCO_GB2",
+      "lvs_name": "VCO_GB2"
+    },
+    {
+      "layer": 276,
+      "device": "rppd$17@376000,130000",
+      "pcell": "rppd",
+      "params": {
+        "label": "rppd r=4600.616"
+      },
+      "bbox_um": [
+        375.8,
+        129.39,
+        377.2,
+        148.14
+      ],
+      "area_um2": 17.53,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_RESISTOR",
+      "unheated_poly_um2": 0.5848,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "RPRX_V1",
+      "lvs_name": "PRX_V1"
+    },
+    {
+      "layer": 277,
+      "device": "rppd$1@380000,370000",
+      "pcell": "rppd",
+      "params": {
+        "label": "rppd r=2000.616"
+      },
+      "bbox_um": [
+        379.8,
+        369.39,
+        381.2,
+        378.08
+      ],
+      "area_um2": 7.47,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_RESISTOR",
+      "unheated_poly_um2": 0.5848,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "RVCO_B6",
+      "lvs_name": "VCO_B6"
+    },
+    {
+      "layer": 278,
+      "device": "rppd$19@381000,130000",
+      "pcell": "rppd",
+      "params": {
+        "label": "rppd r=5401.809"
+      },
+      "bbox_um": [
+        380.8,
+        129.39,
+        382.2,
+        151.24
+      ],
+      "area_um2": 20.63,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_RESISTOR",
+      "unheated_poly_um2": 0.5848,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "RPRX_V2",
+      "lvs_name": "PRX_V2"
+    },
+    {
+      "layer": 279,
+      "device": "rppd$15@410000,178000",
+      "pcell": "rppd",
+      "params": {
+        "label": "rppd r=401.800"
+      },
+      "bbox_um": [
+        409.8,
+        177.39,
+        412.2,
+        181.44
+      ],
+      "area_um2": 5.66,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_RESISTOR",
+      "unheated_poly_um2": 1.1248,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "RPRX_D1",
+      "lvs_name": "PRX_D1"
+    },
+    {
+      "layer": 280,
+      "device": "rhigh$5@410000,275000",
+      "pcell": "rhigh",
+      "params": {
+        "label": "rhigh r=19993.333"
+      },
+      "bbox_um": [
+        409.8,
+        274.39,
+        411.2,
+        289.61
+      ],
+      "area_um2": 14.0,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_RESISTOR",
+      "unheated_poly_um2": 0.5848,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "RBS_G",
+      "lvs_name": "BS_G"
+    },
+    {
+      "layer": 281,
+      "device": "npn13G2@414000,378000",
+      "pcell": "npn13G2",
+      "params": {
+        "Nx": "4",
+        "Ny": "1",
+        "we": "0.07u",
+        "le": "0.90u"
+      },
+      "bbox_um": [
+        410.65,
+        374.67,
+        422.9,
+        381.78
+      ],
+      "area_um2": 0.68,
+      "polygons": 4,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_TRANSISTOR",
+      "unheated_poly_um2": 0.0,
+      "emitter_contact_um2": 0.252,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "QVCO_6",
+      "lvs_name": "VCO_6",
+      "footprint": {
+        "rect_um": [
+          411.55,
+          375.57,
+          422.0,
+          380.88
+        ],
+        "target_layer": "Activ",
+        "from": "shape"
+      }
+    },
+    {
+      "layer": 282,
+      "device": "rppd$9@414000,265100",
+      "pcell": "rppd",
+      "params": {
+        "label": "rppd r=702.498"
+      },
+      "bbox_um": [
+        413.8,
+        264.49,
+        416.2,
+        270.86
+      ],
+      "area_um2": 10.3,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_RESISTOR",
+      "unheated_poly_um2": 1.1248,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "REF_1",
+      "lvs_name": "EF_1"
+    },
+    {
+      "layer": 283,
+      "device": "rppd$11@416000,152000",
+      "pcell": "rppd",
+      "params": {
+        "label": "rppd r=5001.213"
+      },
+      "bbox_um": [
+        415.8,
+        151.39,
+        417.2,
+        171.69
+      ],
+      "area_um2": 19.08,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_RESISTOR",
+      "unheated_poly_um2": 0.5848,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "RPRX_B1",
+      "lvs_name": "PRX_B1"
+    },
+    {
+      "layer": 284,
+      "device": "rhigh$1@418000,300000",
+      "pcell": "rhigh",
+      "params": {
+        "label": "rhigh r=10076.667"
+      },
+      "bbox_um": [
+        417.8,
+        299.39,
+        419.2,
+        307.61
+      ],
+      "area_um2": 7.0,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_RESISTOR",
+      "unheated_poly_um2": 0.5848,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "RVCO_G1",
+      "lvs_name": "VCO_G1"
+    },
+    {
+      "layer": 285,
+      "device": "npn13G2$1@426000,180000",
+      "pcell": "npn13G2",
+      "params": {
+        "Nx": "2",
+        "Ny": "1",
+        "we": "0.07u",
+        "le": "0.90u"
+      },
+      "bbox_um": [
+        422.65,
+        176.67,
+        431.2,
+        183.78
+      ],
+      "area_um2": 0.34,
+      "polygons": 2,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_TRANSISTOR",
+      "unheated_poly_um2": 0.0,
+      "emitter_contact_um2": 0.126,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "QPRX_A",
+      "lvs_name": "PRX_A",
+      "footprint": {
+        "rect_um": [
+          423.55,
+          177.57,
+          430.3,
+          182.88
+        ],
+        "target_layer": "Activ",
+        "from": "shape"
+      }
+    },
+    {
+      "layer": 286,
+      "device": "npn13G2$1@426000,296000",
+      "pcell": "npn13G2",
+      "params": {
+        "Nx": "2",
+        "Ny": "1",
+        "we": "0.07u",
+        "le": "0.90u"
+      },
+      "bbox_um": [
+        422.65,
+        292.67,
+        431.2,
+        299.78
+      ],
+      "area_um2": 0.34,
+      "polygons": 2,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_TRANSISTOR",
+      "unheated_poly_um2": 0.0,
+      "emitter_contact_um2": 0.126,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "QEF_1",
+      "lvs_name": "EF_1",
+      "footprint": {
+        "rect_um": [
+          423.55,
+          293.57,
+          430.3,
+          298.88
+        ],
+        "target_layer": "Activ",
+        "from": "shape"
+      }
+    },
+    {
+      "layer": 287,
+      "device": "rhigh$5@432000,80000",
+      "pcell": "rhigh",
+      "params": {
+        "label": "rhigh r=19993.333"
+      },
+      "bbox_um": [
+        431.8,
+        79.39,
+        433.2,
+        94.61
+      ],
+      "area_um2": 14.0,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_RESISTOR",
+      "unheated_poly_um2": 0.5848,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "RBL_R1",
+      "lvs_name": "BL_R1"
+    },
+    {
+      "layer": 288,
+      "device": "rhigh$5@433600,262000",
+      "pcell": "rhigh",
+      "params": {
+        "label": "rhigh r=19993.333"
+      },
+      "bbox_um": [
+        433.4,
+        261.39,
+        434.8,
+        276.61
+      ],
+      "area_um2": 14.0,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_RESISTOR",
+      "unheated_poly_um2": 0.5848,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "RBS_1",
+      "lvs_name": "BS_1"
+    },
+    {
+      "layer": 289,
+      "device": "nmos@436800,278000",
+      "pcell": "nmos",
+      "params": {
+        "w": "24u",
+        "l": "0.13u",
+        "ng": "12",
+        "from_gates": "True"
+      },
+      "bbox_um": [
+        436.8,
+        277.82,
+        443.22,
+        280.18
+      ],
+      "area_um2": 3.6816,
+      "polygons": 12,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_TRANSISTOR",
+      "unheated_poly_um2": 0.0,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "MBS",
+      "lvs_name": "BS"
+    },
+    {
+      "layer": 290,
+      "device": "rppd$13@439000,156000",
+      "pcell": "rppd",
+      "params": {
+        "label": "rppd r=103.694"
+      },
+      "bbox_um": [
+        438.8,
+        155.39,
+        441.2,
+        157.14
+      ],
+      "area_um2": 1.06,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_RESISTOR",
+      "unheated_poly_um2": 1.1248,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "RPRX_T",
+      "lvs_name": "PRX_T"
+    },
+    {
+      "layer": 291,
+      "device": "rppd$3@439000,360000",
+      "pcell": "rppd",
+      "params": {
+        "label": "rppd r=168.500"
+      },
+      "bbox_um": [
+        438.8,
+        359.39,
+        441.2,
+        361.64
+      ],
+      "area_um2": 2.06,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_RESISTOR",
+      "unheated_poly_um2": 1.1248,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "RVCO_TAIL",
+      "lvs_name": "VCO_TAIL"
+    },
+    {
+      "layer": 292,
+      "device": "npn13G2$1@448000,180000",
+      "pcell": "npn13G2",
+      "params": {
+        "Nx": "2",
+        "Ny": "1",
+        "we": "0.07u",
+        "le": "0.90u"
+      },
+      "bbox_um": [
+        444.65,
+        176.67,
+        453.2,
+        183.78
+      ],
+      "area_um2": 0.34,
+      "polygons": 2,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_TRANSISTOR",
+      "unheated_poly_um2": 0.0,
+      "emitter_contact_um2": 0.126,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "QPRX_B",
+      "lvs_name": "PRX_B",
+      "footprint": {
+        "rect_um": [
+          445.55,
+          177.57,
+          452.3,
+          182.88
+        ],
+        "target_layer": "Activ",
+        "from": "shape"
+      }
+    },
+    {
+      "layer": 293,
+      "device": "npn13G2$1@448000,296000",
+      "pcell": "npn13G2",
+      "params": {
+        "Nx": "2",
+        "Ny": "1",
+        "we": "0.07u",
+        "le": "0.90u"
+      },
+      "bbox_um": [
+        444.65,
+        292.67,
+        453.2,
+        299.78
+      ],
+      "area_um2": 0.34,
+      "polygons": 2,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_TRANSISTOR",
+      "unheated_poly_um2": 0.0,
+      "emitter_contact_um2": 0.126,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "QEF_2",
+      "lvs_name": "EF_2",
+      "footprint": {
+        "rect_um": [
+          445.55,
+          293.57,
+          452.3,
+          298.88
+        ],
+        "target_layer": "Activ",
+        "from": "shape"
+      }
+    },
+    {
+      "layer": 294,
+      "device": "rhigh$5@445300,262000",
+      "pcell": "rhigh",
+      "params": {
+        "label": "rhigh r=19993.333"
+      },
+      "bbox_um": [
+        445.1,
+        261.39,
+        446.5,
+        276.61
+      ],
+      "area_um2": 14.0,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_RESISTOR",
+      "unheated_poly_um2": 0.5848,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "RBS_2",
+      "lvs_name": "BS_2"
+    },
+    {
+      "layer": 295,
+      "device": "rhigh$5@447000,80000",
+      "pcell": "rhigh",
+      "params": {
+        "label": "rhigh r=19993.333"
+      },
+      "bbox_um": [
+        446.8,
+        79.39,
+        448.2,
+        94.61
+      ],
+      "area_um2": 14.0,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_RESISTOR",
+      "unheated_poly_um2": 0.5848,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "RBL_R2",
+      "lvs_name": "BL_R2"
+    },
+    {
+      "layer": 296,
+      "device": "npn13G2@454000,378000",
+      "pcell": "npn13G2",
+      "params": {
+        "Nx": "4",
+        "Ny": "1",
+        "we": "0.07u",
+        "le": "0.90u"
+      },
+      "bbox_um": [
+        450.65,
+        374.67,
+        462.9,
+        381.78
+      ],
+      "area_um2": 0.68,
+      "polygons": 4,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_TRANSISTOR",
+      "unheated_poly_um2": 0.0,
+      "emitter_contact_um2": 0.252,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "QVCO_7",
+      "lvs_name": "VCO_7",
+      "footprint": {
+        "rect_um": [
+          451.55,
+          375.57,
+          462.0,
+          380.88
+        ],
+        "target_layer": "Activ",
+        "from": "shape"
+      }
+    },
+    {
+      "layer": 297,
+      "device": "rhigh$1@461000,300000",
+      "pcell": "rhigh",
+      "params": {
+        "label": "rhigh r=10076.667"
+      },
+      "bbox_um": [
+        460.8,
+        299.39,
+        462.2,
+        307.61
+      ],
+      "area_um2": 7.0,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_RESISTOR",
+      "unheated_poly_um2": 0.5848,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "RVCO_G2",
+      "lvs_name": "VCO_G2"
+    },
+    {
+      "layer": 298,
+      "device": "rppd$11@463000,152000",
+      "pcell": "rppd",
+      "params": {
+        "label": "rppd r=5001.213"
+      },
+      "bbox_um": [
+        462.8,
+        151.39,
+        464.2,
+        171.69
+      ],
+      "area_um2": 19.08,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_RESISTOR",
+      "unheated_poly_um2": 0.5848,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "RPRX_B2",
+      "lvs_name": "PRX_B2"
+    },
+    {
+      "layer": 299,
+      "device": "rppd$9@463000,265100",
+      "pcell": "rppd",
+      "params": {
+        "label": "rppd r=702.498"
+      },
+      "bbox_um": [
+        462.8,
+        264.49,
+        465.2,
+        270.86
+      ],
+      "area_um2": 10.3,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_RESISTOR",
+      "unheated_poly_um2": 1.1248,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "REF_2",
+      "lvs_name": "EF_2"
+    },
+    {
+      "layer": 301,
+      "device": "rppd$15@467000,178000",
+      "pcell": "rppd",
+      "params": {
+        "label": "rppd r=401.800"
+      },
+      "bbox_um": [
+        466.8,
+        177.39,
+        469.2,
+        181.44
+      ],
+      "area_um2": 5.66,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_RESISTOR",
+      "unheated_poly_um2": 1.1248,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "RPRX_D2",
+      "lvs_name": "PRX_D2"
+    },
+    {
+      "layer": 302,
+      "device": "rppd$1@499000,370000",
+      "pcell": "rppd",
+      "params": {
+        "label": "rppd r=2000.616"
+      },
+      "bbox_um": [
+        498.8,
+        369.39,
+        500.2,
+        378.08
+      ],
+      "area_um2": 7.47,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_RESISTOR",
+      "unheated_poly_um2": 0.5848,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "RVCO_B7",
+      "lvs_name": "VCO_B7"
+    },
+    {
+      "layer": 303,
+      "device": "rppd$5@580000,330000",
+      "pcell": "rppd",
+      "params": {
+        "label": "rppd r=4001.014"
+      },
+      "bbox_um": [
+        579.8,
+        329.39,
+        581.2,
+        345.82
+      ],
+      "area_um2": 15.21,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_RESISTOR",
+      "unheated_poly_um2": 0.5848,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "RVCO_BB1",
+      "lvs_name": "VCO_BB1"
+    },
+    {
+      "layer": 304,
+      "device": "rppd$7@585000,330000",
+      "pcell": "rppd",
+      "params": {
+        "label": "rppd r=6001.412"
+      },
+      "bbox_um": [
+        584.8,
+        329.39,
+        586.2,
+        353.56
+      ],
+      "area_um2": 22.95,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_RESISTOR",
+      "unheated_poly_um2": 0.5848,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "RVCO_BB2",
+      "lvs_name": "VCO_BB2"
+    },
+    {
+      "layer": 305,
+      "device": "rppd$17@706000,270000",
+      "pcell": "rppd",
+      "params": {
+        "label": "rppd r=4600.616"
+      },
+      "bbox_um": [
+        705.8,
+        269.39,
+        707.2,
+        288.14
+      ],
+      "area_um2": 17.53,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_RESISTOR",
+      "unheated_poly_um2": 0.5848,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "RPTX_V1",
+      "lvs_name": "PTX_V1"
+    },
+    {
+      "layer": 306,
+      "device": "rppd$19@711000,270000",
+      "pcell": "rppd",
+      "params": {
+        "label": "rppd r=5401.809"
+      },
+      "bbox_um": [
+        710.8,
+        269.39,
+        712.2,
+        291.24
+      ],
+      "area_um2": 20.63,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_RESISTOR",
+      "unheated_poly_um2": 0.5848,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "RPTX_V2",
+      "lvs_name": "PTX_V2"
+    },
+    {
+      "layer": 307,
+      "device": "rhigh$5@731000,225000",
+      "pcell": "rhigh",
+      "params": {
+        "label": "rhigh r=19993.333"
+      },
+      "bbox_um": [
+        730.8,
+        224.39,
+        732.2,
+        239.61
+      ],
+      "area_um2": 14.0,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_RESISTOR",
+      "unheated_poly_um2": 0.5848,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "RBL_T1",
+      "lvs_name": "BL_T1"
+    },
+    {
+      "layer": 308,
+      "device": "rppd$15@740000,318000",
+      "pcell": "rppd",
+      "params": {
+        "label": "rppd r=401.800"
+      },
+      "bbox_um": [
+        739.8,
+        317.39,
+        742.2,
+        321.44
+      ],
+      "area_um2": 5.66,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_RESISTOR",
+      "unheated_poly_um2": 1.1248,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "RPTX_D1",
+      "lvs_name": "PTX_D1"
+    },
+    {
+      "layer": 309,
+      "device": "rppd$11@746000,292000",
+      "pcell": "rppd",
+      "params": {
+        "label": "rppd r=5001.213"
+      },
+      "bbox_um": [
+        745.8,
+        291.39,
+        747.2,
+        311.69
+      ],
+      "area_um2": 19.08,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_RESISTOR",
+      "unheated_poly_um2": 0.5848,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "RPTX_B1",
+      "lvs_name": "PTX_B1"
+    },
+    {
+      "layer": 315,
+      "device": "npn13G2$1@756000,320000",
+      "pcell": "npn13G2",
+      "params": {
+        "Nx": "2",
+        "Ny": "1",
+        "we": "0.07u",
+        "le": "0.90u"
+      },
+      "bbox_um": [
+        752.65,
+        316.67,
+        761.2,
+        323.78
+      ],
+      "area_um2": 0.34,
+      "polygons": 2,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_TRANSISTOR",
+      "unheated_poly_um2": 0.0,
+      "emitter_contact_um2": 0.126,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "QPTX_A",
+      "lvs_name": "PTX_A",
+      "footprint": {
+        "rect_um": [
+          753.55,
+          317.57,
+          760.3,
+          322.88
+        ],
+        "target_layer": "Activ",
+        "from": "shape"
+      }
+    },
+    {
+      "layer": 316,
+      "device": "rppd$21@769000,296000",
+      "pcell": "rppd",
+      "params": {
+        "label": "rppd r=184.053"
+      },
+      "bbox_um": [
+        768.8,
+        295.39,
+        771.2,
+        297.76
+      ],
+      "area_um2": 2.3,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_RESISTOR",
+      "unheated_poly_um2": 1.1248,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "RPTX_T",
+      "lvs_name": "PTX_T"
+    },
+    {
+      "layer": 317,
+      "device": "npn13G2$1@778000,320000",
+      "pcell": "npn13G2",
+      "params": {
+        "Nx": "2",
+        "Ny": "1",
+        "we": "0.07u",
+        "le": "0.90u"
+      },
+      "bbox_um": [
+        774.65,
+        316.67,
+        783.2,
+        323.78
+      ],
+      "area_um2": 0.34,
+      "polygons": 2,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_TRANSISTOR",
+      "unheated_poly_um2": 0.0,
+      "emitter_contact_um2": 0.126,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "QPTX_B",
+      "lvs_name": "PTX_B",
+      "footprint": {
+        "rect_um": [
+          775.55,
+          317.57,
+          782.3,
+          322.88
+        ],
+        "target_layer": "Activ",
+        "from": "shape"
+      }
+    },
+    {
+      "layer": 318,
+      "device": "rppd$11@793000,292000",
+      "pcell": "rppd",
+      "params": {
+        "label": "rppd r=5001.213"
+      },
+      "bbox_um": [
+        792.8,
+        291.39,
+        794.2,
+        311.69
+      ],
+      "area_um2": 19.08,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_RESISTOR",
+      "unheated_poly_um2": 0.5848,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "RPTX_B2",
+      "lvs_name": "PTX_B2"
+    },
+    {
+      "layer": 319,
+      "device": "rppd$15@797000,318000",
+      "pcell": "rppd",
+      "params": {
+        "label": "rppd r=401.800"
+      },
+      "bbox_um": [
+        796.8,
+        317.39,
+        799.2,
+        321.44
+      ],
+      "area_um2": 5.66,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_RESISTOR",
+      "unheated_poly_um2": 1.1248,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "RPTX_D2",
+      "lvs_name": "PTX_D2"
+    },
+    {
+      "layer": 323,
+      "device": "rhigh$5@801000,225000",
+      "pcell": "rhigh",
+      "params": {
+        "label": "rhigh r=19993.333"
+      },
+      "bbox_um": [
+        800.8,
+        224.39,
+        802.2,
+        239.61
+      ],
+      "area_um2": 14.0,
+      "polygons": 1,
+      "heat_area_from": "shapes",
+      "target_layer": "HEAT_RESISTOR",
+      "unheated_poly_um2": 0.5848,
+      "emitter_contact_um2": 0.0,
+      "from_pdk": true,
+      "cut_by_region": false,
+      "instance": "RBL_T2",
+      "lvs_name": "BL_T2"
+    }
+  ]
+}

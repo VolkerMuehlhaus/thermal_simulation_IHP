@@ -13,7 +13,9 @@ Steps, each skipped when its output is there:
   4. models/lo/<model>/: the model folders (setupThermal's script writer)
 
 Models: lo_all, every device at its power in the running circuit (dc/lo_tran.log, see README.md); lo_nores, the
-transistors at the same powers, the resistors left out. device_heat_sources = 'coarse' at 2 um. The layouts and
+transistors at the same powers, the resistors left out. device_heat_sources = 'coarse' at 2 um. lo_all_fine
+(the README's verification): lo_all with the mesh at every heated resistor that setupThermal sets, an eighth of
+the resistor's width (gds2palace's device data, detailed_mesh). The layouts and
 models are not in git: this script makes them again. Mesh, solve and device temperatures:
 python ../../../run_models.py models/lo/*
 
@@ -62,7 +64,11 @@ SETTINGS = {
     "device_heat_sources": "coarse",
     "refined_cellsize": H,
 }
-MODELS = {"lo_all": True, "lo_nores": False}       # model: resistors as heat sources
+MODELS = {     # model: (thermal export, resistors as heat sources, finer mesh at the heated resistors)
+    "lo_all": ("lo_all", True, False),
+    "lo_nores": ("lo_nores", False, False),
+    "lo_all_fine": ("lo_all", True, True),
+}
 
 
 def sha256(path):
@@ -123,7 +129,18 @@ def fill_openings(gds):
     return filled
 
 
-def write_model(model, gds, power):
+def resistor_mesh(gds, layers):
+    """[["source_<layer>", mesh size in um], ...] for the resistors on layers, as setupThermal sets it: the
+    narrowest side of the heat shape times the device data's fraction, where that is below H."""
+    devices = testcase_tools._thermal_devices()
+    with open(os.path.splitext(gds)[0] + "_thermalmap.json", encoding="utf-8") as f:
+        tmap = json.load(f)
+    sizes = devices.detailed_mesh_sizes(devices.read_device_data(tmap.get("technology")), tmap,
+                                        devices.heat_shape_widths(gds, sorted(layers), CELL))
+    return [[f"source_{layer}", h] for layer, h in sorted(sizes.items()) if layer in layers and h < H]
+
+
+def write_model(model, gds, power, fine=False):
     config, sources = testcase_tools.thermalmap_config(gds, T_BACKSIDE)
     name = {s["layer"]: s["instance"] for s in sources}
     missing = [s["device"] for s in sources if not s["instance"] or s["instance"].upper() not in power]
@@ -133,6 +150,11 @@ def write_model(model, gds, power):
     for row in config["thermal"]:
         if row["type"] == "source":
             row["power"] = max(power[name[row["source_layernum"]].upper()], 0.0)
+    if fine:
+        heated = {r["source_layernum"] for r in config["thermal"] if r["type"] == "source" and r["power"] > 0}
+        values["refined_cellsize_override"] = resistor_mesh(gds, heated)
+        sizes = [h for _, h in values["refined_cellsize_override"]]
+        print(f"  finer mesh at {len(sizes)} resistors, {min(sizes):g} to {max(sizes):g} um")
     testcase_tools.write_model(HERE, "lo", model, config, values, gds, STACKUP)
     total = sum(r["power"] for r in config["thermal"] if r["type"] == "source")
     print(f"  models/lo/{model}: {len(sources)} heat sources, {total * 1e3:.1f} mW")
@@ -140,5 +162,5 @@ def write_model(model, gds, power):
 
 if __name__ == "__main__":
     get_design()
-    for model_name, with_resistors in MODELS.items():
-        write_model(model_name, fill_openings(export(model_name, with_resistors)), powers())
+    for model_name, (export_name, with_resistors, fine_mesh) in MODELS.items():
+        write_model(model_name, fill_openings(export(export_name, with_resistors)), powers(), fine_mesh)

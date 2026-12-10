@@ -11,6 +11,8 @@ of models/lo/lo_all and lo_nores.
   img/lo_compare.png         device temperature rise of each npn13G2, with and without the resistors
   img/lo_resistors.png       temperature rise of the resistors (lo_all) against their power
   img/lo_temperature_all.png, lo_temperature_nores.png   the temperature at the transistors' level, from above
+  img/lo_verify.png, resistors.csv   verification: the resistors above 1 mW at 2 um mesh (lo_all), with the finer
+                             mesh (lo_all_fine) and from the PDK model's thermal resistance
 
 Run with the palace venv after build_model.py and run_models.py:  python make_figures.py
 The temperature views need the result fields (not in git): run the models, or python get_full_run.py.
@@ -290,6 +292,62 @@ def fig_resistors(powers):
     return out
 
 
+GTHA, GTHP = 6e-6, 2e-6      # W/K per um2 and per um: r3_cmc gtha, gthp of rsil, rppd, rhigh (resistors_mod.lib)
+
+
+def rth_pdk(parameters):
+    """K/W of the PDK's resistor model for 'w=2u l=1.03u': 1 / (gtha w l + gthp 2 (w + l)), drawn w and l, as in
+    ../../resistors/Rth_vs_PDK."""
+    v = {k: float(x.rstrip("u")) for k, x in (item.split("=") for item in parameters.split())}
+    return 1.0 / (GTHA * v["w"] * v["l"] + GTHP * 2 * (v["w"] + v["l"]))
+
+
+def fig_verify(powers):
+    coarse, fine = temperatures("lo_all"), temperatures("lo_all_fine")
+    if not coarse or not fine:
+        return None
+    upper = {n.upper(): (n, v) for n, v in powers.items()}
+    rows = []
+    for s in thermal_map("lo_all"):
+        if s["pcell"] not in ("rppd", "rhigh"):
+            continue
+        name, (kind, par, p) = upper[s["instance"].upper()]
+        c, f = coarse[s["device"]], fine[s["device"]]
+        rows.append((name, kind, par, p, rth_pdk(par), float(c["dT_mean_K"]), float(c["dT_max_K"]),
+                     float(f["dT_mean_K"]), float(f["dT_max_K"])))
+    rows.sort(key=lambda r: -r[3])
+    with open(os.path.join(HERE, "resistors.csv"), "w", encoding="utf-8", newline="") as f:
+        f.write("# resistors of lo_core: power in the running circuit, the PDK model's thermal resistance and its "
+                "temperature rise at that power, and the simulated rise above the 298 K backside (mean over the body "
+                "and hottest point) at 2 um mesh (lo_all) and with w/8 at the resistor (lo_all_fine)\n")
+        f.write("instance,device,parameters,P_mW,Rth_PDK_K_per_W,dT_PDK_K,dT_mean_2um_K,dT_max_2um_K,dT_mean_fine_K,"
+                "dT_max_fine_K\n")
+        for n, kind, par, p, rth, cm, cx, fm, fx in rows:
+            f.write(f"{n},{kind},{par},{p * 1e3:.4f},{rth:.0f},{p * rth:.2f},{cm:.2f},{cx:.2f},{fm:.2f},{fx:.2f}\n")
+    rows = [r for r in rows if r[3] >= 1e-3][::-1]
+    fig, ax = plt.subplots(figsize=(7.2, 0.36 * len(rows) + 1.3), dpi=200)
+    y = list(range(len(rows)))
+    lo = [min(r[3] * r[4], r[5], r[7]) for r in rows]
+    hi = [max(r[3] * r[4], r[5], r[7]) for r in rows]
+    ax.hlines(y, lo, hi, color="#bbbbbb", lw=1.4, zorder=1)
+    ax.scatter([r[5] for r in rows], y, s=34, color=ORANGE, label="simulated, 2 um mesh", zorder=2)
+    ax.scatter([r[7] for r in rows], y, s=34, color=BLUE, label="simulated, mesh w/8 at the resistor", zorder=3)
+    ax.scatter([r[3] * r[4] for r in rows], y, s=40, color=AQUA, marker="D", label="PDK model, P x Rth", zorder=2)
+    ax.set_yticks(y)
+    ax.set_yticklabels([f"{r[0]}  ({r[2].replace('w=', '').replace(' l=', ' x ').replace('u', '')} um)" for r in rows],
+                       fontsize=8, color=INK)
+    ax.set_xlabel("temperature rise of the resistor body, mean (K)", fontsize=9, color=GREY)
+    style(ax)
+    ax.grid(axis="y", visible=False)
+    ax.margins(y=0.05)
+    ax.legend(frameon=False, fontsize=9, loc="lower right", labelcolor=INK)
+    fig.tight_layout()
+    out = os.path.join(IMG, "lo_verify.png")
+    fig.savefig(out, facecolor="white")
+    plt.close(fig)
+    return out
+
+
 def field_view(model):
     vtu = os.path.join(model_dir(model), "elmer_model", model + "_data", "thermal_results_t0001.vtu")
     if not os.path.isfile(vtu):
@@ -305,7 +363,8 @@ def main():
     os.makedirs(IMG, exist_ok=True)
     powers = write_powers()
     for out in (fig_layout(powers), fig_probe(), fig_waves(), fig_powers(powers), fig_power_map(powers),
-                fig_compare(powers), fig_resistors(powers), field_view("lo_all"), field_view("lo_nores")):
+                fig_compare(powers), fig_resistors(powers), fig_verify(powers), field_view("lo_all"),
+                field_view("lo_nores")):
         if out:
             print("written:", os.path.relpath(out, HERE))
 
