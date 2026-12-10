@@ -32,6 +32,7 @@
       "target_layer": "HEAT_TRANSISTOR",
       "unheated_poly_um2": 0.0,
       "emitter_contact_um2": 0.288,
+      "emitter_contact_layer": "Cont",
       "from_pdk": true,
       "cut_by_region": false,
       "instance": null,

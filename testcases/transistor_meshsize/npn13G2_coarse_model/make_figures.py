@@ -445,12 +445,12 @@ def fig_layouts():
 
 
 # Sketch of the transistor and its heat sources (fig_sketch). Heights in um above the top of the EPI, from
-# SG13G2_FEM_200um.xml: Activ 0-0.4 (in the bottom of the SiO2), HEAT_TRANSISTOR the top 40 nm of Activ, Cont and
-# EMITTER_CONTACT 0.64 on top of Activ, Metal1 0.42 on top of Cont. gds2palace reads datatypes 0 and 20
+# SG13G2_FEM_200um.xml: Activ 0-0.4 (in the bottom of the SiO2), HEAT_TRANSISTOR the top 40 nm of Activ, Cont (with the
+# emitter windows) 0.64 on top of Activ, Metal1 0.42 on top of Cont. gds2palace reads datatypes 0 and 20
 # (settings['purpose']): the Activ under the emitters is on 1/20.
 SKETCH_NX = 4
 Z_ACTIV, Z_HT, Z_CONT, Z_M1 = (0.0, 0.4), (0.36, 0.4), (0.4, 1.04), (1.04, 1.46)
-SKETCH_LAYERS = {"Activ": [(1, 0), (1, 20)], "Cont": [(6, 0), (322, 0)], "Metal1": [(8, 0)], "heat": [(202, 0)]}
+SKETCH_LAYERS = {"Activ": [(1, 0), (1, 20)], "Cont": [(6, 0)], "Metal1": [(8, 0)], "heat": [(202, 0)]}
 FILL = {"EPI": "#c6d8ee", "Activ": "#8fb3de", "SiO2": "#fbf3d5", "Cont": "#6f6f6f", "Metal1": "#b4b4b4",
         "heat": "#e8590c"}
 

@@ -270,7 +270,7 @@ What the files are:
 Details of the setup that are not mentioned above:
 
 - The thermal export comes from the klayout_em_export plug-in (command `export_thermal`). It puts the heat source on
-  the stackup layer `HEAT_TRANSISTOR` and the emitter contacts on `EMITTER_CONTACT`.
+  the stackup layer `HEAT_TRANSISTOR` and the emitter contacts on `Cont`.
 - Stackup: `SG13G2_FEM_200um.xml`, with `total_thickness` set to 750 µm. It is a copy of the file in gds2palace
   (`XML_stackup/latest/IHP`, last changed in commit b29ab36 of 2026-12-01), kept here so that the test case always
   uses the stackup its results were made with. All models use this one file.

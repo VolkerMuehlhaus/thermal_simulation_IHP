@@ -33,7 +33,7 @@ section "Results so far that affect new work". The code is in `testcase_tools.py
 1. **Footprint instead of heat bars.** In the coarse model each transistor's heat bars are replaced by one
    rectangle: the pcell's `TRANS` shape (GDS 26/0), as a heat source on the stackup layer `Activ` (not
    `HEAT_TRANSISTOR`: that is 40 nm on STI oxide outside the drawn `Activ`). The transistor's power goes into it.
-   Nothing else changes: the emitter windows on `EMITTER_CONTACT` and all other shapes of the transistor stay, as
+   Nothing else changes: the emitter windows (on `Cont` since 10 December 2026, before on `EMITTER_CONTACT`) and all other shapes of the transistor stay, as
    in the validated models.
 2. **Correction per transistor.** The device's temperature rise is the footprint's mean rise plus `P · R_corr`:
 
@@ -215,7 +215,7 @@ Code survey of 2026-12-08. Repos on this machine:
   `<name>_thermalmap.json` (`format 1`, top-level `technology`; per source `layer`, `device`, `pcell`, `params`,
   `bbox_um`, `area_um2`, `heat_area_from`, `target_layer`, `cut_by_region`, `instance`, `lvs_name`, ...). `params`
   are strings with units and differ between pcells and static cells (`'0.9u'`, `'0.90u'`). The export drops layer
-  26/0. Nothing uses `TRANS` today. The emitter windows go onto the stackup layer `EMITTER_CONTACT` (322), not onto
+  26/0. Nothing uses `TRANS` today. The emitter windows go onto the stackup layer `Cont` (before 10 December 2026: `EMITTER_CONTACT`, 322), not onto
   a marker layer. `tests/test_thermal.py` fixes the source layers (line 90) and refuses any other layer in 201..299
   (line 101); `panel.py` repeats the export's layer count.
 - **gds2palace** already reads the sidecars: `util_thermal_map.py` (standard library only) reads the thermal map

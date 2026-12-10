@@ -79,6 +79,16 @@ simulation. Four test cases (`npn13G2_coarse_model`, `npn13G2_Rth_vs_T_and_P`, `
 whole chip (`chips/FMD_QNC_Stacked_180GHz_PA`) has its meshes and result field as an asset of a GitHub release:
 `get_full_run.py` in its folder downloads them.
 
+**Emitter windows on `Cont` (10 December 2026).** An npn13G2's emitter is connected to Metal1 directly over its
+emitter windows. The thermal export first drew them on a stackup layer of their own, `EMITTER_CONTACT` (GDS 322), a
+copy of `Cont`. The tools now draw them on `Cont` and the stackups have lost that layer. The inputs of all test cases
+were converted without new runs: the stackups, the exported layouts (emitter windows moved from GDS 322 to GDS 6)
+and the thermal maps. The stored runs are as they were made, so `case.sif`, `thermal_sources.json` and the mesh
+files still name `EMITTER_CONTACT`. The thermal model is the same. A model built again gives the same
+result within the mesh difference (0.05 % in the mean and 0.1 % in the peak on an npn13G2 with four emitters at
+a 2 µm mesh). The
+release archives of the two chips hold the layouts and stackups from before.
+
 ## Tools in this folder
 
 | File | What it does |

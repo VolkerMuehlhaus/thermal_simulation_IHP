@@ -31,6 +31,7 @@
       "target_layer": "HEAT_RESISTOR",
       "unheated_poly_um2": 0.3148,
       "emitter_contact_um2": 0.0,
+      "emitter_contact_layer": null,
       "from_pdk": true,
       "cut_by_region": false,
       "instance": null,

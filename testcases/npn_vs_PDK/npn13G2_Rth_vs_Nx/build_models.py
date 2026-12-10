@@ -3,7 +3,7 @@
 Per Nx:
   1. klayout_em_export's thermal export (headless CLI) of the PDK pcell in layout/npn13G2_Nx<N>.gds, over a
      1 mm x 1 mm region centred on the device: heat source on HEAT_TRANSISTOR (the PDK's HeatTrans shapes), emitter
-     windows on EMITTER_CONTACT, region outline on layer 201  ->  layout/thermal_Nx<N>.gds, _thermalmap.json
+     windows on Cont, region outline on layer 201  ->  layout/thermal_Nx<N>.gds, _thermalmap.json
   2. the test case settings (as setupThermal would save them): power, backside at 298 K over the whole region
      outline, 750 um substrate, mesh
   3. the model folder models/Nx<N>/<model>/ (testcase_tools.write_model): copies of the layout and its thermal map,
