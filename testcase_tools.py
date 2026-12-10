@@ -71,11 +71,13 @@ def result_vtu(testcase_dir, device, model):
                         "thermal_results_t0001.vtu")
 
 
-def export_thermal(gds, cell, stackup, out, region_size=1000.0, box=None):
+def export_thermal(gds, cell, stackup, out, region_size=1000.0, box=None, lvsdb=None, resistors=True):
     """klayout_em_export's thermal export (headless CLI) of cell in gds over a square region of region_size um,
     centred on the cell, or over box (x1, y1, x2, y2) in um if given: heat source per device on its own layer (202,
     203, ...), region outline on 201. Writes out (.gds), its _thermalmap.json and a .tsimcfg next to it; returns the
-    CLI's result (keys gds, tsimcfg, report, ...). Needs KLayout with klayout_em_export and PDK_ROOT (tools_env)."""
+    CLI's result (keys gds, tsimcfg, report, ...). lvsdb: the database of a KLayout LVS run of the layout, for the
+    schematic's instance names. resistors=False leaves the resistors out (no heat source, no polysilicon; needs a
+    klayout_em_export with that option). Needs KLayout with klayout_em_export and PDK_ROOT (tools_env)."""
     import subprocess
     import sys
     import tools_env
@@ -89,6 +91,10 @@ def export_thermal(gds, cell, stackup, out, region_size=1000.0, box=None):
     request = {"command": "export_thermal", "gds": os.path.abspath(gds), "cell": cell,
                "stackup": os.path.abspath(stackup), "pdk": tools_env.pdk_sg13g2(),
                "box": [round(v, 3) for v in box], "out": os.path.abspath(out)}
+    if lvsdb:
+        request["lvsdb"] = os.path.abspath(lvsdb)
+    if not resistors:
+        request["resistors"] = False
     run = subprocess.run([sys.executable, tools_env.em_cli()], input=json.dumps(request), capture_output=True,
                          text=True)
     result = json.loads(run.stdout)

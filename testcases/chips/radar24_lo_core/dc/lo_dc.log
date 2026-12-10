@@ -1,0 +1,138 @@
+[INFO] Final PATH variable: /headless/.local/bin:/foss/tools/bin:/foss/tools/sak:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/foss/tools/kactus2:/foss/tools/klayout:/foss/tools/osic-multitool
+[INFO] Final PYTHONPATH variable: /headless/.local/lib/python3.12/site-packages:/usr/lib/python312.zip:/usr/lib/python3.12:/usr/lib/python3.12/lib-dynload:/usr/local/lib/python3.12/dist-packages:/usr/lib/python3/dist-packages:/foss/tools/ngspyce/local/lib/python3.12/dist-packages:/foss/tools/openems/local/lib/python3.12/dist-packages:/foss/tools/pyopus/local/lib/python3.12/dist-packages:/foss/tools/yosys/share/yosys/python3:/foss/tools/klayout/pymod:/foss/tools/vacask/lib/vacask/python
+
+Note: No compatibility mode selected!
+
+
+Circuit: * lo core of the 24 ghz radar chip (nyse08/radar-chip-24ghz, lo_core/layout/lo_core_lvs.cdl) at dc; made by make_dc.py
+
+Doing analysis at TEMP = 27.000000 and TNOM = 27.000000
+
+Using SPARSE 1.3 as Direct Linear Solver
+
+No. of Data Rows : 1
+icc = 5.746868e-02
+ptotal = 1.436717e-01
+POWER Rvco_g1 rhigh w=1u l=7.0u 0
+POWER Rvco_g2 rhigh w=1u l=7.0u 0
+POWER Rvco_gb1 rhigh w=1u l=13.3u 8.22286E-05
+POWER Rvco_gb2 rhigh w=1u l=13.3u 8.22283E-05
+POWER Mbs sg13_lv_nmos w=24u ng=12 0
+POWER Rbs_1 rhigh w=1u l=14.0u 0
+POWER Rbs_2 rhigh w=1u l=14.0u 0
+POWER Rbs_g rhigh w=1u l=14.0u 0
+POWER Qvco_6 npn13G2 Nx=4 0.00363401
+POWER Qvco_7 npn13G2 Nx=4 0.00363401
+POWER Rvco_b6 rppd w=1u l=7.47u 2.07127E-09
+POWER Rvco_b7 rppd w=1u l=7.47u 2.07127E-09
+POWER Rvco_bb1 rppd w=1u l=15.21u 0.000247504
+POWER Rvco_bb2 rppd w=1u l=22.95u 0.000377348
+POWER Rvco_tail rppd w=2u l=1.03u 0.00265305
+POWER Qef_1 npn13G2 Nx=2 0.00203414
+POWER Qef_2 npn13G2 Nx=2 0.00203414
+POWER Ref_1 rppd w=2u l=5.15u 0.00371341
+POWER Ref_2 rppd w=2u l=5.15u 0.00371341
+POWER RPRX_v1 rppd w=1u l=17.53u 0.000281982
+POWER RPRX_v2 rppd w=1u l=20.63u 0.000342909
+POWER RPRX_b1 rppd w=1u l=19.08u 2.39972E-08
+POWER RPRX_b2 rppd w=1u l=19.08u 2.39972E-08
+POWER QPRX_a npn13G2 Nx=2 0.00480647
+POWER QPRX_b npn13G2 Nx=2 0.00480647
+POWER RPRX_t rppd w=2u l=0.53u 0.00238809
+POWER RPRX_d1 rppd w=2u l=2.83u 0
+POWER RPRX_d2 rppd w=2u l=2.83u 0
+POWER Rbl_r1 rhigh w=1u l=14.0u 0
+POWER Rbl_r2 rhigh w=1u l=14.0u 0
+POWER RPTX_v1 rppd w=1u l=17.53u 0.000281087
+POWER RPTX_v2 rppd w=1u l=20.63u 0.000343821
+POWER RPTX_b1 rppd w=1u l=19.08u 3.26343E-08
+POWER RPTX_b2 rppd w=1u l=19.08u 3.26343E-08
+POWER QPTX_a npn13G2 Nx=2 0.00281513
+POWER QPTX_b npn13G2 Nx=2 0.00281513
+POWER RPTX_t rppd w=2u l=1.15u 0.00149128
+POWER RPTX_d1 rppd w=2u l=2.83u 0
+POWER RPTX_d2 rppd w=2u l=2.83u 0
+POWER Rbl_t1 rhigh w=1u l=14.0u 0
+POWER Rbl_t2 rhigh w=1u l=14.0u 0
+POWER RDDV_v1 rppd w=1u l=17.53u 0.000297432
+POWER RDDV_v2 rppd w=1u l=20.63u 0.00032757
+POWER RDDV_b1 rppd w=1u l=19.08u 8.02318E-08
+POWER RDDV_b2 rppd w=1u l=19.08u 8.02318E-08
+POWER QDDV_a npn13G2 Nx=2 0.00436395
+POWER QDDV_b npn13G2 Nx=2 0.00436395
+POWER RDDV_t rppd w=4u l=1.0u 0.00222099
+POWER RDDV_d1 rppd w=2u l=0.89u 0.00101
+POWER RDDV_d2 rppd w=2u l=0.89u 0.00101
+POWER Rdiv_ref rppd w=1u l=9.5u 0.00087859
+POWER Qdiv_br npn13G2 Nx=1 0.000458208
+POWER Rdiv_ebr rppd w=2u l=2.05u 8.78034E-05
+POWER Rdiv_k1 rppd w=1u l=15.21u 0.00029353
+POWER Rdiv_k2 rppd w=1u l=22.95u 0.000334231
+POWER Rdiv_ck1 rppd w=1u l=7.47u 2.58561E-07
+POWER Rdiv_ck2 rppd w=1u l=7.47u 2.58561E-07
+POWER RDM1_lp rppd w=4u l=1.11u 0.000520194
+POWER RDM1_ln rppd w=4u l=1.11u 0.000520194
+POWER QDM1_d1 npn13G2 Nx=1 0.00107042
+POWER QDM1_d2 npn13G2 Nx=1 0.00107042
+POWER QDM1_h1 npn13G2 Nx=1 0.00107042
+POWER QDM1_h2 npn13G2 Nx=1 0.00107042
+POWER QDM1_c1 npn13G2 Nx=1 0.00227453
+POWER QDM1_c2 npn13G2 Nx=1 0.00227453
+POWER QDM1_t npn13G2 Nx=9 0.00142757
+POWER RDM1_e rppd w=8u l=0.75u 0.00077507
+POWER RDS1_lp rppd w=4u l=1.11u 0.000520194
+POWER RDS1_ln rppd w=4u l=1.11u 0.000520194
+POWER QDS1_d1 npn13G2 Nx=1 0.00107042
+POWER QDS1_d2 npn13G2 Nx=1 0.00107042
+POWER QDS1_h1 npn13G2 Nx=1 0.00107042
+POWER QDS1_h2 npn13G2 Nx=1 0.00107042
+POWER QDS1_c1 npn13G2 Nx=1 0.00227453
+POWER QDS1_c2 npn13G2 Nx=1 0.00227453
+POWER QDS1_t npn13G2 Nx=9 0.00142757
+POWER RDS1_e rppd w=8u l=0.75u 0.00077507
+POWER Rdiv_b1 rppd w=1u l=19.08u 1.83924E-07
+POWER Rdiv_b2 rppd w=1u l=19.08u 1.83924E-07
+POWER RDM2_lp rppd w=2u l=0.76u 0.000338278
+POWER RDM2_ln rppd w=2u l=0.76u 0.000338278
+POWER QDM2_d1 npn13G2 Nx=1 0.000688948
+POWER QDM2_d2 npn13G2 Nx=1 0.000688948
+POWER QDM2_h1 npn13G2 Nx=1 0.000688948
+POWER QDM2_h2 npn13G2 Nx=1 0.000688948
+POWER QDM2_c1 npn13G2 Nx=1 0.00150183
+POWER QDM2_c2 npn13G2 Nx=1 0.00150183
+POWER QDM2_t npn13G2 Nx=6 0.00102229
+POWER RDM2_e rppd w=8u l=1.28u 0.000513321
+POWER RDS2_lp rppd w=2u l=0.76u 0.000338278
+POWER RDS2_ln rppd w=2u l=0.76u 0.000338278
+POWER QDS2_d1 npn13G2 Nx=1 0.000688948
+POWER QDS2_d2 npn13G2 Nx=1 0.000688948
+POWER QDS2_h1 npn13G2 Nx=1 0.000688948
+POWER QDS2_h2 npn13G2 Nx=1 0.000688948
+POWER QDS2_c1 npn13G2 Nx=1 0.00150183
+POWER QDS2_c2 npn13G2 Nx=1 0.00150183
+POWER QDS2_t npn13G2 Nx=6 0.00102229
+POWER RDS2_e rppd w=8u l=1.28u 0.000513321
+POWER Rdiv_o1 rppd w=1u l=9.5u 0.000185405
+POWER Rdiv_o2 rhigh w=1u l=5.53u 0.00041237
+POWER Rdiv_bo1 rppd w=1u l=19.08u 2.40431E-06
+POWER Rdiv_bo2 rppd w=1u l=19.08u 2.40431E-06
+POWER Qdiv_o1 npn13G2 Nx=4 0.011351
+POWER Qdiv_o2 npn13G2 Nx=4 0.011351
+POWER Qdiv_to1 npn13G2 Nx=10 0.00578761
+POWER Qdiv_to2 npn13G2 Nx=10 0.00578761
+POWER Rdiv_eo1 rppd w=16u l=0.68u 0.00123964
+POWER Rdiv_eo2 rppd w=16u l=0.68u 0.00123964
+POWER Rdiv_t1 rppd w=10u l=1.66u 0.00399824
+POWER Rdiv_t2 rppd w=10u l=1.66u 0.00399824
+psum = 1.436717e-01
+v(vcop) = 2.500000e+00
+v(vcon) = 2.500000e+00
+v(efp) = 1.615213e+00
+v(div_vbt) = 1.010454e+00
+v(m1q) = 2.284175e+00
+v(m1qb) = 2.284175e+00
+v(s2q) = 2.287483e+00
+v(s2qb) = 2.287483e+00
+v(pllp) = 2.052272e+00
+v(plln) = 2.052272e+00
+Note: Simulation executed from .control section 

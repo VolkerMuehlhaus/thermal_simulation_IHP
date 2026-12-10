@@ -1,0 +1,513 @@
+* LO core of the 24 GHz radar chip (nySe08/radar-chip-24ghz, lo_core/layout/lo_core_lvs.cdl) at DC; made by make_dc.py
+.lib /foss/pdks/ihp-sg13g2/libs.tech/ngspice/models/cornerHBT.lib hbt_typ
+.lib /foss/pdks/ihp-sg13g2/libs.tech/ngspice/models/cornerRES.lib res_typ
+.lib /foss/pdks/ihp-sg13g2/libs.tech/ngspice/models/cornerMOSlv.lib mos_tt
+.temp 27
+Vcc vcc 0 2.5
+Vtune vtune 0 1.25
+Vbsel bsel 0 0.0
+VLvcoa vcc vcop 0
+VLvcob vcc vcon 0
+Vi_Rvco_g1 vco_vgb Rvco_g1_a 0
+XRvco_g1 Rvco_g1_a vco_g1 0 rhigh w=1u l=7.0u
+Vi_Rvco_g2 vco_vgb Rvco_g2_a 0
+XRvco_g2 Rvco_g2_a vco_g2 0 rhigh w=1u l=7.0u
+Vi_Rvco_gb1 vcc Rvco_gb1_a 0
+XRvco_gb1 Rvco_gb1_a vco_vgb 0 rhigh w=1u l=13.3u
+Vi_Rvco_gb2 vco_vgb Rvco_gb2_a 0
+XRvco_gb2 Rvco_gb2_a 0 0 rhigh w=1u l=13.3u
+Vd_Mbs bs_s1 Mbs_d 0
+XMbs Mbs_d bs_g bs_s2 0 sg13_lv_nmos w=24u l=0.13u ng=12
+Vi_Rbs_1 bs_s1 Rbs_1_a 0
+XRbs_1 Rbs_1_a 0 0 rhigh w=1u l=14.0u
+Vi_Rbs_2 bs_s2 Rbs_2_a 0
+XRbs_2 Rbs_2_a 0 0 rhigh w=1u l=14.0u
+Vi_Rbs_g bsel Rbs_g_a 0
+XRbs_g Rbs_g_a bs_g 0 rhigh w=1u l=14.0u
+Vc_Qvco_6 vcop Qvco_6_c 0
+Vb_Qvco_6 vco_b6 Qvco_6_b 0
+XQvco_6 Qvco_6_c Qvco_6_b vco_tail 0 npn13G2 Nx=4
+Vc_Qvco_7 vcon Qvco_7_c 0
+Vb_Qvco_7 vco_b7 Qvco_7_b 0
+XQvco_7 Qvco_7_c Qvco_7_b vco_tail 0 npn13G2 Nx=4
+Vi_Rvco_b6 vco_vbb Rvco_b6_a 0
+XRvco_b6 Rvco_b6_a vco_b6 0 rppd w=1u l=7.47u
+Vi_Rvco_b7 vco_vbb Rvco_b7_a 0
+XRvco_b7 Rvco_b7_a vco_b7 0 rppd w=1u l=7.47u
+Vi_Rvco_bb1 vcc Rvco_bb1_a 0
+XRvco_bb1 Rvco_bb1_a vco_vbb 0 rppd w=1u l=15.21u
+Vi_Rvco_bb2 vco_vbb Rvco_bb2_a 0
+XRvco_bb2 Rvco_bb2_a 0 0 rppd w=1u l=22.95u
+Vi_Rvco_tail vco_tail Rvco_tail_a 0
+XRvco_tail Rvco_tail_a 0 0 rppd w=2u l=1.03u
+Vc_Qef_1 vcc Qef_1_c 0
+Vb_Qef_1 vcop Qef_1_b 0
+XQef_1 Qef_1_c Qef_1_b efp 0 npn13G2 Nx=2
+Vc_Qef_2 vcc Qef_2_c 0
+Vb_Qef_2 vcon Qef_2_b 0
+XQef_2 Qef_2_c Qef_2_b efn 0 npn13G2 Nx=2
+Vi_Ref_1 efp Ref_1_a 0
+XRef_1 Ref_1_a 0 0 rppd w=2u l=5.15u
+Vi_Ref_2 efn Ref_2_a 0
+XRef_2 Ref_2_a 0 0 rppd w=2u l=5.15u
+Vi_RPRX_v1 vcc RPRX_v1_a 0
+XRPRX_v1 RPRX_v1_a prx_vbd 0 rppd w=1u l=17.53u
+Vi_RPRX_v2 prx_vbd RPRX_v2_a 0
+XRPRX_v2 RPRX_v2_a 0 0 rppd w=1u l=20.63u
+Vi_RPRX_b1 prx_vbd RPRX_b1_a 0
+XRPRX_b1 RPRX_b1_a prx_b1 0 rppd w=1u l=19.08u
+Vi_RPRX_b2 prx_vbd RPRX_b2_a 0
+XRPRX_b2 RPRX_b2_a prx_b2 0 rppd w=1u l=19.08u
+Vc_QPRX_a prx_dp QPRX_a_c 0
+Vb_QPRX_a prx_b1 QPRX_a_b 0
+XQPRX_a QPRX_a_c QPRX_a_b prx_t 0 npn13G2 Nx=2
+Vc_QPRX_b prx_dn QPRX_b_c 0
+Vb_QPRX_b prx_b2 QPRX_b_b 0
+XQPRX_b QPRX_b_c QPRX_b_b prx_t 0 npn13G2 Nx=2
+Vi_RPRX_t prx_t RPRX_t_a 0
+XRPRX_t RPRX_t_a 0 0 rppd w=2u l=0.53u
+VLPRXa vcc prx_dn 0
+VLPRXb vcc prx_dp 0
+Vi_RPRX_d1 vcc RPRX_d1_a 0
+XRPRX_d1 RPRX_d1_a prx_dp 0 rppd w=2u l=2.83u
+Vi_RPRX_d2 vcc RPRX_d2_a 0
+XRPRX_d2 RPRX_d2_a prx_dn 0 rppd w=2u l=2.83u
+Vi_Rbl_r1 rxlop Rbl_r1_a 0
+XRbl_r1 Rbl_r1_a 0 0 rhigh w=1u l=14.0u
+Vi_Rbl_r2 rxlon Rbl_r2_a 0
+XRbl_r2 Rbl_r2_a 0 0 rhigh w=1u l=14.0u
+Vi_RPTX_v1 vcc RPTX_v1_a 0
+XRPTX_v1 RPTX_v1_a ptx_vbd 0 rppd w=1u l=17.53u
+Vi_RPTX_v2 ptx_vbd RPTX_v2_a 0
+XRPTX_v2 RPTX_v2_a 0 0 rppd w=1u l=20.63u
+Vi_RPTX_b1 ptx_vbd RPTX_b1_a 0
+XRPTX_b1 RPTX_b1_a ptx_b1 0 rppd w=1u l=19.08u
+Vi_RPTX_b2 ptx_vbd RPTX_b2_a 0
+XRPTX_b2 RPTX_b2_a ptx_b2 0 rppd w=1u l=19.08u
+Vc_QPTX_a ptx_dp QPTX_a_c 0
+Vb_QPTX_a ptx_b1 QPTX_a_b 0
+XQPTX_a QPTX_a_c QPTX_a_b ptx_t 0 npn13G2 Nx=2
+Vc_QPTX_b ptx_dn QPTX_b_c 0
+Vb_QPTX_b ptx_b2 QPTX_b_b 0
+XQPTX_b QPTX_b_c QPTX_b_b ptx_t 0 npn13G2 Nx=2
+Vi_RPTX_t ptx_t RPTX_t_a 0
+XRPTX_t RPTX_t_a 0 0 rppd w=2u l=1.15u
+VLPTXa vcc ptx_dp 0
+VLPTXb vcc ptx_dn 0
+Vi_RPTX_d1 vcc RPTX_d1_a 0
+XRPTX_d1 RPTX_d1_a ptx_dp 0 rppd w=2u l=2.83u
+Vi_RPTX_d2 vcc RPTX_d2_a 0
+XRPTX_d2 RPTX_d2_a ptx_dn 0 rppd w=2u l=2.83u
+Vi_Rbl_t1 txlop Rbl_t1_a 0
+XRbl_t1 Rbl_t1_a 0 0 rhigh w=1u l=14.0u
+Vi_Rbl_t2 txlon Rbl_t2_a 0
+XRbl_t2 Rbl_t2_a 0 0 rhigh w=1u l=14.0u
+Vi_RDDV_v1 vcc RDDV_v1_a 0
+XRDDV_v1 RDDV_v1_a ddv_vbd 0 rppd w=1u l=17.53u
+Vi_RDDV_v2 ddv_vbd RDDV_v2_a 0
+XRDDV_v2 RDDV_v2_a 0 0 rppd w=1u l=20.63u
+Vi_RDDV_b1 ddv_vbd RDDV_b1_a 0
+XRDDV_b1 RDDV_b1_a ddv_b1 0 rppd w=1u l=19.08u
+Vi_RDDV_b2 ddv_vbd RDDV_b2_a 0
+XRDDV_b2 RDDV_b2_a ddv_b2 0 rppd w=1u l=19.08u
+Vc_QDDV_a ddv_dp QDDV_a_c 0
+Vb_QDDV_a ddv_b1 QDDV_a_b 0
+XQDDV_a QDDV_a_c QDDV_a_b ddv_t 0 npn13G2 Nx=2
+Vc_QDDV_b ddv_dn QDDV_b_c 0
+Vb_QDDV_b ddv_b2 QDDV_b_b 0
+XQDDV_b QDDV_b_c QDDV_b_b ddv_t 0 npn13G2 Nx=2
+Vi_RDDV_t ddv_t RDDV_t_a 0
+XRDDV_t RDDV_t_a 0 0 rppd w=4u l=1.0u
+Vi_RDDV_d1 vcc RDDV_d1_a 0
+XRDDV_d1 RDDV_d1_a ddv_dp 0 rppd w=2u l=0.89u
+Vi_RDDV_d2 vcc RDDV_d2_a 0
+XRDDV_d2 RDDV_d2_a ddv_dn 0 rppd w=2u l=0.89u
+Vi_Rdiv_ref vcc Rdiv_ref_a 0
+XRdiv_ref Rdiv_ref_a div_vbt 0 rppd w=1u l=9.5u
+Vc_Qdiv_br div_vbt Qdiv_br_c 0
+Vb_Qdiv_br div_vbt Qdiv_br_b 0
+XQdiv_br Qdiv_br_c Qdiv_br_b div_ebr 0 npn13G2 Nx=1
+Vi_Rdiv_ebr div_ebr Rdiv_ebr_a 0
+XRdiv_ebr Rdiv_ebr_a 0 0 rppd w=2u l=2.05u
+Vi_Rdiv_k1 vcc Rdiv_k1_a 0
+XRdiv_k1 Rdiv_k1_a div_vck 0 rppd w=1u l=15.21u
+Vi_Rdiv_k2 div_vck Rdiv_k2_a 0
+XRdiv_k2 Rdiv_k2_a 0 0 rppd w=1u l=22.95u
+Vi_Rdiv_ck1 div_vck Rdiv_ck1_a 0
+XRdiv_ck1 Rdiv_ck1_a div_ckp 0 rppd w=1u l=7.47u
+Vi_Rdiv_ck2 div_vck Rdiv_ck2_a 0
+XRdiv_ck2 Rdiv_ck2_a div_ckn 0 rppd w=1u l=7.47u
+Vi_RDM1_lp vcc RDM1_lp_a 0
+XRDM1_lp RDM1_lp_a m1q 0 rppd w=4u l=1.11u
+Vi_RDM1_ln vcc RDM1_ln_a 0
+XRDM1_ln RDM1_ln_a m1qb 0 rppd w=4u l=1.11u
+Vc_QDM1_d1 m1qb QDM1_d1_c 0
+Vb_QDM1_d1 s1qb QDM1_d1_b 0
+XQDM1_d1 QDM1_d1_c QDM1_d1_b dm1_ed 0 npn13G2 Nx=1
+Vc_QDM1_d2 m1q QDM1_d2_c 0
+Vb_QDM1_d2 s1q QDM1_d2_b 0
+XQDM1_d2 QDM1_d2_c QDM1_d2_b dm1_ed 0 npn13G2 Nx=1
+Vc_QDM1_h1 m1qb QDM1_h1_c 0
+Vb_QDM1_h1 m1q QDM1_h1_b 0
+XQDM1_h1 QDM1_h1_c QDM1_h1_b dm1_eh 0 npn13G2 Nx=1
+Vc_QDM1_h2 m1q QDM1_h2_c 0
+Vb_QDM1_h2 m1qb QDM1_h2_b 0
+XQDM1_h2 QDM1_h2_c QDM1_h2_b dm1_eh 0 npn13G2 Nx=1
+Vc_QDM1_c1 dm1_ed QDM1_c1_c 0
+Vb_QDM1_c1 div_ckp QDM1_c1_b 0
+XQDM1_c1 QDM1_c1_c QDM1_c1_b dm1_et 0 npn13G2 Nx=1
+Vc_QDM1_c2 dm1_eh QDM1_c2_c 0
+Vb_QDM1_c2 div_ckn QDM1_c2_b 0
+XQDM1_c2 QDM1_c2_c QDM1_c2_b dm1_et 0 npn13G2 Nx=1
+Vc_QDM1_t dm1_et QDM1_t_c 0
+Vb_QDM1_t div_vbt QDM1_t_b 0
+XQDM1_t QDM1_t_c QDM1_t_b dm1_etr 0 npn13G2 Nx=9
+Vi_RDM1_e dm1_etr RDM1_e_a 0
+XRDM1_e RDM1_e_a 0 0 rppd w=8u l=0.75u
+Vi_RDS1_lp vcc RDS1_lp_a 0
+XRDS1_lp RDS1_lp_a s1q 0 rppd w=4u l=1.11u
+Vi_RDS1_ln vcc RDS1_ln_a 0
+XRDS1_ln RDS1_ln_a s1qb 0 rppd w=4u l=1.11u
+Vc_QDS1_d1 s1qb QDS1_d1_c 0
+Vb_QDS1_d1 m1q QDS1_d1_b 0
+XQDS1_d1 QDS1_d1_c QDS1_d1_b ds1_ed 0 npn13G2 Nx=1
+Vc_QDS1_d2 s1q QDS1_d2_c 0
+Vb_QDS1_d2 m1qb QDS1_d2_b 0
+XQDS1_d2 QDS1_d2_c QDS1_d2_b ds1_ed 0 npn13G2 Nx=1
+Vc_QDS1_h1 s1qb QDS1_h1_c 0
+Vb_QDS1_h1 s1q QDS1_h1_b 0
+XQDS1_h1 QDS1_h1_c QDS1_h1_b ds1_eh 0 npn13G2 Nx=1
+Vc_QDS1_h2 s1q QDS1_h2_c 0
+Vb_QDS1_h2 s1qb QDS1_h2_b 0
+XQDS1_h2 QDS1_h2_c QDS1_h2_b ds1_eh 0 npn13G2 Nx=1
+Vc_QDS1_c1 ds1_ed QDS1_c1_c 0
+Vb_QDS1_c1 div_ckn QDS1_c1_b 0
+XQDS1_c1 QDS1_c1_c QDS1_c1_b ds1_et 0 npn13G2 Nx=1
+Vc_QDS1_c2 ds1_eh QDS1_c2_c 0
+Vb_QDS1_c2 div_ckp QDS1_c2_b 0
+XQDS1_c2 QDS1_c2_c QDS1_c2_b ds1_et 0 npn13G2 Nx=1
+Vc_QDS1_t ds1_et QDS1_t_c 0
+Vb_QDS1_t div_vbt QDS1_t_b 0
+XQDS1_t QDS1_t_c QDS1_t_b ds1_etr 0 npn13G2 Nx=9
+Vi_RDS1_e ds1_etr RDS1_e_a 0
+XRDS1_e RDS1_e_a 0 0 rppd w=8u l=0.75u
+Vi_Rdiv_b1 div_vck Rdiv_b1_a 0
+XRdiv_b1 Rdiv_b1_a c2p 0 rppd w=1u l=19.08u
+Vi_Rdiv_b2 div_vck Rdiv_b2_a 0
+XRdiv_b2 Rdiv_b2_a c2n 0 rppd w=1u l=19.08u
+Vi_RDM2_lp vcc RDM2_lp_a 0
+XRDM2_lp RDM2_lp_a m2q 0 rppd w=2u l=0.76u
+Vi_RDM2_ln vcc RDM2_ln_a 0
+XRDM2_ln RDM2_ln_a m2qb 0 rppd w=2u l=0.76u
+Vc_QDM2_d1 m2qb QDM2_d1_c 0
+Vb_QDM2_d1 s2qb QDM2_d1_b 0
+XQDM2_d1 QDM2_d1_c QDM2_d1_b dm2_ed 0 npn13G2 Nx=1
+Vc_QDM2_d2 m2q QDM2_d2_c 0
+Vb_QDM2_d2 s2q QDM2_d2_b 0
+XQDM2_d2 QDM2_d2_c QDM2_d2_b dm2_ed 0 npn13G2 Nx=1
+Vc_QDM2_h1 m2qb QDM2_h1_c 0
+Vb_QDM2_h1 m2q QDM2_h1_b 0
+XQDM2_h1 QDM2_h1_c QDM2_h1_b dm2_eh 0 npn13G2 Nx=1
+Vc_QDM2_h2 m2q QDM2_h2_c 0
+Vb_QDM2_h2 m2qb QDM2_h2_b 0
+XQDM2_h2 QDM2_h2_c QDM2_h2_b dm2_eh 0 npn13G2 Nx=1
+Vc_QDM2_c1 dm2_ed QDM2_c1_c 0
+Vb_QDM2_c1 c2p QDM2_c1_b 0
+XQDM2_c1 QDM2_c1_c QDM2_c1_b dm2_et 0 npn13G2 Nx=1
+Vc_QDM2_c2 dm2_eh QDM2_c2_c 0
+Vb_QDM2_c2 c2n QDM2_c2_b 0
+XQDM2_c2 QDM2_c2_c QDM2_c2_b dm2_et 0 npn13G2 Nx=1
+Vc_QDM2_t dm2_et QDM2_t_c 0
+Vb_QDM2_t div_vbt QDM2_t_b 0
+XQDM2_t QDM2_t_c QDM2_t_b dm2_etr 0 npn13G2 Nx=6
+Vi_RDM2_e dm2_etr RDM2_e_a 0
+XRDM2_e RDM2_e_a 0 0 rppd w=8u l=1.28u
+Vi_RDS2_lp vcc RDS2_lp_a 0
+XRDS2_lp RDS2_lp_a s2q 0 rppd w=2u l=0.76u
+Vi_RDS2_ln vcc RDS2_ln_a 0
+XRDS2_ln RDS2_ln_a s2qb 0 rppd w=2u l=0.76u
+Vc_QDS2_d1 s2qb QDS2_d1_c 0
+Vb_QDS2_d1 m2q QDS2_d1_b 0
+XQDS2_d1 QDS2_d1_c QDS2_d1_b ds2_ed 0 npn13G2 Nx=1
+Vc_QDS2_d2 s2q QDS2_d2_c 0
+Vb_QDS2_d2 m2qb QDS2_d2_b 0
+XQDS2_d2 QDS2_d2_c QDS2_d2_b ds2_ed 0 npn13G2 Nx=1
+Vc_QDS2_h1 s2qb QDS2_h1_c 0
+Vb_QDS2_h1 s2q QDS2_h1_b 0
+XQDS2_h1 QDS2_h1_c QDS2_h1_b ds2_eh 0 npn13G2 Nx=1
+Vc_QDS2_h2 s2q QDS2_h2_c 0
+Vb_QDS2_h2 s2qb QDS2_h2_b 0
+XQDS2_h2 QDS2_h2_c QDS2_h2_b ds2_eh 0 npn13G2 Nx=1
+Vc_QDS2_c1 ds2_ed QDS2_c1_c 0
+Vb_QDS2_c1 c2n QDS2_c1_b 0
+XQDS2_c1 QDS2_c1_c QDS2_c1_b ds2_et 0 npn13G2 Nx=1
+Vc_QDS2_c2 ds2_eh QDS2_c2_c 0
+Vb_QDS2_c2 c2p QDS2_c2_b 0
+XQDS2_c2 QDS2_c2_c QDS2_c2_b ds2_et 0 npn13G2 Nx=1
+Vc_QDS2_t ds2_et QDS2_t_c 0
+Vb_QDS2_t div_vbt QDS2_t_b 0
+XQDS2_t QDS2_t_c QDS2_t_b ds2_etr 0 npn13G2 Nx=6
+Vi_RDS2_e ds2_etr RDS2_e_a 0
+XRDS2_e RDS2_e_a 0 0 rppd w=8u l=1.28u
+Vi_Rdiv_o1 vcc Rdiv_o1_a 0
+XRdiv_o1 Rdiv_o1_a div_vbo 0 rppd w=1u l=9.5u
+Vi_Rdiv_o2 div_vbo Rdiv_o2_a 0
+XRdiv_o2 Rdiv_o2_a 0 0 rhigh w=1u l=5.53u
+Vi_Rdiv_bo1 div_vbo Rdiv_bo1_a 0
+XRdiv_bo1 Rdiv_bo1_a div_o1 0 rppd w=1u l=19.08u
+Vi_Rdiv_bo2 div_vbo Rdiv_bo2_a 0
+XRdiv_bo2 Rdiv_bo2_a div_o2 0 rppd w=1u l=19.08u
+Vc_Qdiv_o1 plln Qdiv_o1_c 0
+Vb_Qdiv_o1 div_o1 Qdiv_o1_b 0
+XQdiv_o1 Qdiv_o1_c Qdiv_o1_b div_eo 0 npn13G2 Nx=4
+Vc_Qdiv_o2 pllp Qdiv_o2_c 0
+Vb_Qdiv_o2 div_o2 Qdiv_o2_b 0
+XQdiv_o2 Qdiv_o2_c Qdiv_o2_b div_eo 0 npn13G2 Nx=4
+Vc_Qdiv_to1 div_eo Qdiv_to1_c 0
+Vb_Qdiv_to1 div_vbt Qdiv_to1_b 0
+XQdiv_to1 Qdiv_to1_c Qdiv_to1_b div_eto1 0 npn13G2 Nx=10
+Vc_Qdiv_to2 div_eo Qdiv_to2_c 0
+Vb_Qdiv_to2 div_vbt Qdiv_to2_b 0
+XQdiv_to2 Qdiv_to2_c Qdiv_to2_b div_eto2 0 npn13G2 Nx=10
+Vi_Rdiv_eo1 div_eto1 Rdiv_eo1_a 0
+XRdiv_eo1 Rdiv_eo1_a 0 0 rppd w=16u l=0.68u
+Vi_Rdiv_eo2 div_eto2 Rdiv_eo2_a 0
+XRdiv_eo2 Rdiv_eo2_a 0 0 rppd w=16u l=0.68u
+Vi_Rdiv_t1 vcc Rdiv_t1_a 0
+XRdiv_t1 Rdiv_t1_a pllp 0 rppd w=10u l=1.66u
+Vi_Rdiv_t2 vcc Rdiv_t2_a 0
+XRdiv_t2 Rdiv_t2_a plln 0 rppd w=10u l=1.66u
+.control
+pre_osdi /foss/pdks/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi
+op
+let icc = -i(vcc)
+print icc
+let ptotal = 2.5*icc
+print ptotal
+let p_Rvco_g1 = i(vi_Rvco_g1)*(v(vco_vgb)-v(vco_g1))
+let p_Rvco_g2 = i(vi_Rvco_g2)*(v(vco_vgb)-v(vco_g2))
+let p_Rvco_gb1 = i(vi_Rvco_gb1)*(v(vcc)-v(vco_vgb))
+let p_Rvco_gb2 = i(vi_Rvco_gb2)*(v(vco_vgb)-0)
+let p_Mbs = i(vd_Mbs)*(v(bs_s1)-v(bs_s2))
+let p_Rbs_1 = i(vi_Rbs_1)*(v(bs_s1)-0)
+let p_Rbs_2 = i(vi_Rbs_2)*(v(bs_s2)-0)
+let p_Rbs_g = i(vi_Rbs_g)*(v(bsel)-v(bs_g))
+let p_Qvco_6 = i(vc_Qvco_6)*(v(vcop)-v(vco_tail)) + i(vb_Qvco_6)*(v(vco_b6)-v(vco_tail))
+let p_Qvco_7 = i(vc_Qvco_7)*(v(vcon)-v(vco_tail)) + i(vb_Qvco_7)*(v(vco_b7)-v(vco_tail))
+let p_Rvco_b6 = i(vi_Rvco_b6)*(v(vco_vbb)-v(vco_b6))
+let p_Rvco_b7 = i(vi_Rvco_b7)*(v(vco_vbb)-v(vco_b7))
+let p_Rvco_bb1 = i(vi_Rvco_bb1)*(v(vcc)-v(vco_vbb))
+let p_Rvco_bb2 = i(vi_Rvco_bb2)*(v(vco_vbb)-0)
+let p_Rvco_tail = i(vi_Rvco_tail)*(v(vco_tail)-0)
+let p_Qef_1 = i(vc_Qef_1)*(v(vcc)-v(efp)) + i(vb_Qef_1)*(v(vcop)-v(efp))
+let p_Qef_2 = i(vc_Qef_2)*(v(vcc)-v(efn)) + i(vb_Qef_2)*(v(vcon)-v(efn))
+let p_Ref_1 = i(vi_Ref_1)*(v(efp)-0)
+let p_Ref_2 = i(vi_Ref_2)*(v(efn)-0)
+let p_RPRX_v1 = i(vi_RPRX_v1)*(v(vcc)-v(prx_vbd))
+let p_RPRX_v2 = i(vi_RPRX_v2)*(v(prx_vbd)-0)
+let p_RPRX_b1 = i(vi_RPRX_b1)*(v(prx_vbd)-v(prx_b1))
+let p_RPRX_b2 = i(vi_RPRX_b2)*(v(prx_vbd)-v(prx_b2))
+let p_QPRX_a = i(vc_QPRX_a)*(v(prx_dp)-v(prx_t)) + i(vb_QPRX_a)*(v(prx_b1)-v(prx_t))
+let p_QPRX_b = i(vc_QPRX_b)*(v(prx_dn)-v(prx_t)) + i(vb_QPRX_b)*(v(prx_b2)-v(prx_t))
+let p_RPRX_t = i(vi_RPRX_t)*(v(prx_t)-0)
+let p_RPRX_d1 = i(vi_RPRX_d1)*(v(vcc)-v(prx_dp))
+let p_RPRX_d2 = i(vi_RPRX_d2)*(v(vcc)-v(prx_dn))
+let p_Rbl_r1 = i(vi_Rbl_r1)*(v(rxlop)-0)
+let p_Rbl_r2 = i(vi_Rbl_r2)*(v(rxlon)-0)
+let p_RPTX_v1 = i(vi_RPTX_v1)*(v(vcc)-v(ptx_vbd))
+let p_RPTX_v2 = i(vi_RPTX_v2)*(v(ptx_vbd)-0)
+let p_RPTX_b1 = i(vi_RPTX_b1)*(v(ptx_vbd)-v(ptx_b1))
+let p_RPTX_b2 = i(vi_RPTX_b2)*(v(ptx_vbd)-v(ptx_b2))
+let p_QPTX_a = i(vc_QPTX_a)*(v(ptx_dp)-v(ptx_t)) + i(vb_QPTX_a)*(v(ptx_b1)-v(ptx_t))
+let p_QPTX_b = i(vc_QPTX_b)*(v(ptx_dn)-v(ptx_t)) + i(vb_QPTX_b)*(v(ptx_b2)-v(ptx_t))
+let p_RPTX_t = i(vi_RPTX_t)*(v(ptx_t)-0)
+let p_RPTX_d1 = i(vi_RPTX_d1)*(v(vcc)-v(ptx_dp))
+let p_RPTX_d2 = i(vi_RPTX_d2)*(v(vcc)-v(ptx_dn))
+let p_Rbl_t1 = i(vi_Rbl_t1)*(v(txlop)-0)
+let p_Rbl_t2 = i(vi_Rbl_t2)*(v(txlon)-0)
+let p_RDDV_v1 = i(vi_RDDV_v1)*(v(vcc)-v(ddv_vbd))
+let p_RDDV_v2 = i(vi_RDDV_v2)*(v(ddv_vbd)-0)
+let p_RDDV_b1 = i(vi_RDDV_b1)*(v(ddv_vbd)-v(ddv_b1))
+let p_RDDV_b2 = i(vi_RDDV_b2)*(v(ddv_vbd)-v(ddv_b2))
+let p_QDDV_a = i(vc_QDDV_a)*(v(ddv_dp)-v(ddv_t)) + i(vb_QDDV_a)*(v(ddv_b1)-v(ddv_t))
+let p_QDDV_b = i(vc_QDDV_b)*(v(ddv_dn)-v(ddv_t)) + i(vb_QDDV_b)*(v(ddv_b2)-v(ddv_t))
+let p_RDDV_t = i(vi_RDDV_t)*(v(ddv_t)-0)
+let p_RDDV_d1 = i(vi_RDDV_d1)*(v(vcc)-v(ddv_dp))
+let p_RDDV_d2 = i(vi_RDDV_d2)*(v(vcc)-v(ddv_dn))
+let p_Rdiv_ref = i(vi_Rdiv_ref)*(v(vcc)-v(div_vbt))
+let p_Qdiv_br = i(vc_Qdiv_br)*(v(div_vbt)-v(div_ebr)) + i(vb_Qdiv_br)*(v(div_vbt)-v(div_ebr))
+let p_Rdiv_ebr = i(vi_Rdiv_ebr)*(v(div_ebr)-0)
+let p_Rdiv_k1 = i(vi_Rdiv_k1)*(v(vcc)-v(div_vck))
+let p_Rdiv_k2 = i(vi_Rdiv_k2)*(v(div_vck)-0)
+let p_Rdiv_ck1 = i(vi_Rdiv_ck1)*(v(div_vck)-v(div_ckp))
+let p_Rdiv_ck2 = i(vi_Rdiv_ck2)*(v(div_vck)-v(div_ckn))
+let p_RDM1_lp = i(vi_RDM1_lp)*(v(vcc)-v(m1q))
+let p_RDM1_ln = i(vi_RDM1_ln)*(v(vcc)-v(m1qb))
+let p_QDM1_d1 = i(vc_QDM1_d1)*(v(m1qb)-v(dm1_ed)) + i(vb_QDM1_d1)*(v(s1qb)-v(dm1_ed))
+let p_QDM1_d2 = i(vc_QDM1_d2)*(v(m1q)-v(dm1_ed)) + i(vb_QDM1_d2)*(v(s1q)-v(dm1_ed))
+let p_QDM1_h1 = i(vc_QDM1_h1)*(v(m1qb)-v(dm1_eh)) + i(vb_QDM1_h1)*(v(m1q)-v(dm1_eh))
+let p_QDM1_h2 = i(vc_QDM1_h2)*(v(m1q)-v(dm1_eh)) + i(vb_QDM1_h2)*(v(m1qb)-v(dm1_eh))
+let p_QDM1_c1 = i(vc_QDM1_c1)*(v(dm1_ed)-v(dm1_et)) + i(vb_QDM1_c1)*(v(div_ckp)-v(dm1_et))
+let p_QDM1_c2 = i(vc_QDM1_c2)*(v(dm1_eh)-v(dm1_et)) + i(vb_QDM1_c2)*(v(div_ckn)-v(dm1_et))
+let p_QDM1_t = i(vc_QDM1_t)*(v(dm1_et)-v(dm1_etr)) + i(vb_QDM1_t)*(v(div_vbt)-v(dm1_etr))
+let p_RDM1_e = i(vi_RDM1_e)*(v(dm1_etr)-0)
+let p_RDS1_lp = i(vi_RDS1_lp)*(v(vcc)-v(s1q))
+let p_RDS1_ln = i(vi_RDS1_ln)*(v(vcc)-v(s1qb))
+let p_QDS1_d1 = i(vc_QDS1_d1)*(v(s1qb)-v(ds1_ed)) + i(vb_QDS1_d1)*(v(m1q)-v(ds1_ed))
+let p_QDS1_d2 = i(vc_QDS1_d2)*(v(s1q)-v(ds1_ed)) + i(vb_QDS1_d2)*(v(m1qb)-v(ds1_ed))
+let p_QDS1_h1 = i(vc_QDS1_h1)*(v(s1qb)-v(ds1_eh)) + i(vb_QDS1_h1)*(v(s1q)-v(ds1_eh))
+let p_QDS1_h2 = i(vc_QDS1_h2)*(v(s1q)-v(ds1_eh)) + i(vb_QDS1_h2)*(v(s1qb)-v(ds1_eh))
+let p_QDS1_c1 = i(vc_QDS1_c1)*(v(ds1_ed)-v(ds1_et)) + i(vb_QDS1_c1)*(v(div_ckn)-v(ds1_et))
+let p_QDS1_c2 = i(vc_QDS1_c2)*(v(ds1_eh)-v(ds1_et)) + i(vb_QDS1_c2)*(v(div_ckp)-v(ds1_et))
+let p_QDS1_t = i(vc_QDS1_t)*(v(ds1_et)-v(ds1_etr)) + i(vb_QDS1_t)*(v(div_vbt)-v(ds1_etr))
+let p_RDS1_e = i(vi_RDS1_e)*(v(ds1_etr)-0)
+let p_Rdiv_b1 = i(vi_Rdiv_b1)*(v(div_vck)-v(c2p))
+let p_Rdiv_b2 = i(vi_Rdiv_b2)*(v(div_vck)-v(c2n))
+let p_RDM2_lp = i(vi_RDM2_lp)*(v(vcc)-v(m2q))
+let p_RDM2_ln = i(vi_RDM2_ln)*(v(vcc)-v(m2qb))
+let p_QDM2_d1 = i(vc_QDM2_d1)*(v(m2qb)-v(dm2_ed)) + i(vb_QDM2_d1)*(v(s2qb)-v(dm2_ed))
+let p_QDM2_d2 = i(vc_QDM2_d2)*(v(m2q)-v(dm2_ed)) + i(vb_QDM2_d2)*(v(s2q)-v(dm2_ed))
+let p_QDM2_h1 = i(vc_QDM2_h1)*(v(m2qb)-v(dm2_eh)) + i(vb_QDM2_h1)*(v(m2q)-v(dm2_eh))
+let p_QDM2_h2 = i(vc_QDM2_h2)*(v(m2q)-v(dm2_eh)) + i(vb_QDM2_h2)*(v(m2qb)-v(dm2_eh))
+let p_QDM2_c1 = i(vc_QDM2_c1)*(v(dm2_ed)-v(dm2_et)) + i(vb_QDM2_c1)*(v(c2p)-v(dm2_et))
+let p_QDM2_c2 = i(vc_QDM2_c2)*(v(dm2_eh)-v(dm2_et)) + i(vb_QDM2_c2)*(v(c2n)-v(dm2_et))
+let p_QDM2_t = i(vc_QDM2_t)*(v(dm2_et)-v(dm2_etr)) + i(vb_QDM2_t)*(v(div_vbt)-v(dm2_etr))
+let p_RDM2_e = i(vi_RDM2_e)*(v(dm2_etr)-0)
+let p_RDS2_lp = i(vi_RDS2_lp)*(v(vcc)-v(s2q))
+let p_RDS2_ln = i(vi_RDS2_ln)*(v(vcc)-v(s2qb))
+let p_QDS2_d1 = i(vc_QDS2_d1)*(v(s2qb)-v(ds2_ed)) + i(vb_QDS2_d1)*(v(m2q)-v(ds2_ed))
+let p_QDS2_d2 = i(vc_QDS2_d2)*(v(s2q)-v(ds2_ed)) + i(vb_QDS2_d2)*(v(m2qb)-v(ds2_ed))
+let p_QDS2_h1 = i(vc_QDS2_h1)*(v(s2qb)-v(ds2_eh)) + i(vb_QDS2_h1)*(v(s2q)-v(ds2_eh))
+let p_QDS2_h2 = i(vc_QDS2_h2)*(v(s2q)-v(ds2_eh)) + i(vb_QDS2_h2)*(v(s2qb)-v(ds2_eh))
+let p_QDS2_c1 = i(vc_QDS2_c1)*(v(ds2_ed)-v(ds2_et)) + i(vb_QDS2_c1)*(v(c2n)-v(ds2_et))
+let p_QDS2_c2 = i(vc_QDS2_c2)*(v(ds2_eh)-v(ds2_et)) + i(vb_QDS2_c2)*(v(c2p)-v(ds2_et))
+let p_QDS2_t = i(vc_QDS2_t)*(v(ds2_et)-v(ds2_etr)) + i(vb_QDS2_t)*(v(div_vbt)-v(ds2_etr))
+let p_RDS2_e = i(vi_RDS2_e)*(v(ds2_etr)-0)
+let p_Rdiv_o1 = i(vi_Rdiv_o1)*(v(vcc)-v(div_vbo))
+let p_Rdiv_o2 = i(vi_Rdiv_o2)*(v(div_vbo)-0)
+let p_Rdiv_bo1 = i(vi_Rdiv_bo1)*(v(div_vbo)-v(div_o1))
+let p_Rdiv_bo2 = i(vi_Rdiv_bo2)*(v(div_vbo)-v(div_o2))
+let p_Qdiv_o1 = i(vc_Qdiv_o1)*(v(plln)-v(div_eo)) + i(vb_Qdiv_o1)*(v(div_o1)-v(div_eo))
+let p_Qdiv_o2 = i(vc_Qdiv_o2)*(v(pllp)-v(div_eo)) + i(vb_Qdiv_o2)*(v(div_o2)-v(div_eo))
+let p_Qdiv_to1 = i(vc_Qdiv_to1)*(v(div_eo)-v(div_eto1)) + i(vb_Qdiv_to1)*(v(div_vbt)-v(div_eto1))
+let p_Qdiv_to2 = i(vc_Qdiv_to2)*(v(div_eo)-v(div_eto2)) + i(vb_Qdiv_to2)*(v(div_vbt)-v(div_eto2))
+let p_Rdiv_eo1 = i(vi_Rdiv_eo1)*(v(div_eto1)-0)
+let p_Rdiv_eo2 = i(vi_Rdiv_eo2)*(v(div_eto2)-0)
+let p_Rdiv_t1 = i(vi_Rdiv_t1)*(v(vcc)-v(pllp))
+let p_Rdiv_t2 = i(vi_Rdiv_t2)*(v(vcc)-v(plln))
+echo POWER Rvco_g1 rhigh w=1u l=7.0u $&p_Rvco_g1
+echo POWER Rvco_g2 rhigh w=1u l=7.0u $&p_Rvco_g2
+echo POWER Rvco_gb1 rhigh w=1u l=13.3u $&p_Rvco_gb1
+echo POWER Rvco_gb2 rhigh w=1u l=13.3u $&p_Rvco_gb2
+echo POWER Mbs sg13_lv_nmos w=24u ng=12 $&p_Mbs
+echo POWER Rbs_1 rhigh w=1u l=14.0u $&p_Rbs_1
+echo POWER Rbs_2 rhigh w=1u l=14.0u $&p_Rbs_2
+echo POWER Rbs_g rhigh w=1u l=14.0u $&p_Rbs_g
+echo POWER Qvco_6 npn13G2 Nx=4 $&p_Qvco_6
+echo POWER Qvco_7 npn13G2 Nx=4 $&p_Qvco_7
+echo POWER Rvco_b6 rppd w=1u l=7.47u $&p_Rvco_b6
+echo POWER Rvco_b7 rppd w=1u l=7.47u $&p_Rvco_b7
+echo POWER Rvco_bb1 rppd w=1u l=15.21u $&p_Rvco_bb1
+echo POWER Rvco_bb2 rppd w=1u l=22.95u $&p_Rvco_bb2
+echo POWER Rvco_tail rppd w=2u l=1.03u $&p_Rvco_tail
+echo POWER Qef_1 npn13G2 Nx=2 $&p_Qef_1
+echo POWER Qef_2 npn13G2 Nx=2 $&p_Qef_2
+echo POWER Ref_1 rppd w=2u l=5.15u $&p_Ref_1
+echo POWER Ref_2 rppd w=2u l=5.15u $&p_Ref_2
+echo POWER RPRX_v1 rppd w=1u l=17.53u $&p_RPRX_v1
+echo POWER RPRX_v2 rppd w=1u l=20.63u $&p_RPRX_v2
+echo POWER RPRX_b1 rppd w=1u l=19.08u $&p_RPRX_b1
+echo POWER RPRX_b2 rppd w=1u l=19.08u $&p_RPRX_b2
+echo POWER QPRX_a npn13G2 Nx=2 $&p_QPRX_a
+echo POWER QPRX_b npn13G2 Nx=2 $&p_QPRX_b
+echo POWER RPRX_t rppd w=2u l=0.53u $&p_RPRX_t
+echo POWER RPRX_d1 rppd w=2u l=2.83u $&p_RPRX_d1
+echo POWER RPRX_d2 rppd w=2u l=2.83u $&p_RPRX_d2
+echo POWER Rbl_r1 rhigh w=1u l=14.0u $&p_Rbl_r1
+echo POWER Rbl_r2 rhigh w=1u l=14.0u $&p_Rbl_r2
+echo POWER RPTX_v1 rppd w=1u l=17.53u $&p_RPTX_v1
+echo POWER RPTX_v2 rppd w=1u l=20.63u $&p_RPTX_v2
+echo POWER RPTX_b1 rppd w=1u l=19.08u $&p_RPTX_b1
+echo POWER RPTX_b2 rppd w=1u l=19.08u $&p_RPTX_b2
+echo POWER QPTX_a npn13G2 Nx=2 $&p_QPTX_a
+echo POWER QPTX_b npn13G2 Nx=2 $&p_QPTX_b
+echo POWER RPTX_t rppd w=2u l=1.15u $&p_RPTX_t
+echo POWER RPTX_d1 rppd w=2u l=2.83u $&p_RPTX_d1
+echo POWER RPTX_d2 rppd w=2u l=2.83u $&p_RPTX_d2
+echo POWER Rbl_t1 rhigh w=1u l=14.0u $&p_Rbl_t1
+echo POWER Rbl_t2 rhigh w=1u l=14.0u $&p_Rbl_t2
+echo POWER RDDV_v1 rppd w=1u l=17.53u $&p_RDDV_v1
+echo POWER RDDV_v2 rppd w=1u l=20.63u $&p_RDDV_v2
+echo POWER RDDV_b1 rppd w=1u l=19.08u $&p_RDDV_b1
+echo POWER RDDV_b2 rppd w=1u l=19.08u $&p_RDDV_b2
+echo POWER QDDV_a npn13G2 Nx=2 $&p_QDDV_a
+echo POWER QDDV_b npn13G2 Nx=2 $&p_QDDV_b
+echo POWER RDDV_t rppd w=4u l=1.0u $&p_RDDV_t
+echo POWER RDDV_d1 rppd w=2u l=0.89u $&p_RDDV_d1
+echo POWER RDDV_d2 rppd w=2u l=0.89u $&p_RDDV_d2
+echo POWER Rdiv_ref rppd w=1u l=9.5u $&p_Rdiv_ref
+echo POWER Qdiv_br npn13G2 Nx=1 $&p_Qdiv_br
+echo POWER Rdiv_ebr rppd w=2u l=2.05u $&p_Rdiv_ebr
+echo POWER Rdiv_k1 rppd w=1u l=15.21u $&p_Rdiv_k1
+echo POWER Rdiv_k2 rppd w=1u l=22.95u $&p_Rdiv_k2
+echo POWER Rdiv_ck1 rppd w=1u l=7.47u $&p_Rdiv_ck1
+echo POWER Rdiv_ck2 rppd w=1u l=7.47u $&p_Rdiv_ck2
+echo POWER RDM1_lp rppd w=4u l=1.11u $&p_RDM1_lp
+echo POWER RDM1_ln rppd w=4u l=1.11u $&p_RDM1_ln
+echo POWER QDM1_d1 npn13G2 Nx=1 $&p_QDM1_d1
+echo POWER QDM1_d2 npn13G2 Nx=1 $&p_QDM1_d2
+echo POWER QDM1_h1 npn13G2 Nx=1 $&p_QDM1_h1
+echo POWER QDM1_h2 npn13G2 Nx=1 $&p_QDM1_h2
+echo POWER QDM1_c1 npn13G2 Nx=1 $&p_QDM1_c1
+echo POWER QDM1_c2 npn13G2 Nx=1 $&p_QDM1_c2
+echo POWER QDM1_t npn13G2 Nx=9 $&p_QDM1_t
+echo POWER RDM1_e rppd w=8u l=0.75u $&p_RDM1_e
+echo POWER RDS1_lp rppd w=4u l=1.11u $&p_RDS1_lp
+echo POWER RDS1_ln rppd w=4u l=1.11u $&p_RDS1_ln
+echo POWER QDS1_d1 npn13G2 Nx=1 $&p_QDS1_d1
+echo POWER QDS1_d2 npn13G2 Nx=1 $&p_QDS1_d2
+echo POWER QDS1_h1 npn13G2 Nx=1 $&p_QDS1_h1
+echo POWER QDS1_h2 npn13G2 Nx=1 $&p_QDS1_h2
+echo POWER QDS1_c1 npn13G2 Nx=1 $&p_QDS1_c1
+echo POWER QDS1_c2 npn13G2 Nx=1 $&p_QDS1_c2
+echo POWER QDS1_t npn13G2 Nx=9 $&p_QDS1_t
+echo POWER RDS1_e rppd w=8u l=0.75u $&p_RDS1_e
+echo POWER Rdiv_b1 rppd w=1u l=19.08u $&p_Rdiv_b1
+echo POWER Rdiv_b2 rppd w=1u l=19.08u $&p_Rdiv_b2
+echo POWER RDM2_lp rppd w=2u l=0.76u $&p_RDM2_lp
+echo POWER RDM2_ln rppd w=2u l=0.76u $&p_RDM2_ln
+echo POWER QDM2_d1 npn13G2 Nx=1 $&p_QDM2_d1
+echo POWER QDM2_d2 npn13G2 Nx=1 $&p_QDM2_d2
+echo POWER QDM2_h1 npn13G2 Nx=1 $&p_QDM2_h1
+echo POWER QDM2_h2 npn13G2 Nx=1 $&p_QDM2_h2
+echo POWER QDM2_c1 npn13G2 Nx=1 $&p_QDM2_c1
+echo POWER QDM2_c2 npn13G2 Nx=1 $&p_QDM2_c2
+echo POWER QDM2_t npn13G2 Nx=6 $&p_QDM2_t
+echo POWER RDM2_e rppd w=8u l=1.28u $&p_RDM2_e
+echo POWER RDS2_lp rppd w=2u l=0.76u $&p_RDS2_lp
+echo POWER RDS2_ln rppd w=2u l=0.76u $&p_RDS2_ln
+echo POWER QDS2_d1 npn13G2 Nx=1 $&p_QDS2_d1
+echo POWER QDS2_d2 npn13G2 Nx=1 $&p_QDS2_d2
+echo POWER QDS2_h1 npn13G2 Nx=1 $&p_QDS2_h1
+echo POWER QDS2_h2 npn13G2 Nx=1 $&p_QDS2_h2
+echo POWER QDS2_c1 npn13G2 Nx=1 $&p_QDS2_c1
+echo POWER QDS2_c2 npn13G2 Nx=1 $&p_QDS2_c2
+echo POWER QDS2_t npn13G2 Nx=6 $&p_QDS2_t
+echo POWER RDS2_e rppd w=8u l=1.28u $&p_RDS2_e
+echo POWER Rdiv_o1 rppd w=1u l=9.5u $&p_Rdiv_o1
+echo POWER Rdiv_o2 rhigh w=1u l=5.53u $&p_Rdiv_o2
+echo POWER Rdiv_bo1 rppd w=1u l=19.08u $&p_Rdiv_bo1
+echo POWER Rdiv_bo2 rppd w=1u l=19.08u $&p_Rdiv_bo2
+echo POWER Qdiv_o1 npn13G2 Nx=4 $&p_Qdiv_o1
+echo POWER Qdiv_o2 npn13G2 Nx=4 $&p_Qdiv_o2
+echo POWER Qdiv_to1 npn13G2 Nx=10 $&p_Qdiv_to1
+echo POWER Qdiv_to2 npn13G2 Nx=10 $&p_Qdiv_to2
+echo POWER Rdiv_eo1 rppd w=16u l=0.68u $&p_Rdiv_eo1
+echo POWER Rdiv_eo2 rppd w=16u l=0.68u $&p_Rdiv_eo2
+echo POWER Rdiv_t1 rppd w=10u l=1.66u $&p_Rdiv_t1
+echo POWER Rdiv_t2 rppd w=10u l=1.66u $&p_Rdiv_t2
+let psum = p_Rvco_g1 + p_Rvco_g2 + p_Rvco_gb1 + p_Rvco_gb2 + p_Mbs + p_Rbs_1 + p_Rbs_2 + p_Rbs_g + p_Qvco_6 + p_Qvco_7 + p_Rvco_b6 + p_Rvco_b7 + p_Rvco_bb1 + p_Rvco_bb2 + p_Rvco_tail + p_Qef_1 + p_Qef_2 + p_Ref_1 + p_Ref_2 + p_RPRX_v1 + p_RPRX_v2 + p_RPRX_b1 + p_RPRX_b2 + p_QPRX_a + p_QPRX_b + p_RPRX_t + p_RPRX_d1 + p_RPRX_d2 + p_Rbl_r1 + p_Rbl_r2 + p_RPTX_v1 + p_RPTX_v2 + p_RPTX_b1 + p_RPTX_b2 + p_QPTX_a + p_QPTX_b + p_RPTX_t + p_RPTX_d1 + p_RPTX_d2 + p_Rbl_t1 + p_Rbl_t2 + p_RDDV_v1 + p_RDDV_v2 + p_RDDV_b1 + p_RDDV_b2 + p_QDDV_a + p_QDDV_b + p_RDDV_t + p_RDDV_d1 + p_RDDV_d2 + p_Rdiv_ref + p_Qdiv_br + p_Rdiv_ebr + p_Rdiv_k1 + p_Rdiv_k2 + p_Rdiv_ck1 + p_Rdiv_ck2 + p_RDM1_lp + p_RDM1_ln + p_QDM1_d1 + p_QDM1_d2 + p_QDM1_h1 + p_QDM1_h2 + p_QDM1_c1 + p_QDM1_c2 + p_QDM1_t + p_RDM1_e + p_RDS1_lp + p_RDS1_ln + p_QDS1_d1 + p_QDS1_d2 + p_QDS1_h1 + p_QDS1_h2 + p_QDS1_c1 + p_QDS1_c2 + p_QDS1_t + p_RDS1_e + p_Rdiv_b1 + p_Rdiv_b2 + p_RDM2_lp + p_RDM2_ln + p_QDM2_d1 + p_QDM2_d2 + p_QDM2_h1 + p_QDM2_h2 + p_QDM2_c1 + p_QDM2_c2 + p_QDM2_t + p_RDM2_e + p_RDS2_lp + p_RDS2_ln + p_QDS2_d1 + p_QDS2_d2 + p_QDS2_h1 + p_QDS2_h2 + p_QDS2_c1 + p_QDS2_c2 + p_QDS2_t + p_RDS2_e + p_Rdiv_o1 + p_Rdiv_o2 + p_Rdiv_bo1 + p_Rdiv_bo2 + p_Qdiv_o1 + p_Qdiv_o2 + p_Qdiv_to1 + p_Qdiv_to2 + p_Rdiv_eo1 + p_Rdiv_eo2 + p_Rdiv_t1 + p_Rdiv_t2
+print psum
+print v(vcop) v(vcon) v(efp) v(div_vbt) v(m1q) v(m1qb) v(s2q) v(s2qb) v(pllp) v(plln)
+.endc
+.end

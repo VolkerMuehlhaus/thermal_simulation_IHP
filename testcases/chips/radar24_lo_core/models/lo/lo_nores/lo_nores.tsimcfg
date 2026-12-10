@@ -1,0 +1,299 @@
+{
+    "application": "setupThermal",
+    "data_format": "1.0",
+    "saved_values": {
+        "unit": 1e-06,
+        "purpose": [
+            0,
+            20
+        ],
+        "cellname": "lo_core",
+        "preprocess_gds": true,
+        "merge_polygon_size": 2.0,
+        "fill_factor_correction": true,
+        "margin": 0.0,
+        "meshsize_max": 100.0,
+        "variable_overrides": {
+            "total_thickness": 200
+        },
+        "iterative": true,
+        "device_heat_sources": "coarse",
+        "refined_cellsize": 2.0,
+        "GdsFile": "thermal_lo_nores_filled.gds",
+        "SubstrateFile": "../../../SG13G2_FEM_200um.xml",
+        "sim_path": "",
+        "model_basename": "lo_nores"
+    },
+    "thermal": [
+        {
+            "source_layernum": 202,
+            "target_layername": "HEAT_TRANSISTOR",
+            "type": "source",
+            "power": 0.0016043
+        },
+        {
+            "source_layernum": 203,
+            "target_layername": "HEAT_TRANSISTOR",
+            "type": "source",
+            "power": 0.00162396
+        },
+        {
+            "source_layernum": 204,
+            "target_layername": "HEAT_TRANSISTOR",
+            "type": "source",
+            "power": 0.00581307
+        },
+        {
+            "source_layernum": 205,
+            "target_layername": "HEAT_TRANSISTOR",
+            "type": "source",
+            "power": 0.00952977
+        },
+        {
+            "source_layernum": 206,
+            "target_layername": "HEAT_TRANSISTOR",
+            "type": "source",
+            "power": 0.000518904
+        },
+        {
+            "source_layernum": 207,
+            "target_layername": "HEAT_TRANSISTOR",
+            "type": "source",
+            "power": 0.000579751
+        },
+        {
+            "source_layernum": 208,
+            "target_layername": "HEAT_TRANSISTOR",
+            "type": "source",
+            "power": 0.00050988
+        },
+        {
+            "source_layernum": 209,
+            "target_layername": "HEAT_TRANSISTOR",
+            "type": "source",
+            "power": 0.000588527
+        },
+        {
+            "source_layernum": 210,
+            "target_layername": "HEAT_TRANSISTOR",
+            "type": "source",
+            "power": 0.00102058
+        },
+        {
+            "source_layernum": 211,
+            "target_layername": "HEAT_TRANSISTOR",
+            "type": "source",
+            "power": 0.00102063
+        },
+        {
+            "source_layernum": 212,
+            "target_layername": "HEAT_TRANSISTOR",
+            "type": "source",
+            "power": 0.000479851
+        },
+        {
+            "source_layernum": 213,
+            "target_layername": "HEAT_TRANSISTOR",
+            "type": "source",
+            "power": 0.000488878
+        },
+        {
+            "source_layernum": 214,
+            "target_layername": "HEAT_TRANSISTOR",
+            "type": "source",
+            "power": 0.00581307
+        },
+        {
+            "source_layernum": 215,
+            "target_layername": "HEAT_TRANSISTOR",
+            "type": "source",
+            "power": 0.000487661
+        },
+        {
+            "source_layernum": 216,
+            "target_layername": "HEAT_TRANSISTOR",
+            "type": "source",
+            "power": 0.00049742
+        },
+        {
+            "source_layernum": 217,
+            "target_layername": "HEAT_TRANSISTOR",
+            "type": "source",
+            "power": 0.0096693
+        },
+        {
+            "source_layernum": 218,
+            "target_layername": "HEAT_TRANSISTOR",
+            "type": "source",
+            "power": 0.00162143
+        },
+        {
+            "source_layernum": 219,
+            "target_layername": "HEAT_TRANSISTOR",
+            "type": "source",
+            "power": 0.0016064
+        },
+        {
+            "source_layernum": 220,
+            "target_layername": "HEAT_TRANSISTOR",
+            "type": "source",
+            "power": 0.00195714
+        },
+        {
+            "source_layernum": 221,
+            "target_layername": "HEAT_TRANSISTOR",
+            "type": "source",
+            "power": 0.00197519
+        },
+        {
+            "source_layernum": 222,
+            "target_layername": "HEAT_TRANSISTOR",
+            "type": "source",
+            "power": 0.00091445
+        },
+        {
+            "source_layernum": 223,
+            "target_layername": "HEAT_TRANSISTOR",
+            "type": "source",
+            "power": 0.000945304
+        },
+        {
+            "source_layernum": 224,
+            "target_layername": "HEAT_TRANSISTOR",
+            "type": "source",
+            "power": 0.000924404
+        },
+        {
+            "source_layernum": 225,
+            "target_layername": "HEAT_TRANSISTOR",
+            "type": "source",
+            "power": 0.000971866
+        },
+        {
+            "source_layernum": 226,
+            "target_layername": "HEAT_TRANSISTOR",
+            "type": "source",
+            "power": 0.00205211
+        },
+        {
+            "source_layernum": 227,
+            "target_layername": "HEAT_TRANSISTOR",
+            "type": "source",
+            "power": 0.00205361
+        },
+        {
+            "source_layernum": 228,
+            "target_layername": "HEAT_TRANSISTOR",
+            "type": "source",
+            "power": 0.000845123
+        },
+        {
+            "source_layernum": 229,
+            "target_layername": "HEAT_TRANSISTOR",
+            "type": "source",
+            "power": 0.000866793
+        },
+        {
+            "source_layernum": 230,
+            "target_layername": "HEAT_TRANSISTOR",
+            "type": "source",
+            "power": 0.000867776
+        },
+        {
+            "source_layernum": 231,
+            "target_layername": "HEAT_TRANSISTOR",
+            "type": "source",
+            "power": 0.000859042
+        },
+        {
+            "source_layernum": 232,
+            "target_layername": "HEAT_TRANSISTOR",
+            "type": "source",
+            "power": 0.00196696
+        },
+        {
+            "source_layernum": 233,
+            "target_layername": "HEAT_TRANSISTOR",
+            "type": "source",
+            "power": 0.00195804
+        },
+        {
+            "source_layernum": 234,
+            "target_layername": "HEAT_TRANSISTOR",
+            "type": "source",
+            "power": 0.00371017
+        },
+        {
+            "source_layernum": 235,
+            "target_layername": "HEAT_TRANSISTOR",
+            "type": "source",
+            "power": 0.0036591
+        },
+        {
+            "source_layernum": 236,
+            "target_layername": "HEAT_TRANSISTOR",
+            "type": "source",
+            "power": 0.00045816
+        },
+        {
+            "source_layernum": 237,
+            "target_layername": "HEAT_TRANSISTOR",
+            "type": "source",
+            "power": 0.00271786
+        },
+        {
+            "source_layernum": 238,
+            "target_layername": "HEAT_TRANSISTOR",
+            "type": "source",
+            "power": 0.00529035
+        },
+        {
+            "source_layernum": 239,
+            "target_layername": "HEAT_TRANSISTOR",
+            "type": "source",
+            "power": 0.00163607
+        },
+        {
+            "source_layernum": 240,
+            "target_layername": "HEAT_TRANSISTOR",
+            "type": "source",
+            "power": 0.000611204
+        },
+        {
+            "source_layernum": 241,
+            "target_layername": "HEAT_TRANSISTOR",
+            "type": "source",
+            "power": 0.00525814
+        },
+        {
+            "source_layernum": 242,
+            "target_layername": "HEAT_TRANSISTOR",
+            "type": "source",
+            "power": 0.00162304
+        },
+        {
+            "source_layernum": 243,
+            "target_layername": "HEAT_TRANSISTOR",
+            "type": "source",
+            "power": 0.0027072
+        },
+        {
+            "source_layernum": 244,
+            "target_layername": "HEAT_TRANSISTOR",
+            "type": "source",
+            "power": 0.00310483
+        },
+        {
+            "source_layernum": 245,
+            "target_layername": "HEAT_TRANSISTOR",
+            "type": "source",
+            "power": 0.00308118
+        },
+        {
+            "source_layernum": 201,
+            "target_layername": "BACKSIDEGND",
+            "type": "constanttemp",
+            "temp": 298.0
+        }
+    ]
+}

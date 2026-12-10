@@ -1,0 +1,8 @@
+# The tape-out GDS (fetched by build_model.py), its thermal exports and the model folders are made again by
+# build_model.py; meshes and result fields stay out of git as in the other test cases.
+layout/
+models/**/*.gds
+models/**/elmer_model/*/*.msh
+models/**/elmer_model/*/mesh/
+models/**/elmer_model/*/*.vtu
+dc/lo_tran_waves.txt

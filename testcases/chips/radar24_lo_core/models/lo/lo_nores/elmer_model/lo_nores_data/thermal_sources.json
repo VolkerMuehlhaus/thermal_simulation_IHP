@@ -1,0 +1,2547 @@
+{
+ "format": 1,
+ "gds2palace": "0.13.3",
+ "stackup": "../../../../../SG13G2_FEM_200um.xml",
+ "gds": "../../thermal_lo_nores_filled.gds",
+ "thermal_map": "../../thermal_lo_nores_filled_thermalmap.json",
+ "technology": "ihp_sg13",
+ "device_heat_sources": "coarse",
+ "via_rectangles": true,
+ "reference_temperature_K": 298.0,
+ "substrate_table": {
+  "name": "Si_vs_T_IHP",
+  "points": [
+   [
+    295.0,
+    85.0
+   ],
+   [
+    298.15,
+    83.01
+   ],
+   [
+    313.15,
+    77.75
+   ],
+   [
+    328.15,
+    73.05
+   ],
+   [
+    343.15,
+    68.82
+   ],
+   [
+    358.15,
+    65.01
+   ],
+   [
+    373.15,
+    61.55
+   ],
+   [
+    388.15,
+    58.4
+   ],
+   [
+    403.15,
+    55.52
+   ],
+   [
+    418.15,
+    52.88
+   ],
+   [
+    433.15,
+    50.45
+   ],
+   [
+    448.15,
+    48.21
+   ],
+   [
+    463.15,
+    46.14
+   ],
+   [
+    478.15,
+    44.22
+   ],
+   [
+    493.15,
+    42.44
+   ]
+  ]
+ },
+ "sources": [
+  {
+   "body": "source_202",
+   "layer": 202,
+   "target_layer": "Activ",
+   "power_W": 0.0016043,
+   "method": "coarse",
+   "footprint_um": [
+    4.9,
+    5.31
+   ],
+   "footprint_rect_um": [
+    27.55,
+    47.57,
+    32.45,
+    52.88
+   ],
+   "footprint_from": "shape",
+   "mesh_size_um": 2.0,
+   "device": "npn13G2$2@30000,50000",
+   "instance": "QDM2_C1",
+   "pcell": "npn13G2",
+   "params": {
+    "Nx": "1",
+    "Ny": "1",
+    "we": "0.07u",
+    "le": "0.90u"
+   },
+   "blocks": {
+    "Cont": {
+     "layers": [
+      "Cont",
+      "EMITTER_CONTACT"
+     ],
+     "shapes": 3,
+     "rect_um": [
+      29.175,
+      48.78,
+      30.825,
+      51.21
+     ],
+     "fill_factor": 0.1422
+    },
+    "Metal1": {
+     "layers": [
+      "Metal1"
+     ],
+     "shapes": 4,
+     "rect_um": [
+      27.55,
+      48.74,
+      30.975,
+      52.88
+     ],
+     "fill_factor": 0.3787
+    }
+   }
+  },
+  {
+   "body": "source_203",
+   "layer": 203,
+   "target_layer": "Activ",
+   "power_W": 0.00162396,
+   "method": "coarse",
+   "footprint_um": [
+    4.9,
+    5.31
+   ],
+   "footprint_rect_um": [
+    27.55,
+    95.57,
+    32.45,
+    100.88
+   ],
+   "footprint_from": "shape",
+   "mesh_size_um": 2.0,
+   "device": "npn13G2$2@30000,98000",
+   "instance": "QDS2_C1",
+   "pcell": "npn13G2",
+   "params": {
+    "Nx": "1",
+    "Ny": "1",
+    "we": "0.07u",
+    "le": "0.90u"
+   },
+   "blocks": {
+    "Cont": {
+     "layers": [
+      "Cont",
+      "EMITTER_CONTACT"
+     ],
+     "shapes": 3,
+     "rect_um": [
+      29.175,
+      96.78,
+      30.825,
+      99.21
+     ],
+     "fill_factor": 0.1422
+    },
+    "Metal1": {
+     "layers": [
+      "Metal1"
+     ],
+     "shapes": 4,
+     "rect_um": [
+      27.55,
+      96.74,
+      30.975,
+      100.88
+     ],
+     "fill_factor": 0.3787
+    }
+   }
+  },
+  {
+   "body": "source_204",
+   "layer": 204,
+   "target_layer": "Activ",
+   "power_W": 0.00581307,
+   "method": "coarse",
+   "footprint_um": [
+    21.55,
+    5.31
+   ],
+   "footprint_rect_um": [
+    31.55,
+    287.57,
+    53.1,
+    292.88
+   ],
+   "footprint_from": "shape",
+   "mesh_size_um": 2.0,
+   "device": "npn13G2$5@34000,290000",
+   "instance": "QDIV_TO1",
+   "pcell": "npn13G2",
+   "params": {
+    "Nx": "10",
+    "Ny": "1",
+    "we": "0.07u",
+    "le": "0.90u"
+   },
+   "blocks": {
+    "Cont": {
+     "layers": [
+      "Cont",
+      "EMITTER_CONTACT"
+     ],
+     "shapes": 12,
+     "rect_um": [
+      33.175,
+      288.78,
+      51.475,
+      291.21
+     ],
+     "fill_factor": 0.1282
+    },
+    "Metal1": {
+     "layers": [
+      "Metal1"
+     ],
+     "shapes": 12,
+     "rect_um": [
+      33.025,
+      287.57,
+      51.625,
+      292.88
+     ],
+     "fill_factor": 0.7241
+    }
+   }
+  },
+  {
+   "body": "source_205",
+   "layer": 205,
+   "target_layer": "Activ",
+   "power_W": 0.00952977,
+   "method": "coarse",
+   "footprint_um": [
+    10.45,
+    5.31
+   ],
+   "footprint_rect_um": [
+    37.55,
+    303.57,
+    48.0,
+    308.88
+   ],
+   "footprint_from": "shape",
+   "mesh_size_um": 2.0,
+   "device": "npn13G2@40000,306000",
+   "instance": "QDIV_O1",
+   "pcell": "npn13G2",
+   "params": {
+    "Nx": "4",
+    "Ny": "1",
+    "we": "0.07u",
+    "le": "0.90u"
+   },
+   "blocks": {
+    "Cont": {
+     "layers": [
+      "Cont",
+      "EMITTER_CONTACT"
+     ],
+     "shapes": 6,
+     "rect_um": [
+      39.175,
+      304.78,
+      46.375,
+      307.21
+     ],
+     "fill_factor": 0.1304
+    },
+    "Metal1": {
+     "layers": [
+      "Metal1"
+     ],
+     "shapes": 6,
+     "rect_um": [
+      39.025,
+      303.57,
+      46.525,
+      308.88
+     ],
+     "fill_factor": 0.7205
+    }
+   }
+  },
+  {
+   "body": "source_206",
+   "layer": 206,
+   "target_layer": "Activ",
+   "power_W": 0.000518904,
+   "method": "coarse",
+   "footprint_um": [
+    4.9,
+    5.31
+   ],
+   "footprint_rect_um": [
+    38.55,
+    47.57,
+    43.45,
+    52.88
+   ],
+   "footprint_from": "shape",
+   "mesh_size_um": 2.0,
+   "device": "npn13G2$2@41000,50000",
+   "instance": "QDM2_D1",
+   "pcell": "npn13G2",
+   "params": {
+    "Nx": "1",
+    "Ny": "1",
+    "we": "0.07u",
+    "le": "0.90u"
+   },
+   "blocks": {
+    "Cont": {
+     "layers": [
+      "Cont",
+      "EMITTER_CONTACT"
+     ],
+     "shapes": 3,
+     "rect_um": [
+      40.175,
+      48.78,
+      41.825,
+      51.21
+     ],
+     "fill_factor": 0.1422
+    },
+    "Metal1": {
+     "layers": [
+      "Metal1"
+     ],
+     "shapes": 4,
+     "rect_um": [
+      40.025,
+      47.57,
+      41.975,
+      52.88
+     ],
+     "fill_factor": 0.7048
+    }
+   }
+  },
+  {
+   "body": "source_207",
+   "layer": 207,
+   "target_layer": "Activ",
+   "power_W": 0.000579751,
+   "method": "coarse",
+   "footprint_um": [
+    4.9,
+    5.31
+   ],
+   "footprint_rect_um": [
+    38.55,
+    95.57,
+    43.45,
+    100.88
+   ],
+   "footprint_from": "shape",
+   "mesh_size_um": 2.0,
+   "device": "npn13G2$2@41000,98000",
+   "instance": "QDS2_D1",
+   "pcell": "npn13G2",
+   "params": {
+    "Nx": "1",
+    "Ny": "1",
+    "we": "0.07u",
+    "le": "0.90u"
+   },
+   "blocks": {
+    "Cont": {
+     "layers": [
+      "Cont",
+      "EMITTER_CONTACT"
+     ],
+     "shapes": 3,
+     "rect_um": [
+      40.175,
+      96.78,
+      41.825,
+      99.21
+     ],
+     "fill_factor": 0.1422
+    },
+    "Metal1": {
+     "layers": [
+      "Metal1"
+     ],
+     "shapes": 4,
+     "rect_um": [
+      40.025,
+      95.57,
+      41.975,
+      100.88
+     ],
+     "fill_factor": 0.7048
+    }
+   }
+  },
+  {
+   "body": "source_208",
+   "layer": 208,
+   "target_layer": "Activ",
+   "power_W": 0.00050988,
+   "method": "coarse",
+   "footprint_um": [
+    4.9,
+    5.31
+   ],
+   "footprint_rect_um": [
+    49.55,
+    47.57,
+    54.45,
+    52.88
+   ],
+   "footprint_from": "shape",
+   "mesh_size_um": 2.0,
+   "device": "npn13G2$2@52000,50000",
+   "instance": "QDM2_D2",
+   "pcell": "npn13G2",
+   "params": {
+    "Nx": "1",
+    "Ny": "1",
+    "we": "0.07u",
+    "le": "0.90u"
+   },
+   "blocks": {
+    "Cont": {
+     "layers": [
+      "Cont",
+      "EMITTER_CONTACT"
+     ],
+     "shapes": 3,
+     "rect_um": [
+      51.175,
+      48.78,
+      52.825,
+      51.21
+     ],
+     "fill_factor": 0.1422
+    },
+    "Metal1": {
+     "layers": [
+      "Metal1"
+     ],
+     "shapes": 4,
+     "rect_um": [
+      51.025,
+      47.57,
+      52.975,
+      52.88
+     ],
+     "fill_factor": 0.7048
+    }
+   }
+  },
+  {
+   "body": "source_209",
+   "layer": 209,
+   "target_layer": "Activ",
+   "power_W": 0.000588527,
+   "method": "coarse",
+   "footprint_um": [
+    4.9,
+    5.31
+   ],
+   "footprint_rect_um": [
+    49.55,
+    95.57,
+    54.45,
+    100.88
+   ],
+   "footprint_from": "shape",
+   "mesh_size_um": 2.0,
+   "device": "npn13G2$2@52000,98000",
+   "instance": "QDS2_D2",
+   "pcell": "npn13G2",
+   "params": {
+    "Nx": "1",
+    "Ny": "1",
+    "we": "0.07u",
+    "le": "0.90u"
+   },
+   "blocks": {
+    "Cont": {
+     "layers": [
+      "Cont",
+      "EMITTER_CONTACT"
+     ],
+     "shapes": 3,
+     "rect_um": [
+      51.175,
+      96.78,
+      52.825,
+      99.21
+     ],
+     "fill_factor": 0.1422
+    },
+    "Metal1": {
+     "layers": [
+      "Metal1"
+     ],
+     "shapes": 4,
+     "rect_um": [
+      51.025,
+      95.57,
+      52.975,
+      100.88
+     ],
+     "fill_factor": 0.7048
+    }
+   }
+  },
+  {
+   "body": "source_210",
+   "layer": 210,
+   "target_layer": "Activ",
+   "power_W": 0.00102058,
+   "method": "coarse",
+   "footprint_um": [
+    14.15,
+    5.31
+   ],
+   "footprint_rect_um": [
+    53.05,
+    31.57,
+    67.2,
+    36.88
+   ],
+   "footprint_from": "shape",
+   "mesh_size_um": 2.0,
+   "device": "npn13G2$3@55500,34000",
+   "instance": "QDM2_T",
+   "pcell": "npn13G2",
+   "params": {
+    "Nx": "6",
+    "Ny": "1",
+    "we": "0.07u",
+    "le": "0.90u"
+   },
+   "blocks": {
+    "Cont": {
+     "layers": [
+      "Cont",
+      "EMITTER_CONTACT"
+     ],
+     "shapes": 8,
+     "rect_um": [
+      54.675,
+      32.78,
+      65.575,
+      35.21
+     ],
+     "fill_factor": 0.1292
+    },
+    "Metal1": {
+     "layers": [
+      "Metal1"
+     ],
+     "shapes": 8,
+     "rect_um": [
+      54.525,
+      31.57,
+      65.725,
+      36.88
+     ],
+     "fill_factor": 0.7225
+    }
+   }
+  },
+  {
+   "body": "source_211",
+   "layer": 211,
+   "target_layer": "Activ",
+   "power_W": 0.00102063,
+   "method": "coarse",
+   "footprint_um": [
+    14.15,
+    5.31
+   ],
+   "footprint_rect_um": [
+    53.05,
+    79.57,
+    67.2,
+    84.88
+   ],
+   "footprint_from": "shape",
+   "mesh_size_um": 2.0,
+   "device": "npn13G2$3@55500,82000",
+   "instance": "QDS2_T",
+   "pcell": "npn13G2",
+   "params": {
+    "Nx": "6",
+    "Ny": "1",
+    "we": "0.07u",
+    "le": "0.90u"
+   },
+   "blocks": {
+    "Cont": {
+     "layers": [
+      "Cont",
+      "EMITTER_CONTACT"
+     ],
+     "shapes": 8,
+     "rect_um": [
+      54.675,
+      80.78,
+      65.575,
+      83.21
+     ],
+     "fill_factor": 0.1292
+    },
+    "Metal1": {
+     "layers": [
+      "Metal1"
+     ],
+     "shapes": 8,
+     "rect_um": [
+      54.525,
+      79.57,
+      65.725,
+      84.88
+     ],
+     "fill_factor": 0.7225
+    }
+   }
+  },
+  {
+   "body": "source_212",
+   "layer": 212,
+   "target_layer": "Activ",
+   "power_W": 0.000479851,
+   "method": "coarse",
+   "footprint_um": [
+    4.9,
+    5.31
+   ],
+   "footprint_rect_um": [
+    60.55,
+    47.57,
+    65.45,
+    52.88
+   ],
+   "footprint_from": "shape",
+   "mesh_size_um": 2.0,
+   "device": "npn13G2$2@63000,50000",
+   "instance": "QDM2_H1",
+   "pcell": "npn13G2",
+   "params": {
+    "Nx": "1",
+    "Ny": "1",
+    "we": "0.07u",
+    "le": "0.90u"
+   },
+   "blocks": {
+    "Cont": {
+     "layers": [
+      "Cont",
+      "EMITTER_CONTACT"
+     ],
+     "shapes": 3,
+     "rect_um": [
+      62.175,
+      48.78,
+      63.825,
+      51.21
+     ],
+     "fill_factor": 0.1422
+    },
+    "Metal1": {
+     "layers": [
+      "Metal1"
+     ],
+     "shapes": 4,
+     "rect_um": [
+      62.025,
+      47.57,
+      63.975,
+      52.88
+     ],
+     "fill_factor": 0.7048
+    }
+   }
+  },
+  {
+   "body": "source_213",
+   "layer": 213,
+   "target_layer": "Activ",
+   "power_W": 0.000488878,
+   "method": "coarse",
+   "footprint_um": [
+    4.9,
+    5.31
+   ],
+   "footprint_rect_um": [
+    60.55,
+    95.57,
+    65.45,
+    100.88
+   ],
+   "footprint_from": "shape",
+   "mesh_size_um": 2.0,
+   "device": "npn13G2$2@63000,98000",
+   "instance": "QDS2_H1",
+   "pcell": "npn13G2",
+   "params": {
+    "Nx": "1",
+    "Ny": "1",
+    "we": "0.07u",
+    "le": "0.90u"
+   },
+   "blocks": {
+    "Cont": {
+     "layers": [
+      "Cont",
+      "EMITTER_CONTACT"
+     ],
+     "shapes": 3,
+     "rect_um": [
+      62.175,
+      96.78,
+      63.825,
+      99.21
+     ],
+     "fill_factor": 0.1422
+    },
+    "Metal1": {
+     "layers": [
+      "Metal1"
+     ],
+     "shapes": 4,
+     "rect_um": [
+      62.025,
+      95.57,
+      63.975,
+      100.88
+     ],
+     "fill_factor": 0.7048
+    }
+   }
+  },
+  {
+   "body": "source_214",
+   "layer": 214,
+   "target_layer": "Activ",
+   "power_W": 0.00581307,
+   "method": "coarse",
+   "footprint_um": [
+    21.55,
+    5.31
+   ],
+   "footprint_rect_um": [
+    65.55,
+    287.57,
+    87.1,
+    292.88
+   ],
+   "footprint_from": "shape",
+   "mesh_size_um": 2.0,
+   "device": "npn13G2$5@68000,290000",
+   "instance": "QDIV_TO2",
+   "pcell": "npn13G2",
+   "params": {
+    "Nx": "10",
+    "Ny": "1",
+    "we": "0.07u",
+    "le": "0.90u"
+   },
+   "blocks": {
+    "Cont": {
+     "layers": [
+      "Cont",
+      "EMITTER_CONTACT"
+     ],
+     "shapes": 12,
+     "rect_um": [
+      67.175,
+      288.78,
+      85.475,
+      291.21
+     ],
+     "fill_factor": 0.1282
+    },
+    "Metal1": {
+     "layers": [
+      "Metal1"
+     ],
+     "shapes": 12,
+     "rect_um": [
+      67.025,
+      287.57,
+      85.625,
+      292.88
+     ],
+     "fill_factor": 0.7241
+    }
+   }
+  },
+  {
+   "body": "source_215",
+   "layer": 215,
+   "target_layer": "Activ",
+   "power_W": 0.000487661,
+   "method": "coarse",
+   "footprint_um": [
+    4.9,
+    5.31
+   ],
+   "footprint_rect_um": [
+    71.55,
+    47.57,
+    76.45,
+    52.88
+   ],
+   "footprint_from": "shape",
+   "mesh_size_um": 2.0,
+   "device": "npn13G2$2@74000,50000",
+   "instance": "QDM2_H2",
+   "pcell": "npn13G2",
+   "params": {
+    "Nx": "1",
+    "Ny": "1",
+    "we": "0.07u",
+    "le": "0.90u"
+   },
+   "blocks": {
+    "Cont": {
+     "layers": [
+      "Cont",
+      "EMITTER_CONTACT"
+     ],
+     "shapes": 3,
+     "rect_um": [
+      73.175,
+      48.78,
+      74.825,
+      51.21
+     ],
+     "fill_factor": 0.1422
+    },
+    "Metal1": {
+     "layers": [
+      "Metal1"
+     ],
+     "shapes": 4,
+     "rect_um": [
+      73.025,
+      47.57,
+      74.975,
+      52.88
+     ],
+     "fill_factor": 0.7048
+    }
+   }
+  },
+  {
+   "body": "source_216",
+   "layer": 216,
+   "target_layer": "Activ",
+   "power_W": 0.00049742,
+   "method": "coarse",
+   "footprint_um": [
+    4.9,
+    5.31
+   ],
+   "footprint_rect_um": [
+    71.55,
+    95.57,
+    76.45,
+    100.88
+   ],
+   "footprint_from": "shape",
+   "mesh_size_um": 2.0,
+   "device": "npn13G2$2@74000,98000",
+   "instance": "QDS2_H2",
+   "pcell": "npn13G2",
+   "params": {
+    "Nx": "1",
+    "Ny": "1",
+    "we": "0.07u",
+    "le": "0.90u"
+   },
+   "blocks": {
+    "Cont": {
+     "layers": [
+      "Cont",
+      "EMITTER_CONTACT"
+     ],
+     "shapes": 3,
+     "rect_um": [
+      73.175,
+      96.78,
+      74.825,
+      99.21
+     ],
+     "fill_factor": 0.1422
+    },
+    "Metal1": {
+     "layers": [
+      "Metal1"
+     ],
+     "shapes": 4,
+     "rect_um": [
+      73.025,
+      95.57,
+      74.975,
+      100.88
+     ],
+     "fill_factor": 0.7048
+    }
+   }
+  },
+  {
+   "body": "source_217",
+   "layer": 217,
+   "target_layer": "Activ",
+   "power_W": 0.0096693,
+   "method": "coarse",
+   "footprint_um": [
+    10.45,
+    5.31
+   ],
+   "footprint_rect_um": [
+    71.55,
+    303.57,
+    82.0,
+    308.88
+   ],
+   "footprint_from": "shape",
+   "mesh_size_um": 2.0,
+   "device": "npn13G2@74000,306000",
+   "instance": "QDIV_O2",
+   "pcell": "npn13G2",
+   "params": {
+    "Nx": "4",
+    "Ny": "1",
+    "we": "0.07u",
+    "le": "0.90u"
+   },
+   "blocks": {
+    "Cont": {
+     "layers": [
+      "Cont",
+      "EMITTER_CONTACT"
+     ],
+     "shapes": 6,
+     "rect_um": [
+      73.175,
+      304.78,
+      80.375,
+      307.21
+     ],
+     "fill_factor": 0.1304
+    },
+    "Metal1": {
+     "layers": [
+      "Metal1"
+     ],
+     "shapes": 6,
+     "rect_um": [
+      73.025,
+      303.57,
+      80.525,
+      308.88
+     ],
+     "fill_factor": 0.7205
+    }
+   }
+  },
+  {
+   "body": "source_218",
+   "layer": 218,
+   "target_layer": "Activ",
+   "power_W": 0.00162143,
+   "method": "coarse",
+   "footprint_um": [
+    4.9,
+    5.31
+   ],
+   "footprint_rect_um": [
+    82.55,
+    47.57,
+    87.45,
+    52.88
+   ],
+   "footprint_from": "shape",
+   "mesh_size_um": 2.0,
+   "device": "npn13G2$2@85000,50000",
+   "instance": "QDM2_C2",
+   "pcell": "npn13G2",
+   "params": {
+    "Nx": "1",
+    "Ny": "1",
+    "we": "0.07u",
+    "le": "0.90u"
+   },
+   "blocks": {
+    "Cont": {
+     "layers": [
+      "Cont",
+      "EMITTER_CONTACT"
+     ],
+     "shapes": 3,
+     "rect_um": [
+      84.175,
+      48.78,
+      85.825,
+      51.21
+     ],
+     "fill_factor": 0.1422
+    },
+    "Metal1": {
+     "layers": [
+      "Metal1"
+     ],
+     "shapes": 4,
+     "rect_um": [
+      84.025,
+      48.74,
+      87.45,
+      52.88
+     ],
+     "fill_factor": 0.3787
+    }
+   }
+  },
+  {
+   "body": "source_219",
+   "layer": 219,
+   "target_layer": "Activ",
+   "power_W": 0.0016064,
+   "method": "coarse",
+   "footprint_um": [
+    4.9,
+    5.31
+   ],
+   "footprint_rect_um": [
+    82.55,
+    95.57,
+    87.45,
+    100.88
+   ],
+   "footprint_from": "shape",
+   "mesh_size_um": 2.0,
+   "device": "npn13G2$2@85000,98000",
+   "instance": "QDS2_C2",
+   "pcell": "npn13G2",
+   "params": {
+    "Nx": "1",
+    "Ny": "1",
+    "we": "0.07u",
+    "le": "0.90u"
+   },
+   "blocks": {
+    "Cont": {
+     "layers": [
+      "Cont",
+      "EMITTER_CONTACT"
+     ],
+     "shapes": 3,
+     "rect_um": [
+      84.175,
+      96.78,
+      85.825,
+      99.21
+     ],
+     "fill_factor": 0.1422
+    },
+    "Metal1": {
+     "layers": [
+      "Metal1"
+     ],
+     "shapes": 4,
+     "rect_um": [
+      84.025,
+      96.74,
+      87.45,
+      100.88
+     ],
+     "fill_factor": 0.3787
+    }
+   }
+  },
+  {
+   "body": "source_220",
+   "layer": 220,
+   "target_layer": "Activ",
+   "power_W": 0.00195714,
+   "method": "coarse",
+   "footprint_um": [
+    4.9,
+    5.31
+   ],
+   "footprint_rect_um": [
+    137.55,
+    47.57,
+    142.45,
+    52.88
+   ],
+   "footprint_from": "shape",
+   "mesh_size_um": 2.0,
+   "device": "npn13G2$2@140000,50000",
+   "instance": "QDM1_C1",
+   "pcell": "npn13G2",
+   "params": {
+    "Nx": "1",
+    "Ny": "1",
+    "we": "0.07u",
+    "le": "0.90u"
+   },
+   "blocks": {
+    "Cont": {
+     "layers": [
+      "Cont",
+      "EMITTER_CONTACT"
+     ],
+     "shapes": 3,
+     "rect_um": [
+      139.175,
+      48.78,
+      140.825,
+      51.21
+     ],
+     "fill_factor": 0.1422
+    },
+    "Metal1": {
+     "layers": [
+      "Metal1"
+     ],
+     "shapes": 4,
+     "rect_um": [
+      137.55,
+      48.74,
+      140.975,
+      52.88
+     ],
+     "fill_factor": 0.3787
+    }
+   }
+  },
+  {
+   "body": "source_221",
+   "layer": 221,
+   "target_layer": "Activ",
+   "power_W": 0.00197519,
+   "method": "coarse",
+   "footprint_um": [
+    4.9,
+    5.31
+   ],
+   "footprint_rect_um": [
+    137.55,
+    95.57,
+    142.45,
+    100.88
+   ],
+   "footprint_from": "shape",
+   "mesh_size_um": 2.0,
+   "device": "npn13G2$2@140000,98000",
+   "instance": "QDS1_C1",
+   "pcell": "npn13G2",
+   "params": {
+    "Nx": "1",
+    "Ny": "1",
+    "we": "0.07u",
+    "le": "0.90u"
+   },
+   "blocks": {
+    "Cont": {
+     "layers": [
+      "Cont",
+      "EMITTER_CONTACT"
+     ],
+     "shapes": 3,
+     "rect_um": [
+      139.175,
+      96.78,
+      140.825,
+      99.21
+     ],
+     "fill_factor": 0.1422
+    },
+    "Metal1": {
+     "layers": [
+      "Metal1"
+     ],
+     "shapes": 4,
+     "rect_um": [
+      137.55,
+      96.74,
+      140.975,
+      100.88
+     ],
+     "fill_factor": 0.3787
+    }
+   }
+  },
+  {
+   "body": "source_222",
+   "layer": 222,
+   "target_layer": "Activ",
+   "power_W": 0.00091445,
+   "method": "coarse",
+   "footprint_um": [
+    4.9,
+    5.31
+   ],
+   "footprint_rect_um": [
+    148.55,
+    47.57,
+    153.45,
+    52.88
+   ],
+   "footprint_from": "shape",
+   "mesh_size_um": 2.0,
+   "device": "npn13G2$2@151000,50000",
+   "instance": "QDM1_D1",
+   "pcell": "npn13G2",
+   "params": {
+    "Nx": "1",
+    "Ny": "1",
+    "we": "0.07u",
+    "le": "0.90u"
+   },
+   "blocks": {
+    "Cont": {
+     "layers": [
+      "Cont",
+      "EMITTER_CONTACT"
+     ],
+     "shapes": 3,
+     "rect_um": [
+      150.175,
+      48.78,
+      151.825,
+      51.21
+     ],
+     "fill_factor": 0.1422
+    },
+    "Metal1": {
+     "layers": [
+      "Metal1"
+     ],
+     "shapes": 4,
+     "rect_um": [
+      150.025,
+      47.57,
+      151.975,
+      52.88
+     ],
+     "fill_factor": 0.7048
+    }
+   }
+  },
+  {
+   "body": "source_223",
+   "layer": 223,
+   "target_layer": "Activ",
+   "power_W": 0.000945304,
+   "method": "coarse",
+   "footprint_um": [
+    4.9,
+    5.31
+   ],
+   "footprint_rect_um": [
+    148.55,
+    95.57,
+    153.45,
+    100.88
+   ],
+   "footprint_from": "shape",
+   "mesh_size_um": 2.0,
+   "device": "npn13G2$2@151000,98000",
+   "instance": "QDS1_D1",
+   "pcell": "npn13G2",
+   "params": {
+    "Nx": "1",
+    "Ny": "1",
+    "we": "0.07u",
+    "le": "0.90u"
+   },
+   "blocks": {
+    "Cont": {
+     "layers": [
+      "Cont",
+      "EMITTER_CONTACT"
+     ],
+     "shapes": 3,
+     "rect_um": [
+      150.175,
+      96.78,
+      151.825,
+      99.21
+     ],
+     "fill_factor": 0.1422
+    },
+    "Metal1": {
+     "layers": [
+      "Metal1"
+     ],
+     "shapes": 4,
+     "rect_um": [
+      150.025,
+      95.57,
+      151.975,
+      100.88
+     ],
+     "fill_factor": 0.7048
+    }
+   }
+  },
+  {
+   "body": "source_224",
+   "layer": 224,
+   "target_layer": "Activ",
+   "power_W": 0.000924404,
+   "method": "coarse",
+   "footprint_um": [
+    4.9,
+    5.31
+   ],
+   "footprint_rect_um": [
+    159.55,
+    47.57,
+    164.45,
+    52.88
+   ],
+   "footprint_from": "shape",
+   "mesh_size_um": 2.0,
+   "device": "npn13G2$2@162000,50000",
+   "instance": "QDM1_D2",
+   "pcell": "npn13G2",
+   "params": {
+    "Nx": "1",
+    "Ny": "1",
+    "we": "0.07u",
+    "le": "0.90u"
+   },
+   "blocks": {
+    "Cont": {
+     "layers": [
+      "Cont",
+      "EMITTER_CONTACT"
+     ],
+     "shapes": 3,
+     "rect_um": [
+      161.175,
+      48.78,
+      162.825,
+      51.21
+     ],
+     "fill_factor": 0.1422
+    },
+    "Metal1": {
+     "layers": [
+      "Metal1"
+     ],
+     "shapes": 4,
+     "rect_um": [
+      161.025,
+      47.57,
+      162.975,
+      52.88
+     ],
+     "fill_factor": 0.7048
+    }
+   }
+  },
+  {
+   "body": "source_225",
+   "layer": 225,
+   "target_layer": "Activ",
+   "power_W": 0.000971866,
+   "method": "coarse",
+   "footprint_um": [
+    4.9,
+    5.31
+   ],
+   "footprint_rect_um": [
+    159.55,
+    95.57,
+    164.45,
+    100.88
+   ],
+   "footprint_from": "shape",
+   "mesh_size_um": 2.0,
+   "device": "npn13G2$2@162000,98000",
+   "instance": "QDS1_D2",
+   "pcell": "npn13G2",
+   "params": {
+    "Nx": "1",
+    "Ny": "1",
+    "we": "0.07u",
+    "le": "0.90u"
+   },
+   "blocks": {
+    "Cont": {
+     "layers": [
+      "Cont",
+      "EMITTER_CONTACT"
+     ],
+     "shapes": 3,
+     "rect_um": [
+      161.175,
+      96.78,
+      162.825,
+      99.21
+     ],
+     "fill_factor": 0.1422
+    },
+    "Metal1": {
+     "layers": [
+      "Metal1"
+     ],
+     "shapes": 4,
+     "rect_um": [
+      161.025,
+      95.57,
+      162.975,
+      100.88
+     ],
+     "fill_factor": 0.7048
+    }
+   }
+  },
+  {
+   "body": "source_226",
+   "layer": 226,
+   "target_layer": "Activ",
+   "power_W": 0.00205211,
+   "method": "coarse",
+   "footprint_um": [
+    19.7,
+    5.31
+   ],
+   "footprint_rect_um": [
+    163.05,
+    31.57,
+    182.75,
+    36.88
+   ],
+   "footprint_from": "shape",
+   "mesh_size_um": 2.0,
+   "device": "npn13G2$4@165500,34000",
+   "instance": "QDM1_T",
+   "pcell": "npn13G2",
+   "params": {
+    "Nx": "9",
+    "Ny": "1",
+    "we": "0.07u",
+    "le": "0.90u"
+   },
+   "blocks": {
+    "Cont": {
+     "layers": [
+      "Cont",
+      "EMITTER_CONTACT"
+     ],
+     "shapes": 11,
+     "rect_um": [
+      164.675,
+      32.78,
+      181.125,
+      35.21
+     ],
+     "fill_factor": 0.1284
+    },
+    "Metal1": {
+     "layers": [
+      "Metal1"
+     ],
+     "shapes": 11,
+     "rect_um": [
+      164.525,
+      31.57,
+      181.275,
+      36.88
+     ],
+     "fill_factor": 0.7239
+    }
+   }
+  },
+  {
+   "body": "source_227",
+   "layer": 227,
+   "target_layer": "Activ",
+   "power_W": 0.00205361,
+   "method": "coarse",
+   "footprint_um": [
+    19.7,
+    5.31
+   ],
+   "footprint_rect_um": [
+    163.05,
+    79.57,
+    182.75,
+    84.88
+   ],
+   "footprint_from": "shape",
+   "mesh_size_um": 2.0,
+   "device": "npn13G2$4@165500,82000",
+   "instance": "QDS1_T",
+   "pcell": "npn13G2",
+   "params": {
+    "Nx": "9",
+    "Ny": "1",
+    "we": "0.07u",
+    "le": "0.90u"
+   },
+   "blocks": {
+    "Cont": {
+     "layers": [
+      "Cont",
+      "EMITTER_CONTACT"
+     ],
+     "shapes": 11,
+     "rect_um": [
+      164.675,
+      80.78,
+      181.125,
+      83.21
+     ],
+     "fill_factor": 0.1284
+    },
+    "Metal1": {
+     "layers": [
+      "Metal1"
+     ],
+     "shapes": 11,
+     "rect_um": [
+      164.525,
+      79.57,
+      181.275,
+      84.88
+     ],
+     "fill_factor": 0.7239
+    }
+   }
+  },
+  {
+   "body": "source_228",
+   "layer": 228,
+   "target_layer": "Activ",
+   "power_W": 0.000845123,
+   "method": "coarse",
+   "footprint_um": [
+    4.9,
+    5.31
+   ],
+   "footprint_rect_um": [
+    170.55,
+    47.57,
+    175.45,
+    52.88
+   ],
+   "footprint_from": "shape",
+   "mesh_size_um": 2.0,
+   "device": "npn13G2$2@173000,50000",
+   "instance": "QDM1_H1",
+   "pcell": "npn13G2",
+   "params": {
+    "Nx": "1",
+    "Ny": "1",
+    "we": "0.07u",
+    "le": "0.90u"
+   },
+   "blocks": {
+    "Cont": {
+     "layers": [
+      "Cont",
+      "EMITTER_CONTACT"
+     ],
+     "shapes": 3,
+     "rect_um": [
+      172.175,
+      48.78,
+      173.825,
+      51.21
+     ],
+     "fill_factor": 0.1422
+    },
+    "Metal1": {
+     "layers": [
+      "Metal1"
+     ],
+     "shapes": 4,
+     "rect_um": [
+      172.025,
+      47.57,
+      173.975,
+      52.88
+     ],
+     "fill_factor": 0.7048
+    }
+   }
+  },
+  {
+   "body": "source_229",
+   "layer": 229,
+   "target_layer": "Activ",
+   "power_W": 0.000866793,
+   "method": "coarse",
+   "footprint_um": [
+    4.9,
+    5.31
+   ],
+   "footprint_rect_um": [
+    170.55,
+    95.57,
+    175.45,
+    100.88
+   ],
+   "footprint_from": "shape",
+   "mesh_size_um": 2.0,
+   "device": "npn13G2$2@173000,98000",
+   "instance": "QDS1_H1",
+   "pcell": "npn13G2",
+   "params": {
+    "Nx": "1",
+    "Ny": "1",
+    "we": "0.07u",
+    "le": "0.90u"
+   },
+   "blocks": {
+    "Cont": {
+     "layers": [
+      "Cont",
+      "EMITTER_CONTACT"
+     ],
+     "shapes": 3,
+     "rect_um": [
+      172.175,
+      96.78,
+      173.825,
+      99.21
+     ],
+     "fill_factor": 0.1422
+    },
+    "Metal1": {
+     "layers": [
+      "Metal1"
+     ],
+     "shapes": 4,
+     "rect_um": [
+      172.025,
+      95.57,
+      173.975,
+      100.88
+     ],
+     "fill_factor": 0.7048
+    }
+   }
+  },
+  {
+   "body": "source_230",
+   "layer": 230,
+   "target_layer": "Activ",
+   "power_W": 0.000867776,
+   "method": "coarse",
+   "footprint_um": [
+    4.9,
+    5.31
+   ],
+   "footprint_rect_um": [
+    181.55,
+    47.57,
+    186.45,
+    52.88
+   ],
+   "footprint_from": "shape",
+   "mesh_size_um": 2.0,
+   "device": "npn13G2$2@184000,50000",
+   "instance": "QDM1_H2",
+   "pcell": "npn13G2",
+   "params": {
+    "Nx": "1",
+    "Ny": "1",
+    "we": "0.07u",
+    "le": "0.90u"
+   },
+   "blocks": {
+    "Cont": {
+     "layers": [
+      "Cont",
+      "EMITTER_CONTACT"
+     ],
+     "shapes": 3,
+     "rect_um": [
+      183.175,
+      48.78,
+      184.825,
+      51.21
+     ],
+     "fill_factor": 0.1422
+    },
+    "Metal1": {
+     "layers": [
+      "Metal1"
+     ],
+     "shapes": 4,
+     "rect_um": [
+      183.025,
+      47.57,
+      184.975,
+      52.88
+     ],
+     "fill_factor": 0.7048
+    }
+   }
+  },
+  {
+   "body": "source_231",
+   "layer": 231,
+   "target_layer": "Activ",
+   "power_W": 0.000859042,
+   "method": "coarse",
+   "footprint_um": [
+    4.9,
+    5.31
+   ],
+   "footprint_rect_um": [
+    181.55,
+    95.57,
+    186.45,
+    100.88
+   ],
+   "footprint_from": "shape",
+   "mesh_size_um": 2.0,
+   "device": "npn13G2$2@184000,98000",
+   "instance": "QDS1_H2",
+   "pcell": "npn13G2",
+   "params": {
+    "Nx": "1",
+    "Ny": "1",
+    "we": "0.07u",
+    "le": "0.90u"
+   },
+   "blocks": {
+    "Cont": {
+     "layers": [
+      "Cont",
+      "EMITTER_CONTACT"
+     ],
+     "shapes": 3,
+     "rect_um": [
+      183.175,
+      96.78,
+      184.825,
+      99.21
+     ],
+     "fill_factor": 0.1422
+    },
+    "Metal1": {
+     "layers": [
+      "Metal1"
+     ],
+     "shapes": 4,
+     "rect_um": [
+      183.025,
+      95.57,
+      184.975,
+      100.88
+     ],
+     "fill_factor": 0.7048
+    }
+   }
+  },
+  {
+   "body": "source_232",
+   "layer": 232,
+   "target_layer": "Activ",
+   "power_W": 0.00196696,
+   "method": "coarse",
+   "footprint_um": [
+    4.9,
+    5.31
+   ],
+   "footprint_rect_um": [
+    192.55,
+    47.57,
+    197.45,
+    52.88
+   ],
+   "footprint_from": "shape",
+   "mesh_size_um": 2.0,
+   "device": "npn13G2$2@195000,50000",
+   "instance": "QDM1_C2",
+   "pcell": "npn13G2",
+   "params": {
+    "Nx": "1",
+    "Ny": "1",
+    "we": "0.07u",
+    "le": "0.90u"
+   },
+   "blocks": {
+    "Cont": {
+     "layers": [
+      "Cont",
+      "EMITTER_CONTACT"
+     ],
+     "shapes": 3,
+     "rect_um": [
+      194.175,
+      48.78,
+      195.825,
+      51.21
+     ],
+     "fill_factor": 0.1422
+    },
+    "Metal1": {
+     "layers": [
+      "Metal1"
+     ],
+     "shapes": 4,
+     "rect_um": [
+      194.025,
+      48.74,
+      197.45,
+      52.88
+     ],
+     "fill_factor": 0.3787
+    }
+   }
+  },
+  {
+   "body": "source_233",
+   "layer": 233,
+   "target_layer": "Activ",
+   "power_W": 0.00195804,
+   "method": "coarse",
+   "footprint_um": [
+    4.9,
+    5.31
+   ],
+   "footprint_rect_um": [
+    192.55,
+    95.57,
+    197.45,
+    100.88
+   ],
+   "footprint_from": "shape",
+   "mesh_size_um": 2.0,
+   "device": "npn13G2$2@195000,98000",
+   "instance": "QDS1_C2",
+   "pcell": "npn13G2",
+   "params": {
+    "Nx": "1",
+    "Ny": "1",
+    "we": "0.07u",
+    "le": "0.90u"
+   },
+   "blocks": {
+    "Cont": {
+     "layers": [
+      "Cont",
+      "EMITTER_CONTACT"
+     ],
+     "shapes": 3,
+     "rect_um": [
+      194.175,
+      96.78,
+      195.825,
+      99.21
+     ],
+     "fill_factor": 0.1422
+    },
+    "Metal1": {
+     "layers": [
+      "Metal1"
+     ],
+     "shapes": 4,
+     "rect_um": [
+      194.025,
+      96.74,
+      197.45,
+      100.88
+     ],
+     "fill_factor": 0.3787
+    }
+   }
+  },
+  {
+   "body": "source_234",
+   "layer": 234,
+   "target_layer": "Activ",
+   "power_W": 0.00371017,
+   "method": "coarse",
+   "footprint_um": [
+    6.75,
+    5.31
+   ],
+   "footprint_rect_um": [
+    223.55,
+    247.57,
+    230.3,
+    252.88
+   ],
+   "footprint_from": "shape",
+   "mesh_size_um": 2.0,
+   "device": "npn13G2$1@226000,250000",
+   "instance": "QDDV_A",
+   "pcell": "npn13G2",
+   "params": {
+    "Nx": "2",
+    "Ny": "1",
+    "we": "0.07u",
+    "le": "0.90u"
+   },
+   "blocks": {
+    "Cont": {
+     "layers": [
+      "Cont",
+      "EMITTER_CONTACT"
+     ],
+     "shapes": 4,
+     "rect_um": [
+      225.175,
+      248.78,
+      228.675,
+      251.21
+     ],
+     "fill_factor": 0.1341
+    },
+    "Metal1": {
+     "layers": [
+      "Metal1"
+     ],
+     "shapes": 5,
+     "rect_um": [
+      225.025,
+      247.57,
+      228.825,
+      252.88
+     ],
+     "fill_factor": 0.7145
+    }
+   }
+  },
+  {
+   "body": "source_235",
+   "layer": 235,
+   "target_layer": "Activ",
+   "power_W": 0.0036591,
+   "method": "coarse",
+   "footprint_um": [
+    6.75,
+    5.31
+   ],
+   "footprint_rect_um": [
+    245.55,
+    247.57,
+    252.3,
+    252.88
+   ],
+   "footprint_from": "shape",
+   "mesh_size_um": 2.0,
+   "device": "npn13G2$1@248000,250000",
+   "instance": "QDDV_B",
+   "pcell": "npn13G2",
+   "params": {
+    "Nx": "2",
+    "Ny": "1",
+    "we": "0.07u",
+    "le": "0.90u"
+   },
+   "blocks": {
+    "Cont": {
+     "layers": [
+      "Cont",
+      "EMITTER_CONTACT"
+     ],
+     "shapes": 4,
+     "rect_um": [
+      247.175,
+      248.78,
+      250.675,
+      251.21
+     ],
+     "fill_factor": 0.1341
+    },
+    "Metal1": {
+     "layers": [
+      "Metal1"
+     ],
+     "shapes": 5,
+     "rect_um": [
+      247.025,
+      247.57,
+      250.825,
+      252.88
+     ],
+     "fill_factor": 0.7145
+    }
+   }
+  },
+  {
+   "body": "source_236",
+   "layer": 236,
+   "target_layer": "Activ",
+   "power_W": 0.00045816,
+   "method": "coarse",
+   "footprint_um": [
+    4.9,
+    5.31
+   ],
+   "footprint_rect_um": [
+    309.55,
+    33.57,
+    314.45,
+    38.88
+   ],
+   "footprint_from": "shape",
+   "mesh_size_um": 2.0,
+   "device": "npn13G2$2@312000,36000",
+   "instance": "QDIV_BR",
+   "pcell": "npn13G2",
+   "params": {
+    "Nx": "1",
+    "Ny": "1",
+    "we": "0.07u",
+    "le": "0.90u"
+   },
+   "blocks": {
+    "Cont": {
+     "layers": [
+      "Cont",
+      "EMITTER_CONTACT"
+     ],
+     "shapes": 3,
+     "rect_um": [
+      311.175,
+      34.78,
+      312.825,
+      37.21
+     ],
+     "fill_factor": 0.1422
+    },
+    "Metal1": {
+     "layers": [
+      "Metal1"
+     ],
+     "shapes": 2,
+     "rect_um": [
+      309.55,
+      34.74,
+      314.4,
+      37.25
+     ],
+     "fill_factor": 0.4173
+    }
+   }
+  },
+  {
+   "body": "source_237",
+   "layer": 237,
+   "target_layer": "Activ",
+   "power_W": 0.00271786,
+   "method": "coarse",
+   "footprint_um": [
+    10.45,
+    5.31
+   ],
+   "footprint_rect_um": [
+    411.55,
+    375.57,
+    422.0,
+    380.88
+   ],
+   "footprint_from": "shape",
+   "mesh_size_um": 2.0,
+   "device": "npn13G2@414000,378000",
+   "instance": "QVCO_6",
+   "pcell": "npn13G2",
+   "params": {
+    "Nx": "4",
+    "Ny": "1",
+    "we": "0.07u",
+    "le": "0.90u"
+   },
+   "blocks": {
+    "Cont": {
+     "layers": [
+      "Cont",
+      "EMITTER_CONTACT"
+     ],
+     "shapes": 6,
+     "rect_um": [
+      413.175,
+      376.78,
+      420.375,
+      379.21
+     ],
+     "fill_factor": 0.1304
+    },
+    "Metal1": {
+     "layers": [
+      "Metal1"
+     ],
+     "shapes": 6,
+     "rect_um": [
+      413.025,
+      375.57,
+      420.525,
+      380.88
+     ],
+     "fill_factor": 0.7205
+    }
+   }
+  },
+  {
+   "body": "source_238",
+   "layer": 238,
+   "target_layer": "Activ",
+   "power_W": 0.00529035,
+   "method": "coarse",
+   "footprint_um": [
+    6.75,
+    5.31
+   ],
+   "footprint_rect_um": [
+    423.55,
+    177.57,
+    430.3,
+    182.88
+   ],
+   "footprint_from": "shape",
+   "mesh_size_um": 2.0,
+   "device": "npn13G2$1@426000,180000",
+   "instance": "QPRX_A",
+   "pcell": "npn13G2",
+   "params": {
+    "Nx": "2",
+    "Ny": "1",
+    "we": "0.07u",
+    "le": "0.90u"
+   },
+   "blocks": {
+    "Cont": {
+     "layers": [
+      "Cont",
+      "EMITTER_CONTACT"
+     ],
+     "shapes": 4,
+     "rect_um": [
+      425.175,
+      178.78,
+      428.675,
+      181.21
+     ],
+     "fill_factor": 0.1341
+    },
+    "Metal1": {
+     "layers": [
+      "Metal1"
+     ],
+     "shapes": 4,
+     "rect_um": [
+      425.025,
+      177.57,
+      428.825,
+      182.88
+     ],
+     "fill_factor": 0.7145
+    }
+   }
+  },
+  {
+   "body": "source_239",
+   "layer": 239,
+   "target_layer": "Activ",
+   "power_W": 0.00163607,
+   "method": "coarse",
+   "footprint_um": [
+    6.75,
+    5.31
+   ],
+   "footprint_rect_um": [
+    423.55,
+    293.57,
+    430.3,
+    298.88
+   ],
+   "footprint_from": "shape",
+   "mesh_size_um": 2.0,
+   "device": "npn13G2$1@426000,296000",
+   "instance": "QEF_1",
+   "pcell": "npn13G2",
+   "params": {
+    "Nx": "2",
+    "Ny": "1",
+    "we": "0.07u",
+    "le": "0.90u"
+   },
+   "blocks": {
+    "Cont": {
+     "layers": [
+      "Cont",
+      "EMITTER_CONTACT"
+     ],
+     "shapes": 4,
+     "rect_um": [
+      425.175,
+      294.78,
+      428.675,
+      297.21
+     ],
+     "fill_factor": 0.1341
+    },
+    "Metal1": {
+     "layers": [
+      "Metal1"
+     ],
+     "shapes": 4,
+     "rect_um": [
+      423.55,
+      294.74,
+      430.3,
+      298.88
+     ],
+     "fill_factor": 0.471
+    }
+   }
+  },
+  {
+   "body": "source_240",
+   "layer": 240,
+   "target_layer": "HEAT_TRANSISTOR",
+   "power_W": 0.000611204,
+   "method": "detailed",
+   "mesh_size_um": 2.0,
+   "device": "nmos@436800,278000",
+   "instance": "MBS",
+   "pcell": "nmos",
+   "params": {
+    "w": "24u",
+    "l": "0.13u",
+    "ng": "12",
+    "from_gates": "True"
+   },
+   "note": "no footprint"
+  },
+  {
+   "body": "source_241",
+   "layer": 241,
+   "target_layer": "Activ",
+   "power_W": 0.00525814,
+   "method": "coarse",
+   "footprint_um": [
+    6.75,
+    5.31
+   ],
+   "footprint_rect_um": [
+    445.55,
+    177.57,
+    452.3,
+    182.88
+   ],
+   "footprint_from": "shape",
+   "mesh_size_um": 2.0,
+   "device": "npn13G2$1@448000,180000",
+   "instance": "QPRX_B",
+   "pcell": "npn13G2",
+   "params": {
+    "Nx": "2",
+    "Ny": "1",
+    "we": "0.07u",
+    "le": "0.90u"
+   },
+   "blocks": {
+    "Cont": {
+     "layers": [
+      "Cont",
+      "EMITTER_CONTACT"
+     ],
+     "shapes": 4,
+     "rect_um": [
+      447.175,
+      178.78,
+      450.675,
+      181.21
+     ],
+     "fill_factor": 0.1341
+    },
+    "Metal1": {
+     "layers": [
+      "Metal1"
+     ],
+     "shapes": 4,
+     "rect_um": [
+      447.025,
+      177.57,
+      450.825,
+      182.88
+     ],
+     "fill_factor": 0.7145
+    }
+   }
+  },
+  {
+   "body": "source_242",
+   "layer": 242,
+   "target_layer": "Activ",
+   "power_W": 0.00162304,
+   "method": "coarse",
+   "footprint_um": [
+    6.75,
+    5.31
+   ],
+   "footprint_rect_um": [
+    445.55,
+    293.57,
+    452.3,
+    298.88
+   ],
+   "footprint_from": "shape",
+   "mesh_size_um": 2.0,
+   "device": "npn13G2$1@448000,296000",
+   "instance": "QEF_2",
+   "pcell": "npn13G2",
+   "params": {
+    "Nx": "2",
+    "Ny": "1",
+    "we": "0.07u",
+    "le": "0.90u"
+   },
+   "blocks": {
+    "Cont": {
+     "layers": [
+      "Cont",
+      "EMITTER_CONTACT"
+     ],
+     "shapes": 4,
+     "rect_um": [
+      447.175,
+      294.78,
+      450.675,
+      297.21
+     ],
+     "fill_factor": 0.1341
+    },
+    "Metal1": {
+     "layers": [
+      "Metal1"
+     ],
+     "shapes": 4,
+     "rect_um": [
+      447.025,
+      293.57,
+      452.3,
+      298.88
+     ],
+     "fill_factor": 0.5295
+    }
+   }
+  },
+  {
+   "body": "source_243",
+   "layer": 243,
+   "target_layer": "Activ",
+   "power_W": 0.0027072,
+   "method": "coarse",
+   "footprint_um": [
+    10.45,
+    5.31
+   ],
+   "footprint_rect_um": [
+    451.55,
+    375.57,
+    462.0,
+    380.88
+   ],
+   "footprint_from": "shape",
+   "mesh_size_um": 2.0,
+   "device": "npn13G2@454000,378000",
+   "instance": "QVCO_7",
+   "pcell": "npn13G2",
+   "params": {
+    "Nx": "4",
+    "Ny": "1",
+    "we": "0.07u",
+    "le": "0.90u"
+   },
+   "blocks": {
+    "Cont": {
+     "layers": [
+      "Cont",
+      "EMITTER_CONTACT"
+     ],
+     "shapes": 6,
+     "rect_um": [
+      453.175,
+      376.78,
+      460.375,
+      379.21
+     ],
+     "fill_factor": 0.1304
+    },
+    "Metal1": {
+     "layers": [
+      "Metal1"
+     ],
+     "shapes": 6,
+     "rect_um": [
+      453.025,
+      375.57,
+      460.525,
+      380.88
+     ],
+     "fill_factor": 0.7205
+    }
+   }
+  },
+  {
+   "body": "source_244",
+   "layer": 244,
+   "target_layer": "Activ",
+   "power_W": 0.00310483,
+   "method": "coarse",
+   "footprint_um": [
+    6.75,
+    5.31
+   ],
+   "footprint_rect_um": [
+    753.55,
+    317.57,
+    760.3,
+    322.88
+   ],
+   "footprint_from": "shape",
+   "mesh_size_um": 2.0,
+   "device": "npn13G2$1@756000,320000",
+   "instance": "QPTX_A",
+   "pcell": "npn13G2",
+   "params": {
+    "Nx": "2",
+    "Ny": "1",
+    "we": "0.07u",
+    "le": "0.90u"
+   },
+   "blocks": {
+    "Cont": {
+     "layers": [
+      "Cont",
+      "EMITTER_CONTACT"
+     ],
+     "shapes": 4,
+     "rect_um": [
+      755.175,
+      318.78,
+      758.675,
+      321.21
+     ],
+     "fill_factor": 0.1341
+    },
+    "Metal1": {
+     "layers": [
+      "Metal1"
+     ],
+     "shapes": 4,
+     "rect_um": [
+      755.025,
+      317.57,
+      758.825,
+      322.88
+     ],
+     "fill_factor": 0.7145
+    }
+   }
+  },
+  {
+   "body": "source_245",
+   "layer": 245,
+   "target_layer": "Activ",
+   "power_W": 0.00308118,
+   "method": "coarse",
+   "footprint_um": [
+    6.75,
+    5.31
+   ],
+   "footprint_rect_um": [
+    775.55,
+    317.57,
+    782.3,
+    322.88
+   ],
+   "footprint_from": "shape",
+   "mesh_size_um": 2.0,
+   "device": "npn13G2$1@778000,320000",
+   "instance": "QPTX_B",
+   "pcell": "npn13G2",
+   "params": {
+    "Nx": "2",
+    "Ny": "1",
+    "we": "0.07u",
+    "le": "0.90u"
+   },
+   "blocks": {
+    "Cont": {
+     "layers": [
+      "Cont",
+      "EMITTER_CONTACT"
+     ],
+     "shapes": 4,
+     "rect_um": [
+      777.175,
+      318.78,
+      780.675,
+      321.21
+     ],
+     "fill_factor": 0.1341
+    },
+    "Metal1": {
+     "layers": [
+      "Metal1"
+     ],
+     "shapes": 4,
+     "rect_um": [
+      777.025,
+      317.57,
+      780.825,
+      322.88
+     ],
+     "fill_factor": 0.7145
+    }
+   }
+  }
+ ]
+}
