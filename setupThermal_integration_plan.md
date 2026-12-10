@@ -530,7 +530,7 @@ routes` (fresh exports, footprints in the map; models in `models/routes/`), `rou
   setupThermal gives the resistors these mesh sizes itself, and its script and table match.
 - Found on the way: the study's PA must be the file on P: (`D:/Palace_testcases/klayout_export/` has a copy with
   filled openings); `fill_ground_holes` found no Metal2 opening in the raw chip export: gds_prepare_for_EM
-  1.10.0 dropped KLayout's keyhole polygon of the mesh (fixed on gds_prepare_for_EM branch `keyhole-ground-holes`).
+  1.10.0 dropped KLayout's keyhole polygon of the mesh (fixed in gds_prepare_for_EM 1.10.1).
 
 ### 7. EMStudio: keywords and the results call
 
