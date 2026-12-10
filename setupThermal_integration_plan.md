@@ -1,6 +1,11 @@
 # Plan: device temperatures from coarse chip models, for gds2palace scripts, setupThermal and EMStudio
 
-Status: plan, nothing implemented. Written 2026-12-08; rewritten the same day so that the method doesn't need
+Status on 2026-12-10: work packages 0 to 6 are done and released (gds2palace 0.14.0, setupEM 0.23.0, KLayout EM
+Export 0.7.0, gds2openEMS 0.9.0, gds_prepare_for_EM 1.10.1, all on 10 December 2026). Open: work package 7
+(EMStudio, only when asked) and one item of work package 8 (see there). The text below is the plan as written;
+the "Done on" paragraphs name the commits of the then branch `coarse-thermal`, which is merged and deleted.
+
+Written 2026-12-08; rewritten the same day so that the method doesn't need
 setupEM, revised the same day after a review against the code of all five repos (see "Decisions", 6 to 9), and the
 open decisions settled the same day (10 to 15). The fine models for npn13G2L and npn13G2V of work package 1 are
 done.
@@ -197,7 +202,8 @@ switched without going back to KLayout.
 
 ## What exists in the tools today
 
-Code survey of 2026-12-08. Repos on this machine:
+Code survey of 2026-12-08, before the work packages (versions of that day; released since: see the status at the
+top). Repos on this machine:
 
 | Repo | Path | Relevant code |
 | --- | --- | --- |
@@ -550,6 +556,13 @@ package 6), so the pull request is small and nothing waits for it.
 
 ### 8. Documentation
 
+State on 2026-12-10: done with the releases, except two items. Open: the gds2palace thermal guide
+(`Elmer_Thermal_Workflow.md`) has no section "Coarse device models", although the header of
+`<model>_temperatures.csv` points to it; today the content is in gds2palace's `AGENTS.md`, in
+`thermal_model_files.md` and in setupEM's user guide. Open with work package 7: the EMStudio README. The guide
+"device data for a new technology" exists only as the file format (`thermal_model_files.md`, section 5) and
+the recipe in `npn13G2_coarse_model`.
+
 - gds2palace thermal guide: coarse device models, the setting, the results command, the device data and the
   sidecar specification. Why footprints sit on `Activ` while detailed sources belong on `HEAT_TRANSISTOR`. Not in
   the EM user guide.
@@ -621,9 +634,8 @@ after that:
   layers together.
 - Several chips in one model: the map's coordinates and layer numbers need each chip's offset (decision 7).
 - Whole tape-out layouts: fill the repeated ground-plane openings first (gds2palace MCP `measure_holes`,
-  `simplify_layout`), use gds2palace 0.13.3 or newer. gds2palace newer than 0.13.3 retries other random seeds on
-  zero-volume elements (issue #134); with 0.13.3, set `stacked_edge_refinement` to 2 if the mesh has zero-volume
-  elements.
+  `simplify_layout`), with gds_prepare_for_EM 1.10.1 or newer, and use gds2palace 0.14.0 or newer (first 3D mesh without gmsh's random
+  node move, retries with other seeds, device blocks and via rectangles).
 - Don't scale by `Rth_fine / Rth_coarse`: that multiplies the neighbours' heat too.
 
 ## Rules for the agent
@@ -631,10 +643,9 @@ after that:
 - Read `D:\github-claude\CLAUDE.md` and each repo's `AGENTS.md` / `CLAUDE.md` first. `origin` is the fork
   (`volkermuehlhaus-claude`); push only there. Pull requests to `upstream` only when the user asks, each time.
   EMStudio is the exception: `origin` is IHP-GmbH, `fork` is volkermuehlhaus-claude; push only to `fork`.
-- setupEM `main` is 2 commits ahead of `origin/main`, klayout_em_export 19 (state 2026-12-08), and the working
-  copies of gds2palace and setupEM were on feature branches that day (`zero-volume-seed-retry`,
-  `stackup-preview-decimals`): run `git status -sb` in each repo and check with the user before building on them.
-- Work on a branch per work package; commit and push only when the user asks.
+- Since 2026-12-10 every fork's `main` equals upstream `main` and the working copies are on `main`. Work on a
+  topic branch from upstream `main` (the same name in every repo it touches), deleted after its pull request is
+  merged; no `dev` branch. Commit and push only when the user asks.
 - Tools are installed in editable mode in `D:\venv\palace`; Elmer 26.2 is on the PATH. Setup check:
   `python check_setup.py` in `thermal_simulation_IHP`.
 - Never read or search inside OneDrive folders or scan `C:\Users\volker` recursively.
