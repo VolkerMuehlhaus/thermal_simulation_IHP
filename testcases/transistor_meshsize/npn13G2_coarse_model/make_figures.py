@@ -453,11 +453,13 @@ Z_ACTIV, Z_HT, Z_CONT, Z_M1 = (0.0, 0.4), (0.36, 0.4), (0.4, 1.04), (1.04, 1.46)
 SKETCH_LAYERS = {"Activ": [(1, 0), (1, 20)], "Cont": [(6, 0)], "Metal1": [(8, 0)], "heat": [(202, 0)]}
 FILL = {"EPI": "#c6d8ee", "Activ": "#8fb3de", "SiO2": "#fbf3d5", "Cont": "#6f6f6f", "Metal1": "#b4b4b4",
         "heat": "#e8590c"}
+BLOCK_FILL = {"Cont": "#bdbdbd", "Metal1": "#dcdcdc"}      # device blocks of the coarse model: lighter, hatched
 
 
 def fig_sketch():
     """Top view of the npn13G2 (Nx = 4) with its heat bars and both footprints, and two cuts along y through one
-    emitter: the PDK heat bars (fine model) and the TRANS footprint on Activ (coarse model)."""
+    emitter: the PDK heat bars (fine model) and the TRANS footprint on Activ (coarse model). The coarse cut shows
+    the device blocks of the stored coarse model (thermal_sources.json): contacts and Metal1 as one block each."""
     import gdstk
     from matplotlib.patches import Polygon, Rectangle
 
@@ -508,13 +510,27 @@ def fig_sketch():
     # cuts
     (_, fy1), (_, fy2) = footprints["trans"]
     cases = [("Fine model: the PDK heat bars on HEAT_TRANSISTOR (top 40 nm of Activ)", False),
-             ("Coarse model: the TRANS footprint on Activ, 0.4 µm of heated silicon down to the EPI", True)]
+             ("Coarse model: the TRANS footprint on Activ, 0.4 µm of heated silicon down to the EPI; "
+              "contacts and Metal1 as one block each", True)]
+    with open(os.path.join(HERE, "models", f"Nx{SKETCH_NX}", f"npn13G2_Nx{SKETCH_NX}_trans_h2", "elmer_model",
+                           f"npn13G2_Nx{SKETCH_NX}_trans_h2_data", "thermal_sources.json")) as f:
+        blocks = json.load(f)["sources"][0]["blocks"]
     y_lim, z_lim = (y_mid - 4.5, y_mid + 4.5), (-0.45, 1.65)
     for i, (title, footprint) in enumerate(cases):
         ax = fig.add_subplot(grid[i, 1])
         ax.add_patch(Rectangle((y_lim[0], 0), y_lim[1] - y_lim[0], z_lim[1], fc=FILL["SiO2"], ec="none"))
         ax.add_patch(Rectangle((y_lim[0], z_lim[0]), y_lim[1] - y_lim[0], -z_lim[0], fc=FILL["EPI"], ec="none"))
         for layer, (z1, z2) in (("Activ", Z_ACTIV), ("Cont", Z_CONT), ("Metal1", Z_M1)):
+            if footprint and layer in blocks:
+                # the block: the bounding box of the layer's shapes at the transistor, as a diluted material
+                _, y1, _, y2 = blocks[layer]["rect_um"]
+                ax.add_patch(Rectangle((y1, z1), y2 - y1, z2 - z1, fc=BLOCK_FILL[layer], ec=FILL[layer], lw=0.8,
+                                       hatch="////"))
+                ax.text((y1 + y2) / 2, (z1 + z2) / 2,
+                        f"{layer} block, {blocks[layer]['fill_factor'] * 100:.0f} % filled", ha="center",
+                        va="center", fontsize=8.5, color=TEXT,
+                        bbox={"boxstyle": "round,pad=0.2", "fc": "white", "ec": "none", "alpha": 0.85})
+                continue
             for y1, y2 in cut(shapes[layer], x_cut):
                 ax.add_patch(Rectangle((y1, z1), y2 - y1, z2 - z1, fc=FILL[layer], ec="none"))
         if not footprint:
@@ -535,8 +551,10 @@ def fig_sketch():
             ax.spines[side].set_visible(False)
     ax.set_xlabel(f"y (µm), along the cut at x = {x_cut:.2f} µm")
     handles = [Rectangle((0, 0), 1, 1, fc=FILL[k]) for k in ("Activ", "Cont", "Metal1", "heat")]
-    fig.legend(handles, ["Activ (silicon)", "Cont, emitter contact (W)", "Metal1", "heat source"],
-               loc="lower right", bbox_to_anchor=(0.9, 0.0), ncol=4, frameon=False, fontsize=9)
+    handles.append(Rectangle((0, 0), 1, 1, fc=BLOCK_FILL["Cont"], ec=FILL["Cont"], lw=0.8, hatch="////"))
+    fig.legend(handles, ["Activ (silicon)", "Cont, emitter contact (W)", "Metal1", "heat source",
+                         "device block (coarse model)"],
+               loc="lower right", bbox_to_anchor=(0.98, 0.0), ncol=5, frameon=False, fontsize=9)
     fig.suptitle("Where the heat goes in: heat bars vs footprint (cuts about to scale)", fontsize=11)
     fig.subplots_adjust(left=0.05, right=0.98, top=0.88, bottom=0.2)
     fig.savefig(os.path.join(IMG, "footprint_sketch.png"), dpi=150)

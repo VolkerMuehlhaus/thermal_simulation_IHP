@@ -234,7 +234,7 @@ def _thermal_devices():
 
 def halfspace_rth(rects, k=K_SILICON):
     """Rth in K/W from the mean temperature of rectangles (x1, y1, x2, y2) in um, heated with one uniform heat flux, on
-    the surface of a half-space of conductivity k in W/(m K) with an adiabatic top, exact
+    the surface of a half-space of conductivity k in W/(m K) with no heat through the surface itself, exact
     (gds2palace.util_thermal_devices.halfspace_rth)."""
     return _thermal_devices().halfspace_rth(rects, k)
 

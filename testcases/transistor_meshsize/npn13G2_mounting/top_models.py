@@ -6,7 +6,7 @@ high, and 298 K at the pillar's top. Three positions:
         emitter Metal2 up to the pad (Via2 to TopVia2)
   over  the pad over the transistor, not connected (oxide between the transistor's Metal2 and the pad)
   side  the pad 60 um beside the transistor (centre to centre, in y), not connected
-Cases (boundaries): <position> with the backside adiabatic (all heat leaves through the pillar, flip-chip),
+Cases (boundaries): <position> with the backside not cooled (all heat leaves through the pillar, flip-chip),
 on_bs with the backside at 298 K as well, and stack_bs: the stack and the pad of position on without a pillar,
 backside at 298 K (the stack as wiring only).
 

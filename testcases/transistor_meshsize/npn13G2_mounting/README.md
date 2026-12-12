@@ -46,9 +46,9 @@ a copper pillar of 40 µm × 40 µm, 40 µm high (390 W/(m K)). Three positions:
 - **over**: the pad over the transistor, not connected. Oxide lies between the transistor's Metal2 and the pad.
 - **side**: the pad 60 µm beside the transistor, not connected.
 
-Each position is run with an adiabatic backside, so all heat leaves through the pillar (flip-chip). Position on is
-also run with the backside at 298 K (`pon_bs`), and without the pillar, as wiring only, with the backside at 298 K
-(`pstack_bs`).
+Each position is run with a backside that is not cooled, so all heat leaves through the pillar (flip-chip). Position
+on is also run with the backside at 298 K (`pon_bs`), and without the pillar, as wiring only, with the backside at 298
+K (`pstack_bs`).
 
 ## Results
 
@@ -82,9 +82,9 @@ Rth of the fine model (mean) and the error of the method, mean / peak, at h = 2 
 
 | Case | Nx = 1 | Nx = 4 | Nx = 10 |
 | --- | ---: | ---: | ---: |
-| pillar beside, backside adiabatic | 12053 K/W, +0.0 % / +0.0 % | 5440, +0.1 % / +0.1 % | 3824, +0.0 % / +0.0 % |
-| pillar over, not connected, backside adiabatic | 11879, +0.4 % / +0.4 % | 5271, +0.6 % / +0.8 % | 3654, +0.7 % / +0.8 % |
-| pillar on the emitter stack, backside adiabatic | 11330, +4.0 % / +4.7 % | 4647, +6.5 % / +7.7 % | 2829, +6.9 % / +8.5 % |
+| pillar beside, backside not cooled | 12053 K/W, +0.0 % / +0.0 % | 5440, +0.1 % / +0.1 % | 3824, +0.0 % / +0.0 % |
+| pillar over, not connected, backside not cooled | 11879, +0.4 % / +0.4 % | 5271, +0.6 % / +0.8 % | 3654, +0.7 % / +0.8 % |
+| pillar on the emitter stack, backside not cooled | 11330, +4.0 % / +4.7 % | 4647, +6.5 % / +7.7 % | 2829, +6.9 % / +8.5 % |
 | pillar on the emitter stack, backside at 298 K | 9308, +2.9 % / +3.4 % | 2821, +4.8 % / +5.6 % | 1265, +5.8 % / +7.0 % |
 | stack and pad without a pillar, backside at 298 K | 9331, +2.7 % / +3.2 % | 2853, +3.9 % / +4.7 % | 1302, +3.9 % / +4.8 % |
 
@@ -106,7 +106,7 @@ Rth of the fine model (mean) and the error of the method, mean / peak, at h = 2 
 | Case | Nx = 1 | Nx = 4 | Nx = 10 |
 | --- | ---: | ---: | ---: |
 | pillar on the stack, backside at 298 K | +0.2 % / +0.2 % | +0.8 % / +0.8 % | +1.8 % / +2.1 % |
-| pillar on the stack, backside adiabatic | +1.8 % / +2.0 % | +4.1 % / +4.7 % | +5.1 % / +6.2 % |
+| pillar on the stack, backside not cooled | +1.8 % / +2.0 % | +4.1 % / +4.7 % | +5.1 % / +6.2 % |
 
 (mean / peak, h = 2 µm.) With the backside cooled, an `R_corr` that includes the transistor's wiring brings the
 method back within 2 %. When the pillar is the only heat sink, it doesn't: the heat then flows up through the stack
@@ -198,4 +198,4 @@ Details of the setup that are not mentioned above:
 - Group C, model extent: gds2palace takes the extent from the shapes it uses. Without the backside boundary the
   region outline is not among them, so a 2 µm TopMetal2 square in each corner of the region keeps the model at 1 mm.
 - A fixed temperature can be put on any stackup layer (`constanttemp` with a marker layer and a target layer); a
-  backside without one is adiabatic.
+  backside without one lets no heat through.

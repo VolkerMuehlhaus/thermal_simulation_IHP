@@ -71,7 +71,7 @@ placed the PDK symbols' pins elsewhere than the designer's library, so its wires
   the model.
 - The repeated openings of the ground planes filled (`fill_ground_holes`): 852 openings of 0.18 µm in Metal1.
 - Stackup `SG13G2_FEM_200um.xml`, a copy of the one in `../../sio2_thermalcond`, with field oxide
-  (1.4 W/(m·K)), 200 µm wafer, backside at 298 K, the chip's edges adiabatic.
+  (1.4 W/(m·K)), 200 µm wafer, backside at 298 K, no heat through the chip's edges.
 - `device_heat_sources = 'coarse'` at h = 2 µm: each npn13G2 is its footprint plus `R_corr`. Inside the
   footprint, its contacts with the emitter windows and its Metal1 are one block each (the device data's `blocks`),
   and the vias between the same two metal shapes are one rectangle each (`via_rectangles`, on by default in coarse

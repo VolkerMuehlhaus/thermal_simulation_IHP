@@ -142,7 +142,7 @@ R_corr = Rth_device − Rth_footprint(h)
   on the transistor.
 
 **The footprint part is a formula.** A rectangle with uniform heat flux on the surface of a silicon half-space
-(adiabatic top) has an exact mean temperature: the spreading resistance of a rectangle (Yovanovich), here with
+(no heat through the surface itself) has an exact mean temperature: the spreading resistance of a rectangle (Yovanovich), here with
 k = 83 W/(m K), the stackup's silicon at 298 K:
 
 ```text
@@ -420,8 +420,8 @@ was run on the npn13G2 Nx = 10 of a 60 GHz power amplifier (MPA), a partner desi
 
 - **The cut-out** (`layout/mpa60_cutout.gds`): the thermal export of the whole chip (without its fill), cut down to
   200 µm × 200 µm around the transistor. It keeps all the chip's metal there, Metal1 to TopMetal2, and one rppd
-  resistor about 30 µm away (0 W, meshed at 2 µm). The backside is at 298 K under the whole cut-out; its sides are
-  adiabatic.
+  resistor about 30 µm away (0 W, meshed at 2 µm). The backside is at 298 K under the whole cut-out; its sides let
+  no heat through.
 - **The transistor** is the plain pcell: its contacts match the PDK's exactly, rotated by 90° and mirrored. So it
   has the same `TRANS` (5.31 × 21.55 µm) and heat bars as Nx = 10 in the calibration. It gets 0.1 mW.
 - **The wiring check** (`layout/mpa60_nowiring.gds`): the same cut-out, with all its metal and vias replaced by
@@ -445,7 +445,7 @@ models instead of the formula gives +4.9 % to +5.6 % and +6.0 % to +6.7 % with t
 value.
 
 - **Far away works as intended.** Without the wiring, the cut-out raises the transistor's Rth by 14 % against the
-  1 mm model: it is only 200 µm wide, with adiabatic sides. The footprint sees the same rise, and the method stays
+  1 mm model: it is only 200 µm wide, and no heat leaves through its sides. The footprint sees the same rise, and the method stays
   within 0.6 %.
 - **The wiring on the transistor doesn't.** It lowers the transistor's Rth by 117 K/W (8 %), but the footprint's
   by only 41 K/W. In the chip, Metal1 covers 63 % of the `TRANS` area and Metal2 and Metal3 78 % each (the pcell
@@ -470,7 +470,7 @@ with gds2palace's coarse mode). This part gives its reference: the transistor's 
 | 0.03125 µm | 1409 / 1560 | 1231 / 1380 | −178 / −180 |
 | converged | 1434 / 1568 | 1256 / 1390 | |
 
-- The cut-out's adiabatic sides at 100 µm make the transistor 178 K/W warmer than it is in the chip. The coarse
+- The cut-out's sides at 100 µm let no heat through, which makes the transistor 178 K/W warmer than it is in the chip. The coarse
   footprint sees the same difference (−181 K/W, measured before the refit), so the far part of the chip is right.
 - The converged mean of the chip is its own extrapolation (1256 K/W); the cut-out's converged value plus the
   difference at the same mesh size gives 1255 K/W. The converged peak is the cut-out's (1568 K/W) plus the

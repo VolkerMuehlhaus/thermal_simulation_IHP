@@ -45,7 +45,9 @@ All values here are for small power (0.01 mW per emitter) and a backside at 298 
 chip, silicon conducts less: then add the Kirchhoff transform of `P · R_corr` instead (`testcase_tools.device_rise`,
 [`../npn13G2_Rth_vs_T_and_P`](../npn13G2_Rth_vs_T_and_P/README.md)).
 
-The fine model has the PDK's heat bars; the coarse model has the `TRANS` footprint instead:
+The fine model has the PDK's heat bars; the coarse model has the `TRANS` footprint instead. In the coarse model
+the transistor's contacts are one block and its Metal1 another, each with the share of its box that the shapes
+fill (gds2palace's device blocks):
 
 ![Top view of an npn13G2 with its heat bars and footprints, and cuts through the heat bar and the TRANS footprint](img/footprint_sketch.png)
 

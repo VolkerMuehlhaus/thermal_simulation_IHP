@@ -38,9 +38,9 @@ REFERENCE = case_name(SILICON[0])
 STACK_REFERENCE = "pstack_bs"
 CASES = ([(case_name(s), f"silicon {s:.0f} µm") for s in SILICON]
          + [(case_name(s, k), f"silicon {s:.0f} µm on 25 µm die attach, {k} W/(m K)") for s, k in ATTACH]
-         + [("pon", "pillar on the emitter stack, backside adiabatic"),
-            ("pover", "pillar over the transistor, not connected, backside adiabatic"),
-            ("pside", "pillar 60 µm beside, not connected, backside adiabatic"),
+         + [("pon", "pillar on the emitter stack, backside not cooled"),
+            ("pover", "pillar over the transistor, not connected, backside not cooled"),
+            ("pside", "pillar 60 µm beside, not connected, backside not cooled"),
             ("pon_bs", "pillar on the emitter stack and backside at 298 K"),
             ("pstack_bs", "emitter stack and pad without a pillar, backside at 298 K")])
 

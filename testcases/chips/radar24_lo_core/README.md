@@ -154,7 +154,7 @@ TopMetal2 of the layout (wiring and the three inductors), drawn for orientation 
 - **Ground plane openings filled** (`fill_ground_holes`): the Metal4 plane has 9,045 repeated small openings
   (3.5 × 3.5, 8 × 8 and 3 × 10 µm). Filled, the plane is one shape. The three coil openings stay.
 - **Stackup** `SG13G2_FEM_200um.xml`, a copy of the one in `../../sio2_thermalcond`, with field oxide, backside
-  at 298 K, the block's edges adiabatic. The 200 µm wafer is an assumption: the design gives no thickness.
+  at 298 K, no heat through the block's edges. The 200 µm wafer is an assumption: the design gives no thickness.
 - **`device_heat_sources = 'coarse'` at 2 µm:** each npn13G2 is its footprint plus the device correction
   `R_corr`. Resistors and the nmos stay detailed, at 2 µm too.
 - Vias merged at 2 µm with `fill_factor_correction`, coarsest mesh 100 µm, iterative solver,
@@ -309,8 +309,8 @@ code:
   them (2 µm on resistors 0.5 to 16 µm wide); see the verification section for the fine mesh and the PDK's
   values.
 - **The wafer thickness (200 µm) is assumed.**
-- The density fill is not an issue here (the block has none), but the block is modelled alone, with adiabatic
-  edges: on the chip its neighbours add heat.
+- The density fill is not an issue here (the block has none), but the block is modelled alone, with no heat
+  through its edges: on the chip its neighbours add heat.
 - The device data of the npn13G2 (`R_corr`) were fitted without the field oxide; this stackup has it.
 
 ## How to repeat this

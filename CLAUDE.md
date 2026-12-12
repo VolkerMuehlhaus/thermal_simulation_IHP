@@ -114,7 +114,7 @@ testcases/<group>/<testcase>/
   the transistor. A via stack up to a TopMetal2 pad on the emitters makes the method 3–4 % too hot, a pillar on it
   3–7 % (assumed geometry; safe side). `R_corr` from the transistor with its wiring: within 2 % with the backside
   cooled, still 5 % too hot if the pillar is the only heat sink. Model tricks: a fixed temperature goes on any
-  stackup layer (`constanttemp`), no backside boundary = adiabatic; the model extent follows the shapes in use, so
+  stackup layer (`constanttemp`), no backside boundary = no heat through the backside; the model extent follows the shapes in use, so
   without the backside boundary put small dummy shapes in the region's corners; mesh a pad with a 0 W heat source
   and `refined_cellsize_override`; compare fine models of two mountings at the same mesh size instead of
   extrapolating each (far-mesh scatter).
