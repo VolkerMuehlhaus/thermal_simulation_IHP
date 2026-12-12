@@ -141,6 +141,28 @@ The thermal export (density fill left out), with its 12 pairs of npn13G2: one pa
 sit next to the pairs. `pairs.csv` has the device temperature rise of each transistor. The pairs at the ends of
 the row run coolest (pair 1: 49.1 K, pair 12: 48.7 to 48.8 K), the inner pairs 49.5 to 50.1 K.
 
+The temperatures of all 24 transistors, as the results command writes them (two transistors per pair, each with
+31 mW; the pair numbers are those of the picture; rises are above the 298 K backside):
+
+| Pair | Footprint, mean | Device, mean | Device, peak | Rise of the device, mean / peak |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 314.2 and 314.2 K | 347.1 and 347.1 K | 352.9 and 353.0 K | 49.1 to 49.1 K / 54.9 to 55.0 K |
+| 2 | 314.8 and 314.9 K | 347.7 and 347.8 K | 353.6 and 353.7 K | 49.7 to 49.8 K / 55.6 to 55.7 K |
+| 3 | 314.7 and 314.8 K | 347.6 and 347.8 K | 353.5 and 353.7 K | 49.7 to 49.8 K / 55.5 to 55.7 K |
+| 4 | 314.7 and 314.9 K | 347.6 and 347.8 K | 353.5 and 353.7 K | 49.6 to 49.8 K / 55.5 to 55.7 K |
+| 5 | 314.9 and 315.1 K | 347.9 and 348.1 K | 353.8 and 354.0 K | 49.9 to 50.1 K / 55.8 to 56.0 K |
+| 6 | 315.0 and 315.0 K | 347.9 and 348.0 K | 353.8 and 353.9 K | 49.9 to 50.0 K / 55.8 to 55.9 K |
+| 7 | 314.8 and 315.0 K | 347.8 and 347.9 K | 353.6 and 353.8 K | 49.8 to 49.9 K / 55.6 to 55.8 K |
+| 8 | 314.7 and 314.9 K | 347.6 and 347.9 K | 353.5 and 353.7 K | 49.6 to 49.9 K / 55.5 to 55.7 K |
+| 9 | 315.0 and 315.1 K | 347.9 and 348.1 K | 353.8 and 354.0 K | 49.9 to 50.1 K / 55.8 to 56.0 K |
+| 10 | 314.8 and 314.9 K | 347.7 and 347.8 K | 353.6 and 353.7 K | 49.7 to 49.8 K / 55.6 to 55.7 K |
+| 11 | 314.6 and 314.7 K | 347.5 and 347.7 K | 353.4 and 353.5 K | 49.5 to 49.7 K / 55.4 to 55.5 K |
+| 12 | 313.9 and 314.0 K | 346.7 and 346.8 K | 352.6 and 352.7 K | 48.7 to 48.8 K / 54.6 to 54.7 K |
+
+The footprint is what the coarse model computes; the device temperature is the footprint's plus the correction
+described above. All columns are in `models/pa180/pa180_coarse_h2/pa180_coarse_h2_temperatures.csv`, which is also
+the table that setupThermal shows for the model.
+
 ![Temperature in the plane of the hottest point, from above](img/pa180_temperature.png)
 
 The temperature in the plane of the hottest point (the height of the transistors), seen from above. The footprints are
