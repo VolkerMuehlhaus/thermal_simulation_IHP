@@ -1,7 +1,7 @@
 * LO core of the 24 GHz radar chip (nySe08/radar-chip-24ghz, lo_core/layout/lo_core_lvs.cdl) at DC; made by make_dc.py
-.lib /foss/pdks/ihp-sg13g2/libs.tech/ngspice/models/cornerHBT.lib hbt_typ
-.lib /foss/pdks/ihp-sg13g2/libs.tech/ngspice/models/cornerRES.lib res_typ
-.lib /foss/pdks/ihp-sg13g2/libs.tech/ngspice/models/cornerMOSlv.lib mos_tt
+.lib cornerHBT.lib hbt_typ
+.lib cornerRES.lib res_typ
+.lib cornerMOSlv.lib mos_tt
 .temp 27
 Vcc vcc 0 2.5
 Vtune vtune 0 1.25
@@ -278,7 +278,6 @@ XRdiv_t1 Rdiv_t1_a pllp 0 rppd w=10u l=1.66u
 Vi_Rdiv_t2 vcc Rdiv_t2_a 0
 XRdiv_t2 Rdiv_t2_a plln 0 rppd w=10u l=1.66u
 .control
-pre_osdi /foss/pdks/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi
 op
 let icc = -i(vcc)
 print icc

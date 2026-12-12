@@ -3,18 +3,19 @@ the designer's post-layout netlists (phased_chip/blocks/ of the radar repo). pos
 coil models, one pi section per significant route and the designer's start-up kick. hyb, the designer's final
 model: the routes' L and R of post with the capacitances of a KLayout-PEX extraction. As make_tran.py: one 0 V source per device
 lead, the power of each device averaged over the last TAVG; the same supplies and loads (RX/TX LO outputs open,
-PLL outputs into 10 pF + 50 ohm). The devices have the LVS names with an X in front."""
+PLL outputs into 10 pF + 50 ohm). The devices have the LVS names with an X in front.
+The .lib lines name the PDK's model files without a folder: ngspice finds them and the compiled models through the PDK's
+.spiceinit (IHP-Open-PDK, libs.tech/ngspice) with PDK_ROOT and PDK set."""
 import sys
 VCC, VTUNE, BSEL = 2.5, 1.25, 0.0
 TSTOP, TAVG, TSTEP = 20e-9, 4e-9, 0.5e-12
-PDK = "/foss/pdks/ihp-sg13g2/libs.tech/ngspice"
 WAVES = sys.argv[2].rsplit("/", 1)[-1].rsplit("\\", 1)[-1].rsplit(".", 1)[0] + "_waves.txt"
 net = lambda n: {"gnd": "0"}.get(n.lower(), n.lower())
 SOURCE = sys.argv[1].replace("\\", "/").rsplit("/", 1)[-1]
 out = [f"* LO core of the 24 GHz radar chip (nySe08/radar-chip-24ghz, phased_chip/blocks/{SOURCE}), transient; made by make_post.py",
-       f".lib {PDK}/models/cornerHBT.lib hbt_typ", f".lib {PDK}/models/cornerRES.lib res_typ",
-       f".lib {PDK}/models/cornerMOSlv.lib mos_tt", f".lib {PDK}/models/cornerMOShv.lib mos_tt",
-       f".lib {PDK}/models/cornerCAP.lib cap_typ", ".temp 27", ".options reltol=1e-4",
+       ".lib cornerHBT.lib hbt_typ", ".lib cornerRES.lib res_typ",
+       ".lib cornerMOSlv.lib mos_tt", ".lib cornerMOShv.lib mos_tt",
+       ".lib cornerCAP.lib cap_typ", ".temp 27", ".options reltol=1e-4",
        f"Vcc vcc 0 {VCC}", f"Vtune vtune 0 {VTUNE}", f"Vbsel bsel 0 {BSEL}",
        "Cx1 pllp pllp_x 10p", "Rx1 pllp_x 0 50", "Cx2 plln plln_x 10p", "Rx2 plln_x 0 50"]
 power, names, inside = [], [], None
@@ -54,7 +55,7 @@ for line in open(sys.argv[1]).read().splitlines():
         power.append(f"let p_{n} = mean(i(vd_{n})*(v({d})-v({s})))".replace("v(0)", "0")); names.append((n, kind, f"w={p['w']} ng={p['ng']}"))
     else:                                          # MIM capacitors, the varactor wrapper
         out.append(" ".join([t[0]] + [net(x) for x in plain[1:-1]] + [kind] + [x for x in t if "=" in x]))
-out += [".control", f"pre_osdi {PDK}/osdi/r3_cmc.osdi", "set noaskquit",
+out += [".control", "set noaskquit",
         f"tran {TSTEP} {TSTOP} {TSTOP - TAVG} {TSTEP}",
         "let icc = mean(-i(vcc))", "print icc", f"let ptotal = {VCC}*icc", "print ptotal",
         "let vd = v(vcop)-v(vcon)", "let vdpp = maximum(vd)-minimum(vd)", "print vdpp",

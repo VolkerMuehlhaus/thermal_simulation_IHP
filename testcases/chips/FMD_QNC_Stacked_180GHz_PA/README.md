@@ -26,6 +26,14 @@ Each stage is a stack of four levels. Each level has two npn13G2 with 10 emitter
 `build_model.py` downloads the GDS at commit e9df51c830 and checks its SHA-256. It is the tape-out file, with its
 density fill.
 
+### Acknowledgement
+
+The power amplifier was designed by Atif Ali ([Atif07Ali](https://github.com/Atif07Ali) on GitHub) at Neural
+Semiconductor, within the FMD-QNC project. This test case exists because the design is open: layout, schematic and
+specification are in IHP's open tape-out repository under Apache-2.0. Thank you. The design files are not copied
+into this repo: `build_model.py` downloads the layout from the source. Everything here beyond the layout (device
+powers, thermal model, temperatures) is our own work and no statement by the design's author.
+
 ## The power of each device
 
 The repository gives the total (768 mW) and the schematic (`design_data/qucs-s/Stacked_180GHz_PA.sch`), but no
@@ -33,9 +41,8 @@ operating point. The schematic shows the bias: VCC 6.4 V, and bases at 1, 2.6, 4
 All three stages have the same bias, so they have the same operating point.
 
 `dc/stack_dc.cir` is one stage at DC in ngspice: the four levels in series from ground to VCC, with the
-transmission lines and chokes as shorts and the capacitors open. It was run with ngspice-47 and the IHP PDK models
-of the IIC-OSIC-TOOLS container (`hpretl/iic-osic-tools`, image of 2026-10-15) on hpz2; the output is
-`dc/stack_dc.log`.
+transmission lines and chokes as shorts and the capacitors open. It runs in ngspice with the IHP Open PDK's models
+("How to repeat this" below); the output is `dc/stack_dc.log`.
 
 | Level (from ground) | V_CE | I_C per transistor | Power per transistor |
 | --- | ---: | ---: | ---: |
@@ -52,8 +59,8 @@ for every npn13G2 and 0 W for the resistors. Which transistor pair is which leve
 The PDK's transistor model includes the transistor's own heating, but not the heat of its neighbours. A chip that
 runs warmer than the simulation assumed would draw a little more current.
 
-The schematic could not be netlisted directly: Qucs-S (in the same container) placed the PDK symbols' pins
-elsewhere than the designer's library, so its wires connect nothing. Hence the hand-written stage.
+The stage is written by hand, because the schematic could not be netlisted directly: our Qucs-S installation
+placed the PDK symbols' pins elsewhere than the designer's library, so its wires connected nothing.
 
 ## The model
 
@@ -78,19 +85,35 @@ The export has 224,000 polygons, 90 % of them vias, and 8,269 metal edges stacke
 It has about 2.4 times the area of the 60 GHz PA of `../../transistor_meshsize/npn13G2_coarse_model`, which meshed
 with 152,000 nodes in 9 minutes.
 
+### What a whole chip needs to mesh
+
+A tape-out layout is far more detailed than a thermal model needs, and gmsh cannot mesh it as drawn. Three
+settings of the list above make the difference. Use them for your own chip:
+
+| Setting | What it removes | Without it |
+| --- | --- | --- |
+| Fill the repeated ground-plane openings (`fill_ground_holes`) | hundreds to thousands of small holes in the ground planes | the geometry step runs for a long time (more than 28 minutes on the 60 GHz PA, then stopped) |
+| `device_heat_sources = 'coarse'` | the transistors' small shapes: here 240 emitter windows of 0.07 µm, the contacts and Metal1 around them, the via arrays between the lower metals | this chip did not mesh at all: "Could not recover boundary mesh" at every random seed |
+| Merge vias (`merge_polygon_size` 2 µm with `fill_factor_correction`) | 200,000 single vias | every via is a volume of its own to mesh |
+
+In coarse mode each transistor is its footprint, with its contacts and its Metal1 as one block each and one
+rectangle per via array; each keeps its share of metal as a fill factor. This changes the temperatures little:
+against a model without blocks, rectangles and emitter windows, the device rises differ by −0.24 to +0.07 %.
+
+gmsh's 3D step can still fail on a mesh this size ("Could not recover boundary mesh"). gds2palace then tries
+again with another random seed by itself, up to three; this chip meshes at the second. You only see it in the
+log.
+
 ## Results
 
-Solved on 9 December 2026 on hpz2 (Linux), with the tools of the branches `coarse-thermal` (gds2palace e19df11,
-setupEM e010fbf, klayout_em_export 2d2bff7) and gds_prepare_for_EM 4ef8aa7: `build_model.py`, then
-`run_models.py`. One Elmer process, iterative solver. Against the earlier runs of the same day (gds2palace 1843b79
-and bb01c40), the device rises differ by −0.04 to +0.08 K: those had the transistors' Metal1 blocks without their
-fill factor (solid Metal1), and gds2palace now joins the shapes of a metal layer in 2D, which makes the mesh a
-little different. git has the model and its small results; the mesh and the result field are a release asset, see
-"The full run" below.
+Solved on 9 December 2026 on a Linux workstation, one Elmer process: `build_model.py`, then `run_models.py`. The
+tools were the development versions that became gds2palace 0.14.0 and gds_prepare_for_EM 1.10.1 (gds2palace
+e19df11, setupEM e010fbf, klayout_em_export 2d2bff7, gds_prepare_for_EM 4ef8aa7). git has the model and its small
+results; the mesh and the result field are a release asset, see "The full run" below.
 
 | | |
 | --- | --- |
-| Mesh | 408,741 nodes, 3.4 M elements, at gmsh's second random seed |
+| Mesh | 408,741 nodes, 3.4 M elements |
 | Mesh, solve and device temperatures | 10 min (`run_models.py`) |
 | Heat flow through the backside | 0.744 W = 24 × 31 mW |
 | Hottest mesh node of the chip | 317.2 K |
@@ -117,39 +140,28 @@ the row run coolest (pair 1: 49.1 K, pair 12: 48.7 to 48.8 K), the inner pairs 4
 The temperature in the plane of the hottest point (the transistors' level), seen from above. The footprints are
 at 314 to 317 K; between them the chip is about 6 K above the backside, as the unheated rppd show.
 
+**These colours are not the transistors' temperatures.** In a coarse model each transistor is one heated
+rectangle, its footprint, and the picture shows what the mesh holds: the footprint, about 17 K above the backside.
+The transistor itself is about 50 K above the backside. The results command adds the difference for each
+transistor (its power times `R_corr`) and writes the device temperature to `<model>_temperatures.csv`. The two
+pictures below show this at the hottest pair.
+
+![The layout around the hottest pair of npn13G2, 90 µm wide](img/pa180_detail_layout.png)
+
+The layout around the hottest pair (pair 9 of the layout picture), 90 × 90 µm: two npn13G2 with 10 emitters end
+to end, and above them the rppd that feeds their bases.
+
+![The temperature around the hottest pair, with footprint and device temperature of each transistor](img/pa180_detail_temperature.png)
+
+The same 90 × 90 µm in the coarse model, cut through the footprints. The frames are the two footprints and the
+rppd. The colours end at 317 K; the labels give each transistor's device temperature, 348 K on average and 354 K
+at its hottest point. Inside a footprint the colours say nothing about the emitters: a detailed model of one
+transistor would be needed to see them (`../../transistor_meshsize/npn13G2_coarse_model`).
+
 ![Vertical cut along x through the hottest point](img/pa180_section.png)
 
 A vertical cut along x through the hottest point: the heat spreads from the transistors through the 200 µm of
 silicon to the backside at 298 K.
-
-### Getting the whole chip to mesh
-
-The chip did not mesh with the transistors as drawn. gmsh's 3D step stopped with "Could not recover boundary
-mesh" at every random seed, and the last fallback (HXT) crashed. Meshing parts of the chip found the cause in the
-lower stack at the transistors: 240 emitter windows of 0.07 µm, the small contacts and Metal1 around them, and the
-via arrays between the lower metals.
-
-| Diagnostic run (removed) | What changed | Result |
-| --- | --- | --- |
-| `full_fused` | each heat source one volume | failed at seeds 1 to 3, HXT crashed |
-| `full_merged` | plus the emitter windows as one block | failed the same way |
-| `full_noemit` | no emitter windows at all | meshed at seed 2, but gmsh wrote 18 elements on node 0, which crashed ElmerGrid |
-| `noemit_guard` | the same, with gds2palace's new check for such elements | 430,474 nodes at seed 2, 47 min |
-| `v1_blocks` | contacts with emitter windows and Metal1 as one block per transistor | 425,239 nodes at seed 2, 42 min |
-| `v2_viarects` | plus via rectangles | 407,349 nodes at seed 1, 36 min |
-| `full_blocks` | the same as committed in gds2palace (bb01c40) | 403,987 nodes at seed 1, 20 min |
-| `pa180_coarse_h2` | gds2palace e19df11: metal layers joined in 2D, Metal1 blocks with their fill factor | 408,741 nodes at seed 2, 9 min |
-
-The blocks and via rectangles change the temperatures little. `noemit_guard` has neither, and no emitter windows.
-Against it, each transistor's device rise differs by −0.24 to +0.07 %, and its footprint rise by −0.64 to +0.19 %.
-The device data were refitted with blocks and rectangles (`../../transistor_meshsize/npn13G2_coarse_model`,
-"Refit with device blocks and via rectangles" in its `DETAILS.md`). The refit moves the device rises here by
-+0.07 %.
-
-The last row is the committed run. gds2palace builds it in about half the time: it joins the shapes of each metal
-layer in 2D instead of with gmsh's 3D Boolean operations. Its first random seed fails ("Could not recover boundary
-mesh"), the second meshes. Which seed works depends on details such as the order of the shapes (gds2palace issue
-136); gds2palace tries seeds 1 to 3, then HXT.
 
 ## The full run
 
@@ -191,10 +203,8 @@ To look at it without running anything:
 - The density fill is left out. It is metal, so it spreads heat; the chip comes out warmer than with it.
 - The device data of the npn13G2 (`R_corr`) were fitted without the field oxide; this stackup has it.
 - The operating point is the bias network's, at room temperature, without RF drive.
-- The whole chip doesn't mesh on Windows. On a Windows laptop with the same gmsh (4.15.2), the same model failed
-  at gmsh's random seeds 1, 2 and 3 ("Could not recover boundary mesh"), and HXT, the last fallback, crashed. On
-  Linux it meshes (at the second seed since gds2palace joins metal layers in 2D; not tried again on Windows since).
-  Mesh it on Linux, or use the full run.
+- Mesh the whole chip on Linux, or use the full run. On a Windows laptop with the same gmsh (4.15.2) an earlier
+  version of this model failed at all three random seeds. It has not been tried on Windows with the current tools.
 
 ## How to repeat this
 
@@ -212,16 +222,24 @@ python ../../../run_models.py models/pa180/*
 python make_figures.py
 ```
 
-The DC operating point (`dc/`), in the IIC-OSIC-TOOLS container:
+The DC operating point (`dc/`) is not needed for the steps above; its result is in `build_model.py` (31 mW per
+npn13G2). To run it again you need ngspice with the IHP Open PDK set up for it, as the PDK describes: `PDK_ROOT`
+and `PDK=ihp-sg13g2` set, the PDK's `libs.tech/ngspice/.spiceinit` copied to your home folder, and the PDK's
+Verilog-A models compiled (`libs.tech/verilog-a/openvaf-compile-va.sh`). Then:
 
 ```bash
-docker run --rm -v $PWD/dc:/work -w /work --entrypoint bash hpretl/iic-osic-tools:latest -lc "ngspice -b stack_dc.cir"
+cd dc
+ngspice -b stack_dc.cir > stack_dc.log
 ```
+
+The committed log is from ngspice 47; ngspice 45.2 gives the same numbers. The
+[IIC-OSIC-TOOLS](https://github.com/iic-jku/IIC-OSIC-TOOLS) container has ngspice and the PDK ready, if you
+prefer that to an installation.
 
 | File | Content |
 | --- | --- |
 | `build_model.py` | download, export, fill, model folders |
-| `make_figures.py`, `img/`, `pairs.csv` | the figures, and the device temperatures per transistor pair |
+| `make_figures.py`, `img/`, `pairs.csv` | the figures (overview and the detail around the hottest pair), and the device temperatures per transistor pair |
 | `get_full_run.py` | downloads the full run (meshes, result field) from the release |
 | `SG13G2_FEM_200um.xml` | the stackup (copy from `../../sio2_thermalcond`) |
 | `dc/stack_dc.cir`, `dc/stack_dc.log` | the DC operating point of one stage |

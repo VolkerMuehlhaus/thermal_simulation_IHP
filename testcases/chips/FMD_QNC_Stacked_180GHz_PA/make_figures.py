@@ -3,13 +3,17 @@
   img/pa180_layout.png        the thermal export (layout/thermal_pa180.gds), the pairs of npn13G2 numbered 1 to 12
                               (from left to right); pairs.csv: the device temperature rise of each pair's transistors
   img/pa180_temperature.png   the temperature in the plane of the hottest point, seen from above (setupEM's field
-                              viewer)
+                              viewer), with a note: the colours are the coarse model's temperatures, the transistors'
+                              device temperatures are higher
   img/pa180_section.png       a vertical cut through the hottest point, along x
+  img/pa180_detail_layout.png        the layout around the hottest pair of npn13G2 (DETAIL um wide)
+  img/pa180_detail_temperature.png   the temperature there, at the transistors' level, with each transistor's
+                                     footprint and device temperature
 
 Run with the palace venv after build_model.py and run_models.py:  python make_figures.py
 The two temperature views need the result field (elmer_model/pa180_coarse_h2_data/thermal_results_t0001.vtu),
 which is not in git: run the model, or unpack the full run of the release (python get_full_run.py). Without it only
-the layout figure is made.
+the layout figures are made.
 """
 import json
 import os
@@ -29,6 +33,8 @@ TEMPERATURES = os.path.join(MODEL_DIR, MODEL + "_temperatures.csv")
 VTU = os.path.join(MODEL_DIR, "elmer_model", MODEL + "_data", "thermal_results_t0001.vtu")
 IMG = os.path.join(HERE, "img")
 PAIR_DISTANCE = 50.0         # um: npn13G2 whose centres are closer than this are one pair (one level of a stage)
+DETAIL = 90.0                # um: width and height of the detail views around the hottest pair
+BELOW_HOTTEST = 0.1          # um: the detail view cuts this far below the hottest node, inside the footprints
 
 
 def transistor_pairs():
@@ -84,14 +90,134 @@ def field_view(out, *options):
     return out
 
 
+def sources():
+    """[(thermal map entry, row of the temperatures file)] of all heat sources."""
+    with open(MAP, encoding="utf-8") as f:
+        entries = json.load(f)["sources"]
+    rows = {r["device"]: r for r in testcase_tools.read_temperatures(TEMPERATURES)}
+    return [(e, rows[e["device"]]) for e in entries]
+
+
+def detail_window():
+    """(x1, y1, x2, y2) in um: DETAIL x DETAIL around the pair of npn13G2 with the hottest transistor."""
+    x, y, _ = max(transistor_pairs(), key=lambda p: max(p[2]))
+    return x - DETAIL / 2, y - DETAIL / 2, x + DETAIL / 2, y + DETAIL / 2
+
+
+def note_on_picture(path, lines):
+    """Write lines of text into the white band at the top of a field viewer picture."""
+    from matplotlib import font_manager
+    from PIL import Image, ImageDraw, ImageFont
+    image = Image.open(path).convert("RGB")
+    size = round(image.width / 58)
+    font = ImageFont.truetype(font_manager.findfont("DejaVu Sans"), size)
+    draw = ImageDraw.Draw(image)
+    for i, line in enumerate(lines):
+        draw.text((image.width / 2, size * (1.6 + 1.5 * i)), line, fill="#191919", font=font, anchor="ma")
+    image.save(path)
+
+
+def temperature_note():
+    npn = [r for e, r in sources() if e["pcell"] == "npn13G2"]
+    span = lambda key: f"{min(r[key] for r in npn):.0f} to {max(r[key] for r in npn):.0f} K"
+    return ["Colours: the temperature in the coarse model. Each transistor is one heated footprint there,",
+            f"at {span('T_mean_K')} on average. The transistors themselves are hotter. Their device temperature",
+            f"(footprint plus device correction) is {span('T_device_mean_K')} on average and {span('T_device_max_K')}"
+            " at the hottest point."]
+
+
+def fig_detail_layout():
+    """The export clipped to the detail window, with the devices named."""
+    import gdstk
+    import gds_viewer
+    x1, y1, x2, y2 = detail_window()
+    top, = [c for c in gdstk.read_gds(EXPORT).top_level() if c.name == CELL]
+    window = gdstk.rectangle((x1, y1), (x2, y2))
+    by_layer = {}
+    for polygon in top.polygons:
+        (a, b), (c, d) = polygon.bounding_box()
+        if a < x2 and c > x1 and b < y2 and d > y1:
+            by_layer.setdefault((polygon.layer, polygon.datatype), []).append(polygon)
+    cell = gdstk.Cell("detail")
+    for (layer, datatype), polygons in by_layer.items():
+        cell.add(*gdstk.boolean(polygons, window, "and", layer=layer, datatype=datatype))
+    labels = []
+    for entry, _ in sources():
+        a, b, c, d = entry["bbox_um"]
+        if x1 < (a + c) / 2 < x2 and y1 < (b + d) / 2 < y2:
+            labels.append([(a + c) / 2, (b + d) / 2, entry["pcell"]])
+    out = os.path.join(IMG, "pa180_detail_layout.png")
+    gds_viewer.render_screenshot(cell, out, background="#ffffff", width_px=1600, labels=labels, fill_alpha=0.15)
+    return out
+
+
+def fig_detail_temperature():
+    """The temperature in the detail window, in a plane through the transistors' footprints, with the footprint and
+    device temperature of each transistor."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    import numpy as np
+    import pyvista as pv
+    x1, y1, x2, y2 = detail_window()
+    mesh = pv.read(VTU)
+    mesh.points *= 1e6                                      # Elmer's result is in m
+    temperature = mesh.point_data["temperature"]
+    z = float(mesh.points[int(np.argmax(temperature)), 2]) - BELOW_HOTTEST
+    plane = mesh.clip_box((x1 - 5, x2 + 5, y1 - 5, y2 + 5, z - 5, z + 5), invert=False).slice(
+        normal="z", origin=((x1 + x2) / 2, (y1 + y2) / 2, z)).triangulate()
+    triangles = plane.faces.reshape(-1, 4)[:, 1:]
+    text, text2 = "#191919", "#666666"
+    plt.rcParams.update({"font.size": 10, "text.color": text, "axes.labelcolor": text, "xtick.color": text2,
+                         "ytick.color": text2, "axes.edgecolor": text2})
+    fig, ax = plt.subplots(figsize=(8.6, 7.2))
+    colours = ax.tripcolor(plane.points[:, 0], plane.points[:, 1], triangles, plane.point_data["temperature"],
+                           shading="gouraud", cmap="coolwarm", vmin=298.0, vmax=float(temperature.max()))
+    for entry, row in sources():
+        rect = entry.get("footprint", {}).get("rect_um") or entry["bbox_um"]
+        a, b, c, d = rect
+        if not (x1 < (a + c) / 2 < x2 and y1 < (b + d) / 2 < y2):
+            continue
+        coarse = row["method"] == "coarse"
+        ax.add_patch(plt.Rectangle((a, b), c - a, d - b, fill=False, edgecolor=text, linewidth=1.2,
+                                   linestyle="-" if coarse else "--"))
+        if coarse:
+            label = (f"{entry['pcell']}, {row['power_W'] * 1e3:.0f} mW\nfootprint (colours): {row['T_mean_K']:.1f} K\n"
+                     f"device: {row['T_device_mean_K']:.1f} K mean,\n{row['T_device_max_K']:.1f} K peak")
+        else:
+            label = f"{entry['pcell']}, unheated\n{row['T_mean_K']:.1f} K"
+        left = (a + c) / 2 < (x1 + x2) / 2 if coarse else False
+        ax.annotate(label, xy=(a if left else c, (b + d) / 2), xytext=(-14 if left else 14, 0),
+                    textcoords="offset points", ha="right" if left else "left", va="center", fontsize=9.5,
+                    bbox=dict(boxstyle="round,pad=0.35", facecolor="white", edgecolor=text2, linewidth=0.6),
+                    arrowprops=dict(arrowstyle="-", color=text, linewidth=0.8))
+    ax.set_xlim(x1, x2)
+    ax.set_ylim(y1, y2)
+    ax.set_aspect("equal")
+    ax.set_xlabel("x (µm)")
+    ax.set_ylabel("y (µm)")
+    ax.set_title("Around the hottest transistors: the coarse model's temperature and the device temperatures",
+                 loc="left", fontsize=11)
+    fig.colorbar(colours, ax=ax, shrink=0.8, label="temperature in the coarse model (K)")
+    fig.tight_layout()
+    out = os.path.join(IMG, "pa180_detail_temperature.png")
+    fig.savefig(out, dpi=150)
+    plt.close(fig)
+    return out
+
+
 def main():
     os.makedirs(IMG, exist_ok=True)
     print("written:", fig_layout())
+    print("written:", fig_detail_layout())
     if not os.path.isfile(VTU):
         print(f"no result field ({os.path.relpath(VTU, HERE)}): temperature views skipped")
         return
-    print("written:", field_view(os.path.join(IMG, "pa180_temperature.png"),
-                                 "--clip-axis", "Z", "--clip-max", "--view-axis", "Z+"))
+    out = field_view(os.path.join(IMG, "pa180_temperature.png"),
+                     "--clip-axis", "Z", "--clip-max", "--view-axis", "Z+")
+    note_on_picture(out, temperature_note())
+    print("written:", out)
+    print("written:", fig_detail_temperature())
     print("written:", field_view(os.path.join(IMG, "pa180_section.png"),
                                  "--clip-axis", "Y", "--clip-max", "--view-axis", "Y-"))
 

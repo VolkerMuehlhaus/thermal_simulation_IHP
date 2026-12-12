@@ -2,8 +2,8 @@
 * bases biased through rppd w=3u l=12u from 1 / 2.6 / 4.2 / 5.8 V, VCC 6.4 V (schematic Stacked_180GHz_PA.sch).
 * Assumed DC paths: emitter of level 1 to ground, collector of level k to emitter of level k+1, collector of level 4
 * to VCC (lines and chokes are shorts at DC, the MIM capacitors open).
-.lib /foss/pdks/ihp-sg13g2/libs.tech/ngspice/models/cornerHBT.lib hbt_typ
-.lib /foss/pdks/ihp-sg13g2/libs.tech/ngspice/models/cornerRES.lib res_typ
+.lib cornerHBT.lib hbt_typ
+.lib cornerRES.lib res_typ
 .temp 27
 Vcc vcc 0 6.4
 Vb1 vb1 0 1.0
@@ -28,7 +28,6 @@ Xq4a c4 b4 e4 0 npn13G2 Nx=10
 Xq4b c4 b4 e4 0 npn13G2 Nx=10
 Vc4 vcc c4 0
 .control
-pre_osdi /foss/pdks/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi
 op
 let ib1=-i(vb1) 
 let ib2=-i(vb2)

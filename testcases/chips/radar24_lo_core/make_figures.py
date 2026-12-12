@@ -12,7 +12,10 @@ of models/lo/lo_all and lo_nores.
   img/lo_power_map.png       where the power is: every device at its place
   img/lo_compare.png         device temperature rise of each npn13G2, with and without the resistors
   img/lo_resistors.png       temperature rise of the resistors (lo_all) against their power
-  img/lo_temperature_all.png, lo_temperature_nores.png   the temperature at the transistors' level, from above
+  img/lo_temperature_all.png, lo_temperature_nores.png   the temperature at the transistors' level, from above,
+                             with a note: the colours are the coarse model's temperatures, not the devices'
+  img/lo_detail_<place>_layout.png, lo_detail_<place>_temperature.png   layout and temperature (lo_all) around the
+                             hottest devices (DETAILS): the divider's output stage and the VCO's tail resistor
   img/lo_verify.png, resistors.csv   verification: the resistors above 1 mW at 2 um mesh (lo_all), with the finer
                              mesh (lo_all_fine) and from the PDK model's thermal resistance
 
@@ -41,6 +44,11 @@ BLUE, ORANGE, AQUA, INK, GREY = "#257de0", "#f47230", "#00b894", "#191919", "#66
 KIND = {"npn13G2": ("transistor (npn13G2)", BLUE), "rppd": ("resistor (rppd, rhigh)", ORANGE),
         "rhigh": ("resistor (rppd, rhigh)", ORANGE), "sg13_lv_nmos": ("nmos", AQUA), "nmos": ("nmos", AQUA)}
 T_BACKSIDE = 298.0
+# detail views of lo_all: place: (the instances in the middle, width and height in um, title)
+DETAILS = {"divider": (("QDIV_O1", "QDIV_O2"), 90.0, "the divider's output stage, the hottest transistors"),
+           "vco": (("RVCO_TAIL", "REF_1", "REF_2"), 130.0, "the VCO's tail and reference resistors, the hottest devices")}
+DETAIL_POWER = 1e-3          # W: the detail views name the devices from this power on
+BELOW_HOTTEST = 0.1          # um: the detail views cut this far below the hottest node of a footprint
 
 
 def model_dir(model):
@@ -213,7 +221,12 @@ def fig_powers(powers):
 def fig_power_map(powers):
     sources = thermal_map("lo_all")
     fig, ax = plt.subplots(figsize=(7.6, 5.9), dpi=200)
-    ax.add_patch(plt.Rectangle((0, 0), 860, 640, fc="#fafafa", ec="#bbbbbb", lw=1.0))
+    ax.add_patch(plt.Rectangle((0, 0), 860, 640, fc="#fafafa", ec="#bbbbbb", lw=1.0, zorder=0.4))
+    # TopMetal2 (GDS layer 134) of the layout, faded, to see where on the chip the devices are
+    import gdstk
+    top = [c for c in gdstk.read_gds(EXPORT).cells if c.name == CELL][0]
+    for poly in top.get_polygons(layer=134, datatype=0):
+        ax.fill(poly.points[:, 0], poly.points[:, 1], fc="#e9e2d6", ec="#d3c9b8", lw=0.5, zorder=0.5)
     upper = {n.upper(): v for n, v in powers.items()}
     for s in sorted(sources, key=lambda s: -upper[s["instance"].upper()][2]):
         b = s["bbox_um"]
@@ -354,14 +367,155 @@ def fig_verify(powers):
     return out
 
 
+def result_field(model):
+    return os.path.join(model_dir(model), "elmer_model", model + "_data", "thermal_results_t0001.vtu")
+
+
+def note_on_picture(path, lines):
+    """Write lines of text into the white band at the top of a field viewer picture."""
+    from matplotlib import font_manager
+    from PIL import Image, ImageDraw, ImageFont
+    image = Image.open(path).convert("RGB")
+    size = round(image.width / 58)
+    font = ImageFont.truetype(font_manager.findfont("DejaVu Sans"), size)
+    draw = ImageDraw.Draw(image)
+    for i, line in enumerate(lines):
+        draw.text((image.width / 2, size * (1.6 + 1.5 * i)), line, fill=INK, font=font, anchor="ma")
+    image.save(path)
+
+
+def temperature_note(model):
+    rows = list(temperatures(model).values())
+    npn = [r for r in rows if r["pcell"] == "npn13G2"]
+    span = lambda key: f"{min(r[key] for r in npn):.0f} to {max(r[key] for r in npn):.0f} K"
+    lines = ["Colours: the temperature in the coarse model. Each transistor is one heated footprint there,",
+             f"at {span('T_mean_K')} on average. The transistors themselves are hotter: their device temperature",
+             f"(footprint plus device correction) is {span('T_device_mean_K')} on average."]
+    if any(r["pcell"] in ("rppd", "rhigh") for r in rows):
+        lines.append("The small bright spots are resistors, too small for this 2 µm mesh: they are hotter still.")
+    return lines
+
+
 def field_view(model):
-    vtu = os.path.join(model_dir(model), "elmer_model", model + "_data", "thermal_results_t0001.vtu")
+    vtu = result_field(model)
     if not os.path.isfile(vtu):
         print(f"no result field of {model}: temperature view skipped")
         return None
     out = os.path.join(IMG, f"lo_temperature_{model[3:]}.png")
     subprocess.run([sys.executable, "-m", "setupEM.field_viewer", vtu, "--source", "elmer_thermal", "--field", "temp",
                     "--clip-axis", "Z", "--clip-max", "--view-axis", "Z+", "--screenshot", out], check=True)
+    note_on_picture(out, temperature_note(model))
+    return out
+
+
+def detail_window(place, model="lo_all"):
+    """(x1, y1, x2, y2) in um of the detail view: its size around the centre of its instances."""
+    names, size, _ = DETAILS[place]
+    boxes = [s["bbox_um"] for s in thermal_map(model) if s["instance"] in names]
+    x = (min(b[0] for b in boxes) + max(b[2] for b in boxes)) / 2
+    y = (min(b[1] for b in boxes) + max(b[3] for b in boxes)) / 2
+    return x - size / 2, y - size / 2, x + size / 2, y + size / 2
+
+
+def named_devices(place, model="lo_all"):
+    """[(thermal map entry, temperatures row)] of the devices in the detail view from DETAIL_POWER on."""
+    x1, y1, x2, y2 = detail_window(place, model)
+    rows = temperatures(model)
+    found = []
+    for entry in thermal_map(model):
+        a, b, c, d = entry["bbox_um"]
+        row = rows[entry["device"]]
+        if x1 < (a + c) / 2 < x2 and y1 < (b + d) / 2 < y2 and (row["power_W"] or 0.0) >= DETAIL_POWER:
+            found.append((entry, row))
+    return found
+
+
+def fig_detail_layout(place):
+    """The export clipped to the detail window, with the devices from DETAIL_POWER on named."""
+    import gdstk
+    import gds_viewer
+    x1, y1, x2, y2 = detail_window(place)
+    top, = [c for c in gdstk.read_gds(EXPORT).top_level() if c.name == CELL]
+    window = gdstk.rectangle((x1, y1), (x2, y2))
+    by_layer = {}
+    for polygon in top.polygons:
+        (a, b), (c, d) = polygon.bounding_box()
+        if a < x2 and c > x1 and b < y2 and d > y1:
+            by_layer.setdefault((polygon.layer, polygon.datatype), []).append(polygon)
+    cell = gdstk.Cell("detail")
+    for (layer, datatype), polygons in by_layer.items():
+        cell.add(*gdstk.boolean(polygons, window, "and", layer=layer, datatype=datatype))
+    labels = [[(e["bbox_um"][0] + e["bbox_um"][2]) / 2, (e["bbox_um"][1] + e["bbox_um"][3]) / 2, e["instance"]]
+              for e, _ in named_devices(place)]
+    out = os.path.join(IMG, f"lo_detail_{place}_layout.png")
+    gds_viewer.render_screenshot(cell, out, background="#ffffff", width_px=1600, labels=labels, fill_alpha=0.15)
+    return out
+
+
+def fig_detail_temperature(place, model="lo_all"):
+    """The temperature of the coarse model in the detail window, at the transistors' level, with the temperature of
+    each named device: for a transistor its footprint's and its device temperature, for a resistor its own."""
+    import numpy as np
+    import pyvista as pv
+    vtu = result_field(model)
+    if not os.path.isfile(vtu):
+        return None
+    x1, y1, x2, y2 = detail_window(place, model)
+    devices = named_devices(place, model)
+    mesh = pv.read(vtu)
+    mesh.points *= 1e6                                      # Elmer's result is in m
+    box = mesh.clip_box((x1 - 5, x2 + 5, y1 - 5, y2 + 5, mesh.bounds[4], mesh.bounds[5]), invert=False)
+    # the transistors' level: just below the hottest node inside a footprint (the resistors lie above it, on the
+    # field oxide)
+    z = None
+    for entry, row in devices:
+        if row["method"] == "coarse":
+            a, b, c, d = entry["footprint"]["rect_um"]
+            inside = (box.points[:, 0] > a) & (box.points[:, 0] < c) & (box.points[:, 1] > b) & (box.points[:, 1] < d)
+            hottest = np.where(inside)[0][np.argmax(box.point_data["temperature"][inside])]
+            z = max(z or 0.0, float(box.points[hottest, 2]))
+    if z is None:
+        z = float(box.points[int(np.argmax(box.point_data["temperature"])), 2])
+    plane = box.slice(normal="z", origin=((x1 + x2) / 2, (y1 + y2) / 2, z - BELOW_HOTTEST)).triangulate()
+    triangles = plane.faces.reshape(-1, 4)[:, 1:]
+    seen = (plane.points[:, 0] > x1) & (plane.points[:, 0] < x2) & (plane.points[:, 1] > y1) & (plane.points[:, 1] < y2)
+    fig, ax = plt.subplots(figsize=(13.0, 7.6))
+    colours = ax.tripcolor(plane.points[:, 0], plane.points[:, 1], triangles, plane.point_data["temperature"],
+                           shading="gouraud", cmap="coolwarm", vmin=T_BACKSIDE,
+                           vmax=float(plane.point_data["temperature"][seen].max()))
+    middle = (x1 + x2) / 2
+    for entry, row in sorted(devices, key=lambda d: d[0]["bbox_um"][0]):
+        coarse = row["method"] == "coarse"
+        a, b, c, d = entry["footprint"]["rect_um"] if coarse else entry["bbox_um"]
+        ax.add_patch(plt.Rectangle((a, b), c - a, d - b, fill=False, edgecolor=INK, linewidth=1.2,
+                                   linestyle="-" if coarse else "--"))
+        head = f"{entry['instance']} ({entry['pcell']}), {row['power_W'] * 1e3:.1f} mW\n"
+        if coarse:
+            label = head + (f"footprint (colours): {row['T_mean_K']:.1f} K\ndevice: {row['T_device_mean_K']:.1f} K mean, "
+                            f"{row['T_device_max_K']:.1f} K peak")
+        else:
+            label = head + f"{row['T_mean_K']:.0f} K mean, {row['T_max_K']:.0f} K peak\n(2 µm mesh: too cool)"
+        left = (a + c) / 2 < middle
+        # the labels stand beside the picture, so that they hide nothing of it
+        ax.annotate(label, xy=(a if left else c, (b + d) / 2), xytext=(-0.17 if left else 1.03, (b + d) / 2),
+                    textcoords=("axes fraction", "data"), ha="right" if left else "left", va="center", fontsize=9,
+                    annotation_clip=False,
+                    bbox=dict(boxstyle="round,pad=0.35", facecolor="white", edgecolor=GREY, linewidth=0.6),
+                    arrowprops=dict(arrowstyle="-", color=INK, linewidth=0.8))
+    ax.set_xlim(x1, x2)
+    ax.set_ylim(y1, y2)
+    ax.set_aspect("equal")
+    ax.set_xlabel("x (µm)")
+    ax.set_ylabel("y (µm)")
+    ax.tick_params(colors=GREY)
+    ax.set_title(f"Around {DETAILS[place][2]}", loc="left", fontsize=11, color=INK)
+    fig.subplots_adjust(left=0.29, right=0.75, top=0.94, bottom=0.2)
+    bar = fig.add_axes([0.34, 0.07, 0.36, 0.025])
+    fig.colorbar(colours, cax=bar, orientation="horizontal",
+                 label="temperature in the coarse model, at the transistors' level (K)")
+    out = os.path.join(IMG, f"lo_detail_{place}_temperature.png")
+    fig.savefig(out, dpi=150)
+    plt.close(fig)
     return out
 
 
@@ -370,7 +524,8 @@ def main():
     powers = write_powers()
     for out in (fig_layout(powers), fig_probe(), fig_waves(), fig_powers(powers), fig_power_map(powers),
                 fig_compare(powers), fig_resistors(powers), fig_verify(powers), field_view("lo_all"),
-                field_view("lo_nores")):
+                field_view("lo_nores"), *(f(place) for place in DETAILS
+                                           for f in (fig_detail_layout, fig_detail_temperature))):
         if out:
             print("written:", os.path.relpath(out, HERE))
 

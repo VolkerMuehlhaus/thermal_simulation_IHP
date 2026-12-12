@@ -1,9 +1,9 @@
 * LO core of the 24 GHz radar chip (nySe08/radar-chip-24ghz, lo_core/layout/lo_core_lvs.cdl), transient; made by make_tran.py
-.lib /foss/pdks/ihp-sg13g2/libs.tech/ngspice/models/cornerHBT.lib hbt_typ
-.lib /foss/pdks/ihp-sg13g2/libs.tech/ngspice/models/cornerRES.lib res_typ
-.lib /foss/pdks/ihp-sg13g2/libs.tech/ngspice/models/cornerMOSlv.lib mos_tt
-.lib /foss/pdks/ihp-sg13g2/libs.tech/ngspice/models/cornerMOShv.lib mos_tt
-.lib /foss/pdks/ihp-sg13g2/libs.tech/ngspice/models/cornerCAP.lib cap_typ
+.lib cornerHBT.lib hbt_typ
+.lib cornerRES.lib res_typ
+.lib cornerMOSlv.lib mos_tt
+.lib cornerMOShv.lib mos_tt
+.lib cornerCAP.lib cap_typ
 .temp 27
 .options reltol=1e-4
 Vcc vcc 0 2.5
@@ -326,7 +326,6 @@ XRdiv_t1 Rdiv_t1_a pllp 0 rppd w=10u l=1.66u
 Vi_Rdiv_t2 vcc Rdiv_t2_a 0
 XRdiv_t2 Rdiv_t2_a plln 0 rppd w=10u l=1.66u
 .control
-pre_osdi /foss/pdks/ihp-sg13g2/libs.tech/ngspice/osdi/r3_cmc.osdi
 set noaskquit
 tran 5e-13 2e-08 1.6e-08 5e-13
 let icc = mean(-i(vcc))

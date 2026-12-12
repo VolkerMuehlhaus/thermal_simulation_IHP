@@ -26,6 +26,15 @@ followers, pre-drivers for the RX and TX LO with their coils, and a divider by f
 (`lo_core.gds`), the database of its LVS run (`lo_core.lvsdb`), its LVS netlist (`lo_core_lvs.cdl`) and the
 designer's two netlists with wiring (`vco_locore_post.sp`, `vco_locore_hyb.sp`).
 
+### Acknowledgement
+
+The radar transceiver is the work of Bora Alkan ([nySe08](https://github.com/nySe08) on GitHub), an independent
+student project (M.Sc. Electrical Engineering, TU/e), published under Apache-2.0. This test case is only possible
+because the project is open down to the LVS database and the post-layout netlists: they give every device its
+name and its power. Thank you. The design files are not copied into this repo: `build_model.py` downloads them
+from the source. The circuit runs, the thermal models and every conclusion here are our own work, on one block
+taken out of its chip, and no statement by the designer.
+
 ![The layout of the LO core, with the device of highest power named in each cluster](img/lo_layout.png)
 
 The thermal export of the block. The three coils sit in openings of the Metal4 ground plane. The names mark the
@@ -79,8 +88,7 @@ The VCO runs at 24.17 GHz, in the design's band, with 3.9 V peak to peak across 
 quarter of that (6.04 GHz) at 0.8 V peak to peak across its two loads. The block takes 60.2 mA on average,
 150.5 mW. Of these, 148.2 mW are in the devices of the model; the rest is in the coils, the wiring and the loads.
 
-All runs were made with ngspice-47 and the IHP PDK models of the IIC-OSIC-TOOLS container
-(`hpretl/iic-osic-tools`, image of 2026-10-15) on hpz2.
+All runs were made with ngspice-47 and the models of the IHP Open PDK ("How to repeat this" below).
 
 **2f. Compare the runs.** The same transient was also run with the LVS netlist (`dc/lo_tran.cir`) and the
 post-layout netlist (`dc/lo_post.cir`). `powers.csv` has all four powers for every device.
@@ -126,7 +134,8 @@ divider's output stage (10.4 mW each), but three resistors follow right behind t
 
 ![Every device at its place on the block, the circle's area is its power](img/lo_power_map.png)
 
-On the block, each group of transistors has resistors of similar power next to it.
+On the block, each group of transistors has resistors of similar power next to it. The pale shapes are the
+TopMetal2 of the layout (wiring and the three inductors), drawn for orientation only.
 
 ## Step 4: The two models
 
@@ -153,9 +162,9 @@ On the block, each group of transistors has resistors of similar power next to i
 
 ## Step 5: Results
 
-Solved on 10 December 2026 on hpz2 (Linux), one Elmer process per model, with gds2palace 5e53e1e and setupEM
-e5adc82 (branches `coarse-thermal`), klayout_em_export 51a5ee7 and gds_prepare_for_EM 4ef8aa7. Both meshed at the
-first attempt.
+Solved on 10 December 2026 on a Linux workstation, one Elmer process per model. The tools were the development
+versions that became gds2palace 0.14.0 and gds_prepare_for_EM 1.10.1 (gds2palace 5e53e1e, setupEM e5adc82,
+klayout_em_export 51a5ee7, gds_prepare_for_EM 4ef8aa7). Both meshed at the first attempt.
 
 | | `lo_all` | `lo_nores` |
 | --- | ---: | ---: |
@@ -196,8 +205,25 @@ the resistors out changes only the first part.
 ![Temperature at the transistors' level without the resistors, from above](img/lo_temperature_nores.png)
 
 `lo_nores`, seen from above at the level of the hottest point: the footprints of the transistors, at most 9.2 K
-above the backside. (The device correction is not in this picture; it is added per transistor in
-`lo_nores_temperatures.csv`.)
+above the backside.
+
+**These colours are not the transistors' temperatures.** In a coarse model each transistor is one heated
+rectangle, its footprint, and the picture shows what the mesh holds. The transistor itself is hotter: the results
+command adds its power times `R_corr` and writes the device temperature to `<model>_temperatures.csv`. The detail
+of the divider's output stage shows both numbers side by side (`lo_all`, the model with all devices):
+
+![The layout around the divider's output stage, 90 µm wide, devices above 1 mW named](img/lo_detail_divider_layout.png)
+
+The layout around the hottest transistors, `Qdiv_o1` and `Qdiv_o2`, 90 × 90 µm. The devices above 1 mW are named:
+four transistors and four resistors.
+
+![The temperature around the divider's output stage, with footprint and device temperature of each transistor](img/lo_detail_divider_temperature.png)
+
+The same 90 × 90 µm in the coarse model, at the transistors' level. Solid frames are transistor footprints,
+dashed frames resistors. The footprints of `Qdiv_o1` and `Qdiv_o2` are at 308 K in the picture; the transistors
+are at 334 K on average and 338 K at their hottest point. Inside a footprint the colours say nothing about the
+emitters. The resistors are in the model as drawn, so their colours are close to their own temperature, but on a 2 µm
+mesh that reads too cool (see the verification section).
 
 ### The resistors
 
@@ -215,7 +241,19 @@ a look: 2.9 mW/µm².
 ![Temperature at the level of the hottest point with all devices heated, from above](img/lo_temperature_all.png)
 
 `lo_all` in the same view. The colour scale now ends at 470 K, so the picture shows only the few small hot
-resistors; everything else is at the cold end of the scale.
+resistors; everything else is at the cold end of the scale. A closer look at the hottest of them:
+
+![The layout around the VCO's tail and reference resistors, 130 µm wide, devices above 1 mW named](img/lo_detail_vco_layout.png)
+
+The layout around the VCO's tail resistor and the two `Ref` resistors, 130 × 130 µm, with the devices above 1 mW
+named.
+
+![The temperature around the VCO's tail and reference resistors](img/lo_detail_vco_temperature.png)
+
+The same 130 × 130 µm in `lo_all`, at the transistors' level. Each resistor is a spot of a few µm; the labels
+give its mean and its hottest point in this model. The cut lies just below the resistors, in the field oxide, so
+the colours stay below the labels' values. The two emitter followers between them (`Qef_1`, `Qef_2`) hardly show: their footprints
+are at 300 K, the transistors at 308 K.
 
 ### What this means for "resistors as heat sources"
 
@@ -295,8 +333,11 @@ python ../../../run_models.py models/lo/lo_all_fine
 python make_figures.py
 ```
 
-The circuit runs (`dc/`), in the IIC-OSIC-TOOLS container. The decks are in git; the generators make them again
-from the netlist that `build_model.py` downloads:
+The circuit runs (`dc/`) are not needed for the steps above: their output is in git, and `build_model.py` reads
+the powers from `dc/lo_hyb.log`. To run them again you need ngspice with the IHP Open PDK set up for it, as the
+PDK describes: `PDK_ROOT` and `PDK=ihp-sg13g2` set, the PDK's `libs.tech/ngspice/.spiceinit` copied to your home
+folder, and the PDK's Verilog-A models compiled (`libs.tech/verilog-a/openvaf-compile-va.sh`). The decks are in
+git too; the generators make them again from the netlists that `build_model.py` downloads:
 
 ```bash
 python dc/make_post.py layout/vco_locore_hyb.sp dc/lo_hyb.cir       # the run behind the models
@@ -304,13 +345,18 @@ python dc/make_dc.py layout/lo_core_lvs.cdl dc/lo_dc.cir            # comparison
 python dc/make_tran.py layout/lo_core_lvs.cdl dc/lo_tran.cir
 python dc/make_post.py layout/vco_locore_post.sp dc/lo_post.cir
 cd dc
-docker run --rm -v $PWD:/work -w /work --entrypoint bash hpretl/iic-osic-tools:latest -lc "ngspice -b lo_hyb.cir" | grep -v "Reference value" > lo_hyb.log
-docker run --rm -v $PWD:/work -w /work --entrypoint bash hpretl/iic-osic-tools:latest -lc "ngspice -b lo_dc.cir" > lo_dc.log
+ngspice -b lo_hyb.cir | grep -v "Reference value" > lo_hyb.log      # about 2 minutes
+ngspice -b lo_dc.cir > lo_dc.log
 ```
 
 `lo_tran.cir` and `lo_post.cir` run the same way as `lo_hyb.cir`. A transient also
 writes `<deck>_waves.txt` (the waveforms; `make_figures.py` keeps the last 0.4 ns of the hybrid run in
 `dc/lo_hyb_waves.csv`).
+
+The committed logs are from ngspice 47. With ngspice 45.2 the DC run gives the same numbers, and the hybrid
+transient gives each device's power within 0.7 % (148.19 instead of 148.18 mW in total). The
+[IIC-OSIC-TOOLS](https://github.com/iic-jku/IIC-OSIC-TOOLS) container has ngspice and the PDK ready, if you
+prefer that to an installation.
 
 | File | Content |
 | --- | --- |
@@ -319,7 +365,7 @@ writes `<deck>_waves.txt` (the waveforms; `make_figures.py` keeps the last 0.4 n
 | `dc/lo_post.cir`, `.log` | comparison: the same with the post-layout netlist |
 | `dc/make_dc.py`, `dc/make_tran.py`, `dc/lo_dc.cir`, `.log`, `dc/lo_tran.cir`, `.log` | comparison: DC operating point and running circuit with the LVS netlist |
 | `powers.csv` | power per device in the four circuit runs; the hybrid column is in the models |
-| `make_figures.py`, `img/`, `transistors.csv` | the figures, and the device temperature rise per transistor in both models |
+| `make_figures.py`, `img/`, `transistors.csv` | the figures (with the detail views of the divider's output stage and the VCO's resistors), and the device temperature rise per transistor in both models |
 | `resistors.csv` | per resistor: power, the PDK model's Rth and rise, the simulated rise at 2 µm and with the fine mesh |
 | `get_full_run.py` | downloads the full run (meshes, result fields) from the release |
 | `SG13G2_FEM_200um.xml` | the stackup (copy from `../../sio2_thermalcond`) |

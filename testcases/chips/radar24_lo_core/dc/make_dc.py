@@ -1,15 +1,16 @@
 """lo_core_lvs.cdl -> lo_dc.cir: the LO core at its DC operating point, one 0 V source per device terminal so that
 ngspice prints each device's power. Coils are shorts (two halves to the centre tap), MIM capacitors and the varactor
-are left out (open at DC). VCC, VTUNE, BSEL as in the designer's testbench phased_chip/lo_core_post_tb.spice."""
+are left out (open at DC). VCC, VTUNE, BSEL as in the designer's testbench phased_chip/lo_core_post_tb.spice.
+The .lib lines name the PDK's model files without a folder: ngspice finds them and the compiled models through the PDK's
+.spiceinit (IHP-Open-PDK, libs.tech/ngspice) with PDK_ROOT and PDK set."""
 import sys
 VCC, VTUNE, BSEL = 2.5, 1.25, 0.0
-PDK = "/foss/pdks/ihp-sg13g2/libs.tech/ngspice"
 lines = [l.split() for l in open(sys.argv[1]).read().splitlines() if l.strip() and not l.startswith("*")]
 ports = next(t for t in lines if t[0] == ".SUBCKT")[2:]
 net = lambda n: {"GND": "0"}.get(n, n.lower())
 out = ["* LO core of the 24 GHz radar chip (nySe08/radar-chip-24ghz, lo_core/layout/lo_core_lvs.cdl) at DC; made by make_dc.py",
-       f".lib {PDK}/models/cornerHBT.lib hbt_typ", f".lib {PDK}/models/cornerRES.lib res_typ",
-       f".lib {PDK}/models/cornerMOSlv.lib mos_tt", ".temp 27",
+       ".lib cornerHBT.lib hbt_typ", ".lib cornerRES.lib res_typ",
+       ".lib cornerMOSlv.lib mos_tt", ".temp 27",
        f"Vcc vcc 0 {VCC}", f"Vtune vtune 0 {VTUNE}", f"Vbsel bsel 0 {BSEL}"]
 power, names = [], []
 for t in lines:
@@ -36,7 +37,7 @@ for t in lines:
         power.append(f"let p_{n} = i(vd_{n})*(v({d})-v({s}))".replace("v(0)", "0")); names.append((n, kind, f"w={p['w']} ng={p['ng']}"))
     else:
         raise ValueError(" ".join(t))
-out += [".control", f"pre_osdi {PDK}/osdi/r3_cmc.osdi", "op", "let icc = -i(vcc)", "print icc", f"let ptotal = {VCC}*icc", "print ptotal"]
+out += [".control", "op", "let icc = -i(vcc)", "print icc", f"let ptotal = {VCC}*icc", "print ptotal"]
 out += power
 out += [f"echo POWER {n} {kind} {par} $&p_{n}" for n, kind, par in names]
 out += ["let psum = " + " + ".join(f"p_{n}" for n, _, _ in names), "print psum",
