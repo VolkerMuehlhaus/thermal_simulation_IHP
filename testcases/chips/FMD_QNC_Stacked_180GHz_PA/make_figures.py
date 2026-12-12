@@ -1,5 +1,7 @@
 """Figures of the 180 GHz PA test case (img/), from the layout and the results of models/pa180/pa180_coarse_h2.
 
+  img/pa180_stack.png         sketch of one stage at DC: the four levels in series from ground to VCC, with the
+                              values of dc/stack_dc.cir and dc/stack_dc.log
   img/pa180_layout.png        the thermal export (layout/thermal_pa180.gds), the pairs of npn13G2 numbered 1 to 12
                               (from left to right); pairs.csv: the device temperature rise of each pair's transistors
   img/pa180_temperature.png   the temperature in the plane of the hottest point, seen from above (setupEM's field
@@ -206,8 +208,89 @@ def fig_detail_temperature():
     return out
 
 
+def dc_values():
+    """The values that dc/stack_dc.log prints (ngspice 'print'), by name."""
+    values = {}
+    with open(os.path.join(HERE, "dc", "stack_dc.log")) as f:
+        for line in f:
+            name, _, value = line.partition(" = ")
+            try:
+                values[name.strip()] = float(value)
+            except ValueError:
+                pass
+    return values
+
+
+def fig_stack():
+    """One stage at DC as a sketch: four levels in series between ground and VCC, each level two npn13G2 in
+    parallel with one rppd to its base bias. Voltages, current and power from dc/stack_dc.log."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.patches import Rectangle
+
+    v = dc_values()
+    vcc, bias = 6.4, (1.0, 2.6, 4.2, 5.8)                  # as in dc/stack_dc.cir
+    emitter = [0.0, v["v(e2)"], v["v(e3)"], v["v(e4)"], vcc]
+    current = [v["i(ve1)"], -v["i(vl1)"], -v["i(vl2)"], -v["i(vl3)"], v["i(vc4)"]]   # at each level's emitter, ..., VCC
+    ink, grey, blue, orange = "#191919", "#666666", "#2370cd", "#e8590c"
+    step = 2.2
+    fig, ax = plt.subplots(figsize=(9.6, 8.0), dpi=150)
+    wire = {"color": ink, "lw": 1.6, "solid_capstyle": "round"}
+    for k in range(4):
+        y = k * step + 1.1
+        ax.axhspan(y - 1.0, y + 1.0, xmin=0.0, xmax=1.0, color="#f3f6fb" if k % 2 == 0 else "#ffffff", zorder=0)
+        # the transistor: base bar, collector up, emitter down with its arrow
+        ax.plot([-0.3, -0.3], [y - 0.42, y + 0.42], color=ink, lw=3.2, solid_capstyle="butt")
+        ax.plot([-0.3, 0.0, 0.0], [y + 0.18, y + 0.55, y + 1.1], **wire)
+        ax.plot([0.0, 0.0], [y - 1.1, y - 0.55], **wire)
+        ax.annotate("", xy=(0.0, y - 0.55), xytext=(-0.3, y - 0.18),
+                    arrowprops={"arrowstyle": "-|>", "color": ink, "lw": 1.6, "shrinkA": 0, "shrinkB": 0})
+        # base: bias voltage, rppd, base
+        ax.plot([-3.3, -2.5], [y, y], **wire)
+        ax.plot([-1.5, -0.3], [y, y], **wire)
+        ax.add_patch(Rectangle((-2.5, y - 0.16), 1.0, 0.32, fc="white", ec=ink, lw=1.6))
+        ax.text(-2.0, y + 0.26, "rppd", ha="center", va="bottom", fontsize=9, color=grey)
+        ax.plot([-3.3], [y], marker="o", ms=6, mfc="white", mec=ink, mew=1.6)
+        ax.text(-3.5, y, f"{bias[k]:g} V", ha="right", va="center", fontsize=10)
+        ax.text(0.3, y + 0.28, f"level {k + 1}", ha="left", va="center", fontsize=11, fontweight="bold")
+        ax.text(0.3, y - 0.12, "2 × npn13G2 (Nx = 10), in parallel", ha="left", va="center", fontsize=9, color=grey)
+        i_c = current[k + 1] / 2                           # collector current per transistor
+        v_ce = emitter[k + 1] - emitter[k]
+        ax.text(4.3, y + 0.28, f"V_CE {v_ce:.2f} V", ha="left", va="center", fontsize=10, color=blue)
+        ax.text(4.3, y - 0.12, f"{v_ce * i_c * 1e3:.0f} mW per transistor", ha="left", va="center", fontsize=10,
+                color=orange)
+        if k:
+            ax.plot([0.0], [y - 1.1], marker="o", ms=4, color=ink)
+            ax.text(-0.2, y - 1.1, f"{emitter[k]:.1f} V", ha="right", va="center", fontsize=9, color=blue)
+    top = 4 * step
+    ax.plot([-0.6, 0.6], [top, top], color=ink, lw=2.4)
+    ax.text(0.0, top + 0.15, f"VCC {vcc:g} V", ha="center", va="bottom", fontsize=10)
+    for i, half in enumerate((0.45, 0.3, 0.15)):               # ground
+        ax.plot([-half, half], [-0.14 * i, -0.14 * i], color=ink, lw=1.8)
+    ax.text(0.7, -0.14, "ground", ha="left", va="center", fontsize=10)
+    ax.annotate("", xy=(8.3, 0.5), xytext=(8.3, top - 0.5),
+                arrowprops={"arrowstyle": "-|>", "color": grey, "lw": 1.4})
+    mean = sum(current) / len(current)
+    ax.text(8.5, top / 2, f"the same current through all four levels:\nabout {mean * 1e3:.1f} mA, "
+            f"{mean * 500:.1f} mA per transistor", rotation=90, ha="left", va="center", fontsize=9,
+            color=grey, linespacing=1.4)
+    ax.set_xlim(-4.6, 9.4)
+    ax.set_ylim(-0.7, top + 0.7)
+    ax.set_aspect("equal")
+    ax.axis("off")
+    ax.set_title("One stage of the PA at DC: four levels in series share the supply voltage", fontsize=11,
+                 loc="left")
+    fig.tight_layout()
+    out = os.path.join(IMG, "pa180_stack.png")
+    fig.savefig(out, facecolor="white")
+    plt.close(fig)
+    return out
+
+
 def main():
     os.makedirs(IMG, exist_ok=True)
+    print("written:", fig_stack())
     print("written:", fig_layout())
     print("written:", fig_detail_layout())
     if not os.path.isfile(VTU):

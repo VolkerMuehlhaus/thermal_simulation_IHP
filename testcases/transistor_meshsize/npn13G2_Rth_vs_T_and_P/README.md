@@ -142,6 +142,17 @@ s = 0.89, it fits:
 ∫ k(T)^0.89 dT  from T_footprint to T_footprint + δ   =   k(298 K)^0.89 · P · R_corr
 ```
 
+**What the silicon share means.** It says how strongly the device's own rise follows the silicon's k(T):
+
+- Only the silicon (`Activ`, EPI, substrate) has a temperature-dependent conductivity in the stackup. Part of the
+  transistor's heat leaves through the emitter contact, Metal1 and the oxide, whose conductivity is constant
+  there. That part of `R_corr` doesn't grow on a warm chip.
+- s = 1 would treat `R_corr` as pure silicon (the plain Kirchhoff transform, which over-corrects). s = 0 would be
+  no temperature correction at all: δ = P · `R_corr`. s = 0.89 says that `R_corr` behaves almost, but not fully,
+  like silicon.
+- The share is a fit, not a value derived from the geometry: one number, fitted to the mean temperatures of the
+  npn13G2 with 1, 4 and 10 emitters (details below).
+
 In code: `testcase_tools.device_rise(rise_footprint, t_footprint, power, r_corr_ref, table)`, with `r_corr_ref`
 from `testcase_tools.r_corr(testcase_tools.rth_npn13G2(nx), W, L, h)` and `table`
 from `testcase_tools.stackup_table(stackup, "Si_vs_T_IHP")`.

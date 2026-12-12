@@ -19,8 +19,10 @@ whether a whole tape-out still meshes, solves, and gives each device a temperatu
 July 2025, Apache-2.0). A three-stage power amplifier for 169 to 196 GHz, 18.8 dBm saturated output power, 768 mW
 DC power (its `specification.rst`). Wafer thickness 200 µm (its `metadata.json`).
 
-Each stage is a stack of four levels. Each level has two npn13G2 with 10 emitters, side by side, and one rppd
-(3 × 12 µm) that feeds the bases. In the layout the pairs sit end to end, like the pair in
+Each stage is a stack of four levels: four groups of transistors in series between ground and the supply, so the
+same current flows through all four and each takes a quarter of the supply voltage. "Level" is the position in
+this series connection (level 1 at ground, level 4 at the supply), not a height in the chip. Each level has two
+npn13G2 with 10 emitters, side by side, and one rppd (3 × 12 µm) that feeds the bases. In the layout the pairs sit end to end, like the pair in
 `../../transistor_meshsize/npn13G2_coarse_model`.
 
 `build_model.py` downloads the GDS at commit e9df51c830 and checks its SHA-256. It is the tape-out file, with its
@@ -44,7 +46,11 @@ All three stages have the same bias, so they have the same operating point.
 transmission lines and chokes as shorts and the capacitors open. It runs in ngspice with the IHP Open PDK's models
 ("How to repeat this" below); the output is `dc/stack_dc.log`.
 
-| Level (from ground) | V_CE | I_C per transistor | Power per transistor |
+![One stage at DC: four levels of two npn13G2 in series between ground and VCC, each base biased through an rppd](img/pa180_stack.png)
+
+The sketch shows the DC paths only; the transmission lines, chokes and capacitors of the RF circuit are left out.
+
+| Level (1 at ground, 4 at VCC) | V_CE | I_C per transistor | Power per transistor |
 | --- | ---: | ---: | ---: |
 | 1 | 1.601 V | 19.41 mA | 31.11 mW |
 | 2 | 1.601 V | 19.37 mA | 31.03 mW |
@@ -137,7 +143,7 @@ the row run coolest (pair 1: 49.1 K, pair 12: 48.7 to 48.8 K), the inner pairs 4
 
 ![Temperature in the plane of the hottest point, from above](img/pa180_temperature.png)
 
-The temperature in the plane of the hottest point (the transistors' level), seen from above. The footprints are
+The temperature in the plane of the hottest point (the height of the transistors), seen from above. The footprints are
 at 314 to 317 K; between them the chip is about 6 K above the backside, as the unheated rppd show.
 
 **These colours are not the transistors' temperatures.** In a coarse model each transistor is one heated
