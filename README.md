@@ -1,45 +1,103 @@
 # Thermal simulation of IHP SG13G2 layouts
 
-Steady-state thermal simulation of transistors and circuits in the IHP SG13G2 BiCMOS process, from the layout to the
-temperature of each heat source. Each test case compares the simulation with the PDK's models or with measurements,
-and its README says what we learn from it.
+How warm does each transistor and resistor of a chip get? This repo computes it from the layout: steady-state heat
+conduction in the IHP SG13G2 BiCMOS process, with open tools.
 
-```text
-layout (KLayout, IHP-Open-PDK pcells)
-  -> thermal export (klayout_em_export): heat sources and model region as GDS layers
-  -> model (gds2palace, setupThermal): 3D mesh with gmsh, Elmer input files
-  -> solve (Elmer FEM, ElmerSolver)
-  -> temperature per heat source, thermal resistance Rth = ΔT / P (setupEM)
-```
+- **In:** a layout (GDS) and the power of each device.
+- **Out:** the temperature of each device, and its thermal resistance Rth = ΔT / P.
+- **How far to trust it:** every test case here compares the simulation with the PDK's models, with a measurement
+  or with a finer simulation, and its README says what comes out.
 
-## Test cases
+![Two transistors of a power amplifier in a chip model: the colours are the model's temperatures, the labels each transistor's own temperature](testcases/chips/FMD_QNC_Stacked_180GHz_PA/img/pa180_detail_temperature.png)
 
-| Test case | Question | Result |
+Two of the 24 transistors of a 180 GHz power amplifier, from a model of the whole chip
+([`chips/FMD_QNC_Stacked_180GHz_PA`](testcases/chips/FMD_QNC_Stacked_180GHz_PA/README.md)).
+
+The steps, and the tool for each:
+
+| Step | Tool | Result |
 | --- | --- | --- |
-| [`npn_vs_PDK/npn13G2_Rth_vs_Nx`](testcases/npn_vs_PDK/npn13G2_Rth_vs_Nx/README.md) | Does the simulated Rth of the npn13G2 with 1, 4, 8 and 10 emitters match the PDK model? | For 8 and 10 emitters within 3 % (mean temperature). For one emitter 14 % below the PDK model: the simulation falls as Nx^−0.84, the PDK model as Nx^−0.9. |
-| [`npn_vs_PDK/SG13S_HBT_paper_check`](testcases/npn_vs_PDK/SG13S_HBT_paper_check/README.md) | Does our flow reproduce the measured Rth of SG13S HBTs that IHP used to fit the silicon conductivity of the stackup? | Yes: with the mean temperature 1 % and 6 % below the measurement. |
-| [`npn_vs_PDK/npn13G2L_V_vs_PDK`](testcases/npn_vs_PDK/npn13G2L_V_vs_PDK/README.md) | Does the simulated Rth of the npn13G2L and npn13G2V match the PDK models? | npn13G2L with 2.5 µm emitters: within 5 %. npn13G2V: no, from 37 % below (1 µm emitter) to 57 % above (eight 5 µm emitters). The PDK formulas fall much faster with the emitter length than the simulation and the SG13S measurement. Better silicon below the EPI doesn't explain it. |
-| [`npn_vs_PDK/npn13G2L_V_Rth_grid`](testcases/npn_vs_PDK/npn13G2L_V_Rth_grid/README.md) | Rth of npn13G2L and npn13G2V over the whole pcell range, for the coarse models' device data: can sizes between two simulated ones be interpolated? | Yes. One power law in Nx per emitter length fits within 0.6 % (mean) and 1.6 % (peak); a left-out length is predicted from its neighbours within 0.9 % and 1.6 %. |
-| [`transistor_meshsize/npn13G2_coarse_model`](testcases/transistor_meshsize/npn13G2_coarse_model/README.md) | How can a chip model with a 2 to 5 µm mesh still give each transistor's temperature? | The npn13G2's `TRANS` rectangle on `Activ` as its heat source, plus a fixed `R_corr` per transistor size and mesh size (table for Nx = 1 to 10, or a formula: the transistor's own Rth minus the footprint's half-space Rth times a mesh factor). Heated transistors within 0.8 % in layouts as dense as a real LO core and PA; 5 % to 6.5 % too hot (safe side) in a real 60 GHz PA, whose wiring cools the transistor. |
-| [`resistors/Rth_vs_PDK`](testcases/resistors/Rth_vs_PDK/README.md) | How do rhigh, rppd and rsil compare with the PDK's thermal model, alone and with wiring, and what does a field oxide of 1.4 W/(m K) (1.1 above) change? | The new oxide values lower Rth by 7 % to 21 %. Resistors of 1 × 4 and 4 × 4 µm are then 1.2 to 1.5 times the PDK value (before 1.4 to 1.9), those of 0.5 × 0.5 and 1 × 1 µm 0.4 to 0.9 times. Metal1 strips on the terminals take 11 % to 32 % off. |
-| [`transistor_meshsize/npn13G2_Rth_vs_T_and_P`](testcases/transistor_meshsize/npn13G2_Rth_vs_T_and_P/README.md) | What happens to Rth and to the coarse-model method at real power and on a warm chip? | Rth is × 1.25 at 85 °C and × 1.4 at 125 °C; a fixed `R_corr` is then 14 % to 30 % too low. A Kirchhoff transform of `P · R_corr` from the footprint's temperature (silicon share 0.89) keeps heated transistors within 1 % (mean) and 3 % (peak) up to 125 °C and 3 mW per emitter. The 1 mW per emitter of the `npn_vs_PDK` test cases already adds 2 % to 3 %; the coarse-model values are for small power. |
-| [`transistor_meshsize/npn13G2_mounting`](testcases/transistor_meshsize/npn13G2_mounting/README.md) | Does the coarse-model method still hold on a thinned die, on a die attach, and with cooling from the top? | `R_corr` is unchanged (within 0.2 %) for silicon down to 20 µm and on a die attach, and within 0.8 % under a pillar that is not wired to the transistor. A via stack and pillar on the emitters (assumed geometry) make the method 3 % to 7 % too hot (safe side). |
-| [`chips/FMD_QNC_Stacked_180GHz_PA`](testcases/chips/FMD_QNC_Stacked_180GHz_PA/README.md) | Does a whole tape-out (24 npn13G2, 12 rppd, 1.6 × 1.13 mm) at its design power mesh, solve and give each device a temperature? | Yes, with the coarse device models: 409,000 nodes, 10 minutes for mesh and solve; the transistors run 49 to 50 K above the backside, at 31 mW each. |
-| [`chips/radar24_lo_core`](testcases/chips/radar24_lo_core/README.md) | What does it cost to leave the resistors of a whole block out (43 npn13G2, 67 resistors, 860 × 640 µm, each device at its power from a circuit simulation)? | The transistors come out 0.2 to 1.6 K cooler on rises of 4 to 36 K, although the resistors carry 35 % of the power; the model is 20 % smaller and built in less than half the time. But the hottest spots of the block are resistors. |
+| 1. Layout | KLayout, IHP-Open-PDK | the chip or a single device as GDS |
+| 2. Thermal export | klayout_em_export | one heat source per device and the model region, as GDS layers |
+| 3. Model | gds2palace, setupThermal | a 3D mesh (gmsh) and the input for the solver |
+| 4. Solve | Elmer FEM | the temperature field |
+| 5. Read out | setupEM | the temperature of each device as a CSV file |
 
-Three findings apply to every test case:
+## Where to start
 
-- The mesh at small heat sources must be fine. At HBT emitters, 0.125 µm gives 6 % to 11 % too low a temperature
-  rise; use about 0.03 µm, or several mesh sizes and extrapolate. Where that is too fine (chip models), use the
-  footprint and `R_corr` of [`transistor_meshsize/npn13G2_coarse_model`](testcases/transistor_meshsize/npn13G2_coarse_model/README.md).
-- Rth depends on the power and on the chip's temperature, because the silicon's conductivity falls with
-  temperature. Values with 1 mW per emitter at 298 K are 2 % to 3 % above the small-power value; on a warm chip
-  use the rule of [`transistor_meshsize/npn13G2_Rth_vs_T_and_P`](testcases/transistor_meshsize/npn13G2_Rth_vs_T_and_P/README.md).
-- The stackup uses IHP's fitted thermal conductivity of silicon (83 W/(m·K) at 300 K, falling with temperature), not
-  the textbook value of 130 to 156 W/(m·K).
+| You want to … | Start here |
+| --- | --- |
+| see the device temperatures of a whole chip | [`chips/FMD_QNC_Stacked_180GHz_PA`](testcases/chips/FMD_QNC_Stacked_180GHz_PA/README.md) |
+| know how well the simulation agrees with the PDK and with measurements | [`npn_vs_PDK`](testcases/npn_vs_PDK/README.md) |
+| understand how a chip model gets by without a fine mesh at every transistor | [`transistor_meshsize`](testcases/transistor_meshsize/README.md) |
+| run a model yourself | [Getting started](#getting-started), then [`npn_vs_PDK/npn13G2_Rth_vs_Nx`](testcases/npn_vs_PDK/npn13G2_Rth_vs_Nx/README.md), a small test case |
 
-Background notes on material data are in [`fundamentals/`](fundamentals/), for example the
-[thermal conductivity of SiO2](fundamentals/material_properties/SiO2_thermal_conductivity.md).
+## What we found
+
+1. **The mesh at a transistor's heat sources must be very fine.** At the emitters of an HBT, a 0.125 µm mesh gives
+   a temperature rise 6 % to 11 % too low. Use about 0.03 µm, or several mesh sizes and extrapolate.
+2. **A chip can't be meshed that finely, and doesn't have to be.** In a chip model each transistor is one heated
+   rectangle on a 2 µm mesh, and a correction per transistor (`R_corr`) is added afterwards. Heated transistors
+   come out within 0.8 % of a fine model; metal wired onto a transistor makes the method 5 % to 7 % too hot, the
+   safe side. Without these coarse device models a whole tape-out did not mesh at all.
+3. **Simulation and PDK agree for some devices and not for others.** npn13G2 with many emitters and npn13G2L with
+   2.5 µm emitters: within 3 % to 5 %. For the npn13G2V the simulation is from 37 % below to 57 % above the PDK;
+   for resistors it is 0.4 to 1.5 times the PDK value (with the proposed oxide values). Where they differ, we
+   can't say which side is right: we have no measurement of these devices to decide it.
+4. **Rth is not one number.** Silicon conducts heat less well when it is warm: on a chip at 85 °C Rth is 1.25
+   times its room-temperature value, at 125 °C 1.4 times. Already 1 mW per emitter adds 2 % to 3 %.
+5. **The silicon value matters, and it is not the textbook one.** The stackup uses IHP's fitted thermal
+   conductivity of silicon, 83 W/(m·K) at 300 K, not 130 to 156 W/(m·K). With it, our flow reproduces the measured
+   Rth of two SG13S HBTs within 1 % and 6 %.
+
+## The test cases
+
+Each test case is a study that can be repeated, with its own README: the question, the model, the results, what we
+learn.
+
+### 1. Single transistors against the PDK and a measurement
+
+Overview with the main figures: [`testcases/npn_vs_PDK`](testcases/npn_vs_PDK/README.md).
+
+| Test case | Question | Answer in one line |
+| --- | --- | --- |
+| [`npn13G2_Rth_vs_Nx`](testcases/npn_vs_PDK/npn13G2_Rth_vs_Nx/README.md) | Does the simulated Rth of the npn13G2 match the PDK model? | Within 3 % for 8 and 10 emitters, 14 % below the PDK for one. |
+| [`SG13S_HBT_paper_check`](testcases/npn_vs_PDK/SG13S_HBT_paper_check/README.md) | Does our flow reproduce the measured Rth of two SG13S HBTs? | Yes, 1 % and 6 % below the measurement (the silicon value was fitted to these measurements). |
+| [`npn13G2L_V_vs_PDK`](testcases/npn_vs_PDK/npn13G2L_V_vs_PDK/README.md) | And the npn13G2L and npn13G2V? | npn13G2L at 2.5 µm within 5 %; npn13G2V from 37 % below to 57 % above the PDK. |
+| [`npn13G2L_V_Rth_grid`](testcases/npn_vs_PDK/npn13G2L_V_Rth_grid/README.md) | What is Rth over the whole size range of these two, and can sizes be interpolated? | 88 sizes simulated; interpolation within 0.9 %. |
+
+### 2. Transistors in a chip model
+
+Overview and the method in three steps: [`testcases/transistor_meshsize`](testcases/transistor_meshsize/README.md).
+
+| Test case | Question | Answer in one line |
+| --- | --- | --- |
+| [`npn13G2_coarse_model`](testcases/transistor_meshsize/npn13G2_coarse_model/README.md) | How can a model with a 2 µm mesh still give each transistor's temperature? | One heated rectangle per transistor plus `R_corr`: within 0.8 % of a fine model. |
+| [`npn13G2_Rth_vs_T_and_P`](testcases/transistor_meshsize/npn13G2_Rth_vs_T_and_P/README.md) | What changes at real power and on a warm chip? | Rth × 1.25 at 85 °C; a rule for the correction keeps the method within 1 % up to 125 °C. |
+| [`npn13G2_mounting`](testcases/transistor_meshsize/npn13G2_mounting/README.md) | Does the method hold on a thinned die, a die attach, with a pillar on top? | Yes within 0.2 % to 0.8 %; 3 % to 7 % too hot where a via stack or pillar sits on the emitters. |
+
+### 3. Resistors
+
+| Test case | Question | Answer in one line |
+| --- | --- | --- |
+| [`Rth_vs_PDK`](testcases/resistors/Rth_vs_PDK/README.md) | How do rhigh, rppd and rsil compare with the PDK's thermal model, and what do new oxide values change? | 0.4 to 1.5 times the PDK value; the proposed oxide values lower Rth by 7 % to 21 %. |
+| [`Rth_vs_PDK_localFOX`](testcases/resistors/Rth_vs_PDK_localFOX/README.md) | Is field oxide only under the resistors enough in the stackup? | Yes: the same Rth within 0.5 %. |
+
+### 4. Whole chips
+
+| Test case | Question | Answer in one line |
+| --- | --- | --- |
+| [`FMD_QNC_Stacked_180GHz_PA`](testcases/chips/FMD_QNC_Stacked_180GHz_PA/README.md) | Does a whole tape-out (24 npn13G2, 1.6 × 1.13 mm) mesh, solve and give each device a temperature? | Yes, in 10 minutes; the transistors run 49 to 50 K above the backside at 31 mW each. |
+| [`radar24_lo_core`](testcases/chips/radar24_lo_core/README.md) | What does it cost to leave the resistors of a block out (43 npn13G2, 67 resistors)? | The transistors come out 0.2 to 1.6 K cooler, but the hottest spots of the block are resistors. |
+
+Both chips are open designs by others; their READMEs name the authors.
+
+### More
+
+- Background notes on material data: [`fundamentals/`](fundamentals/), for example the
+  [thermal conductivity of SiO2](fundamentals/material_properties/SiO2_thermal_conductivity.md).
+- The plan for bringing the chip-model method into the tools:
+  [setupThermal_integration_plan.md](setupThermal_integration_plan.md).
 
 ## Getting started
 
@@ -74,20 +132,10 @@ testcases/<group>/<testcase>/
 The model files hold no absolute paths: a model names its layout without a folder and the stackup as
 `../../../<stackup>.xml`. They run wherever the repo is, and the `.tsimcfg` opens in setupThermal from any folder
 (setupEM 0.22.0 or newer). Meshes and results are part of the repo, so every figure can be checked without running a
-simulation. Four test cases (`npn13G2_coarse_model`, `npn13G2_Rth_vs_T_and_P`, `npn13G2_mounting`,
-`npn13G2L_V_vs_PDK`) commit only the temperatures, not the meshes and result fields, to keep the repo small. The
-whole chip (`chips/FMD_QNC_Stacked_180GHz_PA`) has its meshes and result field as an asset of a GitHub release:
-`get_full_run.py` in its folder downloads them.
-
-**Emitter windows on `Cont` (10 December 2026).** An npn13G2's emitter is connected to Metal1 directly over its
-emitter windows. The thermal export first drew them on a stackup layer of their own, `EMITTER_CONTACT` (GDS 322), a
-copy of `Cont`. The tools now draw them on `Cont` and the stackups have lost that layer. The inputs of all test cases
-were converted without new runs: the stackups, the exported layouts (emitter windows moved from GDS 322 to GDS 6)
-and the thermal maps. The stored runs are as they were made, so `case.sif`, `thermal_sources.json` and the mesh
-files still name `EMITTER_CONTACT`. The thermal model is the same. A model built again gives the same
-result within the mesh difference (0.05 % in the mean and 0.1 % in the peak on an npn13G2 with four emitters at
-a 2 µm mesh). The
-release archives of the two chips hold the layouts and stackups from before.
+simulation. To keep the repo small, some test cases commit only the temperatures, not the meshes and result fields:
+`npn13G2L_V_vs_PDK`, `npn13G2L_V_Rth_grid`, the three test cases in `transistor_meshsize` and the two in
+`resistors`. The two chips have their meshes and result fields as assets of a GitHub release: `get_full_run.py` in
+each chip's folder downloads them.
 
 ## Tools in this folder
 
@@ -114,11 +162,23 @@ For each model folder, `run_models.py` runs three steps in that folder:
 Options: `--mesh-only` runs step 1, `--solve-only` steps 2 and 3 on an existing mesh, `--results-only` step 3.
 
 It works from any folder. In a test case folder, `python ../../../run_models.py models/*/*` runs all its models and
-`models/Nx4/*` the models of one device. It expands `*` itself, so the same command works in PowerShell. Each model
-takes a few seconds; the finest meshes in the test cases take up to 30 s.
+`models/Nx4/*` the models of one device. It expands `*` itself, so the same command works in PowerShell. A model of a
+single device takes a few seconds, the finest meshes up to 30 s; a whole chip takes 10 to 20 minutes.
 
 ## Using Claude Code
 
 `.mcp.json` starts the gds2palace MCP server for Claude Code (inspecting layouts and stackups, mesh size suggestions,
 model generation), with the Python in `GDS2PALACE_PYTHON` (see [SETUP.md](SETUP.md)). [CLAUDE.md](CLAUDE.md) holds
 the conventions of this repo for Claude Code, including the rules for new test cases.
+
+## Changes to the stored data
+
+**Emitter windows on `Cont` (10 December 2026).** An npn13G2's emitter is connected to Metal1 directly over its
+emitter windows. The thermal export first drew them on a stackup layer of their own, `EMITTER_CONTACT` (GDS 322), a
+copy of `Cont`. The tools now draw them on `Cont` and the stackups have lost that layer. The inputs of all test cases
+were converted without new runs: the stackups, the exported layouts (emitter windows moved from GDS 322 to GDS 6)
+and the thermal maps. The stored runs are as they were made, so `case.sif`, `thermal_sources.json` and the mesh
+files still name `EMITTER_CONTACT`. The thermal model is the same. A model built again gives the same
+result within the mesh difference (0.05 % in the mean and 0.1 % in the peak on an npn13G2 with four emitters at
+a 2 µm mesh). The
+release archives of the two chips hold the layouts and stackups from before.
