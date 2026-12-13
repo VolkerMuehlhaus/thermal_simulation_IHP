@@ -78,12 +78,16 @@ Overview and the method in three steps: [`testcases/transistor_meshsize`](testca
 
 ### 3. Resistors
 
+Overview: [`testcases/resistors`](testcases/resistors/README.md).
+
 | Test case | Question | Answer in one line |
 | --- | --- | --- |
 | [`Rth_vs_PDK`](testcases/resistors/Rth_vs_PDK/README.md) | How do rhigh, rppd and rsil compare with the PDK's thermal model, and what do new oxide values change? | 0.4 to 1.5 times the PDK value; the proposed oxide values lower Rth by 7 % to 21 %. |
 | [`Rth_vs_PDK_localFOX`](testcases/resistors/Rth_vs_PDK_localFOX/README.md) | Is field oxide only under the resistors enough in the stackup? | Yes: the same Rth within 0.5 %. |
 
 ### 4. Whole chips
+
+Overview with both chips side by side: [`testcases/chips`](testcases/chips/README.md).
 
 | Test case | Question | Answer in one line |
 | --- | --- | --- |
@@ -96,7 +100,7 @@ Both chips are open designs by others; their READMEs name the authors.
 
 - Background notes on material data: [`fundamentals/`](fundamentals/), for example the
   [thermal conductivity of SiO2](fundamentals/material_properties/SiO2_thermal_conductivity.md).
-- The plan for bringing the chip-model method into the tools:
+- How the chip-model method came into the tools (gds2palace, setupThermal, the KLayout export), a finished plan:
   [setupThermal_integration_plan.md](setupThermal_integration_plan.md).
 
 ## Getting started

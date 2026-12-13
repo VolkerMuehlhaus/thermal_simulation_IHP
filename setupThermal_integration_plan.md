@@ -1,9 +1,21 @@
 # Plan: device temperatures from coarse chip models, for gds2palace scripts, setupThermal and EMStudio
 
-Status on 2026-12-10: work packages 0 to 6 are done and released (gds2palace 0.14.0, setupEM 0.23.0, KLayout EM
-Export 0.7.0, gds2openEMS 0.9.0, gds_prepare_for_EM 1.10.1, all on 10 December 2026). Open: work package 7
-(EMStudio, only when asked) and one item of work package 8 (see there). The text below is the plan as written;
-the "Done on" paragraphs name the commits of the then branch `coarse-thermal`, which is merged and deleted.
+**Status on 2026-12-13: the plan is carried out.** This file is kept as the record of how the method came into
+the tools; it is not open work.
+
+- Work packages 0 to 6 are done and released (gds2palace 0.14.0, setupEM 0.23.0, KLayout EM Export 0.7.0,
+  gds2openEMS 0.9.0, gds_prepare_for_EM 1.10.1, all on 10 December 2026; gds2palace and setupEM have newer
+  versions since).
+- Work package 8 (documentation): the gds2palace thermal guide now has its section "Coarse device models". Left:
+  a short guide "device data for a new technology" (today only the file format in `thermal_model_files.md` and
+  the recipe in `npn13G2_coarse_model`), and the EMStudio README with work package 7.
+- Open by decision: work package 7 (EMStudio), only when asked. The route works without it.
+
+The text below is the plan as written, not the current state. Two things to know when reading it:
+
+- The mesh factor it quotes (0.956, 0.272) is the first fit. Since the refit with device blocks and via
+  rectangles it is 0.953 − 0.267 · h / √(W·L), in gds2palace's device data and in this repo's `CLAUDE.md`.
+- The "Done on" paragraphs name commits of the then branch `coarse-thermal`, which is merged and deleted.
 
 Written 2026-12-08; rewritten the same day so that the method doesn't need
 setupEM, revised the same day after a review against the code of all five repos (see "Decisions", 6 to 9), and the
@@ -556,7 +568,8 @@ package 6), so the pull request is small and nothing waits for it.
 
 ### 8. Documentation
 
-State on 2026-12-10: done with the releases, except two items. Open: the gds2palace thermal guide
+State on 2026-12-13: see the status at the top; the thermal guide's section exists now. State on 2026-12-10:
+done with the releases, except two items. Open then: the gds2palace thermal guide
 (`Elmer_Thermal_Workflow.md`) has no section "Coarse device models", although the header of
 `<model>_temperatures.csv` points to it; today the content is in gds2palace's `AGENTS.md`, in
 `thermal_model_files.md` and in setupEM's user guide. Open with work package 7: the EMStudio README. The guide
