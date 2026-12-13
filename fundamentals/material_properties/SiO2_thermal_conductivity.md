@@ -1,9 +1,10 @@
 # SiO2 thermal conductivity for IHP SG13G2 thermal simulation
 
-Status: proposal, 2026-12-06. Values are taken from literature. None of them was
-measured on IHP oxide.
+Status: under investigation, 2026-12-06 (reworded 2026-12-13). The values below are
+candidates taken from literature, to see what they do to the simulated devices. They
+are not a final choice for the stackup, and none of them was measured on IHP oxide.
 
-## Proposed values (room temperature)
+## Candidate values (room temperature)
 
 | Oxide in the stackup | Value | Band | Based on |
 |---|---|---|---|
@@ -75,7 +76,7 @@ Use: lower end of both bands (1.0), as IHP's own working value.
   documentation.
 - The inter-metal oxide is assumed to be ordinary undoped plasma oxide. Doped
   or fluorinated oxides would be lower.
-- Temperature dependence is not included in the proposed values.
+- Temperature dependence is not included in the candidate values.
 
 ## Effect on results
 

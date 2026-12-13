@@ -1,8 +1,8 @@
-# Resistors against the PDK's thermal model, with wiring and with a new oxide conductivity
+# Resistors against the PDK's thermal model, with wiring and with another oxide conductivity
 
 **In short**
 
-- The proposed oxide values (1.4 W/(m K) in the field oxide, 1.1 above) lower the simulated Rth of the resistors by
+- The oxide values under test (1.4 W/(m K) in the field oxide, 1.1 above) lower the simulated Rth of the resistors by
   7 % to 21 %.
 - Resistors of 1 × 4 and 4 × 4 µm are then 1.2 to 1.5 times the PDK value (before 1.4 to 1.9); those of 0.5 × 0.5
   and 1 × 1 µm are 0.4 to 0.9 times.
@@ -15,9 +15,10 @@ simulation server, not in this repo) compared it with simulation: for small resi
 below the PDK value, for larger ones up to 1.9 times above it, and most of the temperature rise was across the
 0.4 µm of oxide below the polysilicon. That study used 1.0 W/(m K) for all oxide.
 
-Here the same resistors are simulated again with a modified stackup, which takes the oxide values proposed in
-`fundamentals/material_properties/SiO2_thermal_conductivity.md`: 1.4 W/(m K) in the field oxide below the
-polysilicon and 1.1 W/(m K) in the oxide above. How much closer does this bring the simulation to the PDK model,
+Here the same resistors are simulated again with a modified stackup, which takes the oxide values that
+`fundamentals/material_properties/SiO2_thermal_conductivity.md` puts up for discussion: 1.4 W/(m K) in the field
+oxide below the polysilicon and 1.1 W/(m K) in the oxide above. These are one data point under investigation, at
+the upper end of the literature's band for the field oxide, not a final value for the stackup. How much closer does this bring the simulation to the PDK model,
 alone and with wiring on the terminals?
 
 ## The model
@@ -67,7 +68,7 @@ The same in K/W, with the new stackup (`fox`):
 
 All values, also from the peak temperature and for rppd: `results.csv`.
 
-- **Effect of the new oxide values:** Rth drops by 20 % for the two larger resistors alone (factor 0.79 to
+- **Effect of the oxide values under test:** Rth drops by 20 % for the two larger resistors alone (factor 0.79 to
   0.80) and by 13 to 16 % for the two smaller ones. With strips the drop is 17 % (larger) and 7 to 9 % (smaller):
   where the terminals carry much of the heat, the field oxide counts less.
 - **Larger resistors (1 × 4, 4 × 4 µm):** the simulation is still above the PDK model, but the gap is halved or
