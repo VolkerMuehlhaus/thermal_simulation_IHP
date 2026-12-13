@@ -44,7 +44,7 @@ The steps, and the tool for each:
    safe side. Without these coarse device models a whole tape-out did not mesh at all.
 3. **Simulation and PDK agree for some devices and not for others.** npn13G2 with many emitters and npn13G2L with
    2.5 µm emitters: within 3 % to 5 %. For the npn13G2V the simulation is from 37 % below to 57 % above the PDK;
-   for resistors it is 0.4 to 1.5 times the PDK value (with the proposed oxide values). Where they differ, we
+   for resistors it is 0.4 to 1.5 times the PDK value (with the oxide values under test, 1.4 W/(m·K) in the field oxide). Where they differ, we
    can't say which side is right: we have no measurement of these devices to decide it.
 4. **Rth is not one number.** Silicon conducts heat less well when it is warm: on a chip at 85 °C Rth is 1.25
    times its room-temperature value, at 125 °C 1.4 times. Already 1 mW per emitter adds 2 % to 3 %.
@@ -84,7 +84,7 @@ Overview: [`testcases/resistors`](testcases/resistors/README.md).
 
 | Test case | Question | Answer in one line |
 | --- | --- | --- |
-| [`Rth_vs_PDK`](testcases/resistors/Rth_vs_PDK/README.md) | How do rhigh, rppd and rsil compare with the PDK's thermal model, and what do new oxide values change? | 0.4 to 1.5 times the PDK value; the proposed oxide values lower Rth by 7 % to 21 %. |
+| [`Rth_vs_PDK`](testcases/resistors/Rth_vs_PDK/README.md) | How do rhigh, rppd and rsil compare with the PDK's thermal model, and what do other oxide values change? | 0.4 to 1.5 times the PDK value; the oxide values under test (1.4 W/(m·K) in the field oxide, 1.1 above) lower Rth by 7 % to 21 %. |
 | [`Rth_vs_PDK_localFOX`](testcases/resistors/Rth_vs_PDK_localFOX/README.md) | Is field oxide only under the resistors enough in the stackup? | Yes: the same Rth within 0.5 %. |
 
 ### 4. Whole chips
