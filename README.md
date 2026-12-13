@@ -175,6 +175,16 @@ single device takes a few seconds, the finest meshes up to 30 s; a whole chip ta
 model generation), with the Python in `GDS2PALACE_PYTHON` (see [SETUP.md](SETUP.md)). [CLAUDE.md](CLAUDE.md) holds
 the conventions of this repo for Claude Code, including the rules for new test cases.
 
+## Licence
+
+The scripts, texts, figures and results of this repo are under the Apache License 2.0, see [LICENSE](LICENSE).
+
+- The device layouts in the test cases are made from pcells of the
+  [IHP Open PDK](https://github.com/IHP-GmbH/IHP-Open-PDK), which is under Apache-2.0 as well.
+- The layouts of the two chip designs in `testcases/chips` are not in this repo: the scripts download them from
+  their authors' repositories, where they are under Apache-2.0. The circuit decks in each chip's `dc/` folder are
+  made from those designs' schematics and netlists. Each chip's README names the author.
+
 ## Changes to the stored data
 
 **Emitter windows on `Cont` (10 December 2026).** An npn13G2's emitter is connected to Metal1 directly over its
