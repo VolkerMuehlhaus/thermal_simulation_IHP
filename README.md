@@ -8,6 +8,8 @@ conduction in the IHP SG13G2 BiCMOS process, with open tools.
 - **How far to trust it:** every test case here compares the simulation with the PDK's models, with a measurement
   or with a finer simulation, and its README says what comes out.
 
+Words such as footprint, `R_corr` or fine and coarse model are explained in the [glossary](#glossary).
+
 ![Two transistors of a power amplifier in a chip model: the colours are the model's temperatures, the labels each transistor's own temperature](testcases/chips/FMD_QNC_Stacked_180GHz_PA/img/pa180_detail_temperature.png)
 
 Two of the 24 transistors of a 180 GHz power amplifier, from a model of the whole chip
@@ -103,6 +105,31 @@ Both chips are open designs by others; their READMEs name the authors.
 - How the chip-model method came into the tools (gds2palace, setupThermal, the KLayout export), a finished plan:
   [setupThermal_integration_plan.md](setupThermal_integration_plan.md).
 
+## Glossary
+
+The words that the READMEs use, in the order in which a model is built.
+
+| Term | Meaning here |
+| --- | --- |
+| Stackup | The layers of the process as an XML file: each metal, via, oxide and the silicon, with its height and thermal conductivity. gds2palace builds the 3D model from the layout and the stackup. |
+| pcell | A parameterised device layout of the PDK, for example `npn13G2` with its number of emitters. |
+| Nx | The number of emitters of an npn transistor, side by side. |
+| Heat source | The volume in the model where a device's power is put in. |
+| Heat bars | The heat sources of a transistor as the PDK marks them: one small rectangle below each emitter (0.17 × 1.0 µm for the npn13G2), in the top 40 nm of the silicon. |
+| Thermal export | The step in KLayout (klayout_em_export) that writes the layout for the model: each device's heat source on a layer of its own, the model region, and a list of which heat source is which device. |
+| Thermal map | That list: the file `_thermalmap.json` next to an exported layout. |
+| Backside | The bottom of the silicon. In most models it is held at 298 K and is the only place where heat leaves. |
+| Mesh size, h | The size of the mesh cells at the heat sources, in µm. Farther away the mesh gets coarser by itself. |
+| Fine model, detailed model | A model with the heat bars as heat sources and a mesh fine enough for them (about 0.03 µm). Right for one device, far too large for a chip. |
+| Coarse model | A chip-sized model with a mesh of about 2 µm, in which each transistor is one heated rectangle, its footprint. |
+| Footprint | That rectangle: the transistor's outline as the PDK draws it on its `TRANS` layer. |
+| Rth | Thermal resistance, Rth = ΔT / P: the temperature rise of a device above the backside per watt it dissipates, in K/W. |
+| Mean and peak | ΔT from the average temperature of a device's heat source, or from its hottest point. The READMEs give both; the peak depends more on the mesh. |
+| `R_corr` | The correction a coarse model needs per transistor, in K/W: the device is warmer than its footprint by its power times `R_corr`. |
+| Device temperature | The temperature of the transistor itself. In a fine model the heat source's own; in a coarse model the footprint's plus the correction. |
+| Silicon share | One fitted number (0.89) in the correction for a warm chip: how strongly `R_corr` follows the silicon's temperature-dependent conductivity. |
+| Field oxide | The 0.4 µm of oxide between the polysilicon resistors and the silicon. |
+
 ## Getting started
 
 1. Install the tools and tell the scripts where they are: [SETUP.md](SETUP.md). It works on Windows and Linux.
@@ -140,6 +167,11 @@ simulation. To keep the repo small, some test cases commit only the temperatures
 `npn13G2L_V_vs_PDK`, `npn13G2L_V_Rth_grid`, the three test cases in `transistor_meshsize` and the two in
 `resistors`. The two chips have their meshes and result fields as assets of a GitHub release: `get_full_run.py` in
 each chip's folder downloads them.
+
+The stored runs (`case.sif`, `thermal_sources.json`, the mesh files) name a stackup layer `EMITTER_CONTACT` that the
+stackups no longer have: the tools now draw the emitter windows of an npn13G2 on `Cont`. The model is the same; a
+model built again agrees within 0.05 % (mean) and 0.1 % (peak), checked on an npn13G2 with four emitters at a 2 µm
+mesh. The release archives of the two chips still hold the layouts and stackups with that layer.
 
 ## Tools in this folder
 
@@ -184,15 +216,3 @@ The scripts, texts, figures and results of this repo are under the Apache Licens
 - The layouts of the two chip designs in `testcases/chips` are not in this repo: the scripts download them from
   their authors' repositories, where they are under Apache-2.0. The circuit decks in each chip's `dc/` folder are
   made from those designs' schematics and netlists. Each chip's README names the author.
-
-## Changes to the stored data
-
-**Emitter windows on `Cont` (10 December 2026).** An npn13G2's emitter is connected to Metal1 directly over its
-emitter windows. The thermal export first drew them on a stackup layer of their own, `EMITTER_CONTACT` (GDS 322), a
-copy of `Cont`. The tools now draw them on `Cont` and the stackups have lost that layer. The inputs of all test cases
-were converted without new runs: the stackups, the exported layouts (emitter windows moved from GDS 322 to GDS 6)
-and the thermal maps. The stored runs are as they were made, so `case.sif`, `thermal_sources.json` and the mesh
-files still name `EMITTER_CONTACT`. The thermal model is the same. A model built again gives the same
-result within the mesh difference (0.05 % in the mean and 0.1 % in the peak on an npn13G2 with four emitters at
-a 2 µm mesh). The
-release archives of the two chips hold the layouts and stackups from before.
