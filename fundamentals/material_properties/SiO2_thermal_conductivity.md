@@ -11,8 +11,10 @@ are not a final choice for the stackup, and none of them was measured on IHP oxi
 | Oxide between poly and silicon (0.4 um) | 1.4 W/(m K) | 1.0 to 1.4 | Goodson 1993 |
 | Inter-metal oxide (all layers above poly) | 1.1 W/(m K) | 1.0 to 1.25 | Kleiner 1996 |
 
-If the stackup allows only one oxide material: 1.1 for chip-level models, 1.4
-when checking a poly resistor.
+If the stackup allows only one oxide material, the same two candidates apply: 1.1
+is the closer one for a chip-level model, where most oxide is inter-metal oxide,
+and 1.4 for a poly resistor, whose heat crosses the oxide below the poly. Neither
+is settled; where the result depends on it, run both and give the range.
 
 For layers thinner than about 50 nm, keep the conductivity and add an interface
 resistance of 2e-8 K m^2/W per interface (Lee and Cahill 1997).
